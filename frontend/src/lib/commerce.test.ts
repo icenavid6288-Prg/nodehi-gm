@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  calculateDiscountPercent,
+  calculateInstallmentPlan,
+  calculateCartTotals,
+  filterSmartRecommendations,
+} from './commerce';
+import {
+  formatSeoTitle,
+  buildProductSchema,
+  buildFaqSchema,
+  buildBreadcrumbSchema,
+} from './seo';
+
+test('calculateDiscountPercent computes accurate discount percentages', () => {
+  assert.equal(calculateDiscountPercent(89000000, 94000000), 5);
+  assert.equal(calculateDiscountPercent(50000000, 100000000), 50);
+  assert.equal(calculateDiscountPercent(50000000, null), 0);
+  assert.equal(calculateDiscountPercent(50000000, 45000000), 0);
+});
+
+test('calculateInstallmentPlan computes 4-month zero-interest and multi-month plans', () => {
+  const snapPlan = calculateInstallmentPlan(20000000, 4, 0);
+  assert.equal(snapPlan.monthlyPayment, 5000000);
+  assert.equal(snapPlan.upfrontPayment, 5000000);
+  assert.equal(snapPlan.totalPayable, 20000000);
+
+  const bankPlan = calculateInstallmentPlan(30000000, 12, 10);
+  assert.equal(bankPlan.totalPayable, 33000000);
+  assert.equal(bankPlan.monthlyPayment, 2750000);
+});
+
+test('calculateCartTotals handles free shipping threshold and discounts accurately', () => {
+  const belowThreshold = calculateCartTotals([{ price: 2000000, quantity: 2 }], 100000, 5000000, 150000);
+  assert.equal(belowThreshold.cartCount, 2);
+  assert.equal(belowThreshold.subtotal, 4000000);
+  assert.equal(belowThreshold.shippingCost, 150000);
+  assert.equal(belowThreshold.freeShippingProgress, 80);
+  assert.equal(belowThreshold.total, 4050000);
+
+  const aboveThreshold = calculateCartTotals([{ price: 10000000, quantity: 1 }], 500000, 5000000, 150000);
+  assert.equal(aboveThreshold.shippingCost, 0);
+  assert.equal(aboveThreshold.freeShippingProgress, 100);
+  assert.equal(aboveThreshold.total, 9500000);
+});
+
+test('filterSmartRecommendations filters by category, budget, and inverter flag', () => {
+  const sampleProducts = [
+    { id: 1, name: 'P1', category_slug: 'refrigerator', price: 89000000, is_inverter: true, rating_cache: 4.9 },
+    { id: 2, name: 'P2', category_slug: 'washer', price: 36800000, is_inverter: true, rating_cache: 4.8 },
+    { id: 3, name: 'P3', category_slug: 'vacuum', price: 13900000, is_inverter: false, rating_cache: 4.9 },
+  ];
+
+  const under40mInverter = filterSmartRecommendations(sampleProducts, {
+    budgetMax: 40000000,
+    inverterOnly: true,
+  });
+  assert.equal(under40mInverter.length, 1);
+  assert.equal(under40mInverter[0].id, 2);
+});
+
+test('SEO title and Schema.org JSON-LD builders produce valid structured data', () => {
+  assert.equal(
+    formatSeoTitle('ماشین لباسشویی بوش'),
+    'ماشین لباسشویی بوش | فروشگاه لوازم خانگی نودهی'
+  );
+
+  const prodSchema = buildProductSchema(
+    {
+      id: 1,
+      name: 'یخچال سامسونگ',
+      slug: 'samsung-fridge',
+      price: 89000000,
+      stock: 5,
+      brand: { name_fa: 'سامسونگ' },
+    },
+    [{ author_name: 'علی', rating: 5, comment: 'عالی' }]
+  );
+  assert.equal(prodSchema['@type'], 'Product');
+  assert.equal(prodSchema.offers.price, 89000000);
+  assert.equal(prodSchema.offers.availability, 'https://schema.org/InStock');
+
+  const faqSchema = buildFaqSchema([{ q: 'سوال اول؟', a: 'پاسخ اول.' }]);
+  assert.equal(faqSchema['@type'], 'FAQPage');
+  assert.equal(faqSchema.mainEntity.length, 1);
+
+  const bcSchema = buildBreadcrumbSchema([{ label: 'فروشگاه', to: '/shop' }]);
+  assert.equal(bcSchema['@type'], 'BreadcrumbList');
+  assert.equal(bcSchema.itemListElement.length, 2);
+});

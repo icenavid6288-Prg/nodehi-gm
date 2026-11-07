@@ -1,0 +1,145 @@
+- generic [ref=f1e3]:
+  - generic [ref=f1e5]:
+    - generic [ref=f1e6]: ارسال رایگان و نصب تخصصی برای سفارش‌های بالای ۵ میلیون تومان در سراسر کشور
+    - generic [ref=f1e10]:
+      - link "پیگیری مرسوله" [ref=f1e11] [cursor=pointer]:
+        - /url: /track
+      - link "سوالات متداول" [ref=f1e12] [cursor=pointer]:
+        - /url: /faq
+      - link "021-91000000" [ref=f1e13] [cursor=pointer]:
+        - /url: tel:02191000000
+  - banner [ref=f1e17]:
+    - generic [ref=f1e18]:
+      - generic [ref=f1e19]:
+        - link "ن فروشگاه لوازم خانگی نودهی مرجع تخصصی خرید لوازم خانگی اصیل" [ref=f1e20] [cursor=pointer]:
+          - /url: /
+          - generic [ref=f1e21]: ن
+          - generic [ref=f1e22]:
+            - generic [ref=f1e23]: فروشگاه لوازم خانگی نودهی
+            - generic [ref=f1e24]: مرجع تخصصی خرید لوازم خانگی اصیل
+        - generic [ref=f1e26]:
+          - textbox "جستجوی محصول، برند یا مدل (مثلاً یخچال ساید، ال‌جی، بوش)..." [ref=f1e27]
+          - button "جستجو" [ref=f1e31] [cursor=pointer]
+        - generic [ref=f1e32]:
+          - link "ورود | عضویت" [ref=f1e33] [cursor=pointer]:
+            - /url: /login
+          - button "سبد خرید" [ref=f1e38] [cursor=pointer]
+      - navigation "منوی اصلی فروشگاه" [ref=f1e43]:
+        - link "صفحه اصلی" [ref=f1e44] [cursor=pointer]:
+          - /url: /
+        - link "فروشگاه محصولات" [ref=f1e45] [cursor=pointer]:
+          - /url: /shop
+        - link "یخچال و فریزر" [ref=f1e46] [cursor=pointer]:
+          - /url: /shop?category=refrigerator
+        - link "ماشین لباسشویی" [ref=f1e47] [cursor=pointer]:
+          - /url: /shop?category=washer
+        - link "خرید اقساطی" [ref=f1e48] [cursor=pointer]:
+          - /url: /loyalty
+        - link "راهنمای خرید" [ref=f1e49] [cursor=pointer]:
+          - /url: /guides
+        - link "مجله نودهی" [ref=f1e50] [cursor=pointer]:
+          - /url: /blog
+        - link "پیگیری سفارش" [ref=f1e51] [cursor=pointer]:
+          - /url: /track
+        - link "تماس با ما" [ref=f1e52] [cursor=pointer]:
+          - /url: /contact
+  - main [ref=f1e53]:
+    - generic [ref=f1e55]:
+      - generic [ref=f1e56]:
+        - heading "ورود اختصاصی مدیر فروشگاه" [level=1] [ref=f1e61]
+        - paragraph [ref=f1e62]: این بخش فقط مخصوص مدیران احراز هویت‌شده فروشگاه نودهی است و در منوهای عمومی برای بازدیدکنندگان عادی نمایش داده نمی‌شود.
+      - generic [ref=f1e63]:
+        - generic [ref=f1e64]:
+          - generic [ref=f1e65]: شماره موبایل مدیر سیستم
+          - textbox "0912..." [ref=f1e67]
+        - button "ارسال کد امنیتی مدیر" [ref=f1e70] [cursor=pointer]
+        - button "ورود سریع به پنل مدیریت (حساب مدیر کل)" [ref=f1e71] [cursor=pointer]
+      - link "بازگشت به صفحه اصلی فروشگاه" [ref=f1e76] [cursor=pointer]:
+        - /url: /
+  - generic [ref=f1e78]:
+    - generic [ref=f1e84]:
+      - heading "ضمانت اصالت و گارانتی" [level=4] [ref=f1e85]
+      - paragraph [ref=f1e86]: ۱۰۰٪ کالای اورجینال شرکتی
+    - generic [ref=f1e94]:
+      - heading "ارسال سریع و ایمن" [level=4] [ref=f1e95]
+      - paragraph [ref=f1e96]: تحویل اکسپرس با بیمه مرسوله
+    - generic [ref=f1e101]:
+      - heading "خرید اقساطی آسان" [level=4] [ref=f1e102]
+      - paragraph [ref=f1e103]: اقساط ۱۲ و ۲۴ ماهه بدون ضامن
+    - generic [ref=f1e108]:
+      - heading "مشاوره تخصصی رایگان" [level=4] [ref=f1e109]
+      - paragraph [ref=f1e110]: پشتیبانی قبل و بعد از خرید
+  - contentinfo [ref=f1e111]:
+    - generic [ref=f1e112]:
+      - generic [ref=f1e113]:
+        - generic [ref=f1e114]:
+          - generic [ref=f1e115]:
+            - generic [ref=f1e116]: ن
+            - generic [ref=f1e117]: فروشگاه لوازم خانگی نودهی
+          - paragraph [ref=f1e118]: مرجع تخصصی بررسی، مقایسه و خرید آنلاین لوازم خانگی در ایران با تضمین اصالت کالا، گارانتی معتبر شرکتی و ارسال سریع به سراسر کشور.
+          - generic [ref=f1e119]:
+            - generic [ref=f1e120]: "تلفن پشتیبانی: 021-91000000"
+            - generic [ref=f1e124]: تهران، خیابان امین‌حضور، مجتمع تجاری خلیج فارس، پلاک ۱۲۴
+            - generic [ref=f1e129]: شنبه تا پنجشنبه ۹ صبح تا ۲۱ شب
+        - generic [ref=f1e134]:
+          - heading "دسته‌بندی‌های محبوب" [level=4] [ref=f1e135]
+          - list [ref=f1e136]:
+            - listitem [ref=f1e137]:
+              - link "یخچال و فریزر ساید بای ساید" [ref=f1e138] [cursor=pointer]:
+                - /url: /shop?category=refrigerator
+            - listitem [ref=f1e139]:
+              - link "ماشین لباسشویی هوشمند" [ref=f1e140] [cursor=pointer]:
+                - /url: /shop?category=washer
+            - listitem [ref=f1e141]:
+              - link "ماشین ظرفشویی" [ref=f1e142] [cursor=pointer]:
+                - /url: /shop?category=dishwasher
+            - listitem [ref=f1e143]:
+              - link "تلویزیون و سیستم صوتی" [ref=f1e144] [cursor=pointer]:
+                - /url: /shop?category=tv
+            - listitem [ref=f1e145]:
+              - link "کولر گازی و تهویه مطبوع" [ref=f1e146] [cursor=pointer]:
+                - /url: /shop?category=air-conditioner
+            - listitem [ref=f1e147]:
+              - link "لوازم کوچک آشپزخانه" [ref=f1e148] [cursor=pointer]:
+                - /url: /shop?category=small-appliance
+        - generic [ref=f1e149]:
+          - heading "خدمات مشتریان" [level=4] [ref=f1e150]
+          - list [ref=f1e151]:
+            - listitem [ref=f1e152]:
+              - link "شرایط خرید اقساطی و باشگاه مشتریان" [ref=f1e153] [cursor=pointer]:
+                - /url: /loyalty
+            - listitem [ref=f1e154]:
+              - link "راهنمای جامع خرید جهیزیه" [ref=f1e155] [cursor=pointer]:
+                - /url: /guides
+            - listitem [ref=f1e156]:
+              - link "پیگیری وضعیت سفارش" [ref=f1e157] [cursor=pointer]:
+                - /url: /track
+            - listitem [ref=f1e158]:
+              - link "پرسش‌های متداول" [ref=f1e159] [cursor=pointer]:
+                - /url: /faq
+            - listitem [ref=f1e160]:
+              - link "شرایط گارانتی و بازگشت وجه" [ref=f1e161] [cursor=pointer]:
+                - /url: /legal/warranty
+            - listitem [ref=f1e162]:
+              - link "قوانین و مقررات خرید" [ref=f1e163] [cursor=pointer]:
+                - /url: /legal/terms
+        - generic [ref=f1e164]:
+          - heading "مجوزها و دسترسی سریع" [level=4] [ref=f1e165]
+          - paragraph [ref=f1e166]: دارای نماد اعتماد الکترونیکی (اینماد)، مجوز رسمی اتحادیه کشوری کسب‌وکارهای مجازی و ضمانت ۷ روزه بازگشت کالا.
+          - generic [ref=f1e167]:
+            - link "نماد اعتماد" [ref=f1e168] [cursor=pointer]:
+              - /url: /about
+            - link "ضمانت اصالت" [ref=f1e173] [cursor=pointer]:
+              - /url: /legal/warranty
+          - generic [ref=f1e178]:
+            - link "نقشه سایت (Sitemap)" [ref=f1e179] [cursor=pointer]:
+              - /url: /sitemap.xml
+            - generic [ref=f1e180]: ·
+            - link "درباره نودهی" [ref=f1e181] [cursor=pointer]:
+              - /url: /about
+            - generic [ref=f1e182]: ·
+            - link "تماس با ما" [ref=f1e183] [cursor=pointer]:
+              - /url: /contact
+      - generic [ref=f1e184]:
+        - paragraph [ref=f1e185]: © تمامی حقوق برای فروشگاه اینترنتی لوازم خانگی نودهی محفوظ است.
+        - paragraph [ref=f1e186]: "پشتیبانی فروش و مشاوره: 09120000000"

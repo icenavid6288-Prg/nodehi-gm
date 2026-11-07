@@ -1,0 +1,59 @@
+[
+  {
+    "_id": "6aef22996e6f6465680002bd",
+    "id": 1,
+    "code": "snappay",
+    "name": "snappay",
+    "title": "پرداخت اقساطی اسنپ‌پی (۴ قسط ماهانه بدون کارمزد و ضامن)",
+    "description": "پرداخت ۲۵٪ در لحظه خرید و ۳ قسط مساوی ماهانه از طریق سرویس اعتباری اسنپ‌پی",
+    "driver": "snappay",
+    "merchant_id": "SNAPP-MERCHANT-NODEHI",
+    "base_url": "https://api.snapppay.ir",
+    "client_id": "nodehi_snappay_client",
+    "client_secret": "snapp_sec_98a76b54c321",
+    "username": "nodehi_merchant",
+    "min_amount": 1000000,
+    "max_amount": 100000000,
+    "installments_count": 4,
+    "is_active": true,
+    "order": 1
+  },
+  {
+    "_id": "6aef22996e6f6465680002be",
+    "id": 2,
+    "code": "zarinpal",
+    "name": "zarinpal",
+    "title": "درگاه پرداخت امن زرین‌پال (کلیه کارت‌های عضو شتاب)",
+    "description": "اتصال مستقیم و امن به شاپرک با صدور آنی کد رهگیری و فاکتور رسمی",
+    "driver": "zarinpal",
+    "merchant_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+    "base_url": "https://api.zarinpal.com/pg/v4/payment",
+    "is_active": true,
+    "order": 2
+  },
+  {
+    "_id": "6aef22996e6f6465680002bf",
+    "id": 3,
+    "code": "mellat",
+    "name": "mellat",
+    "title": "درگاه مستقیم بانک ملت (بهپرداخت ملت)",
+    "description": "پرداخت مستقیم اینترنتی از طریق ترمینال شاپرکی بانک ملت",
+    "driver": "behpardakht",
+    "merchant_id": "7845129",
+    "base_url": "https://bpm.shaparak.ir/pgwchannel/services/pgw",
+    "is_active": true,
+    "order": 3
+  },
+  {
+    "_id": "6aef22996e6f6465680002c0",
+    "id": 4,
+    "code": "card_to_card",
+    "name": "card_to_card",
+    "title": "تسویه حساب پایا / ساتنا (ویژه سفارش‌های سازمانی و مبالغ بالا)",
+    "description": "ثبت سفارش و هماهنگی با واحد مالی جهت صدور پیش‌فاکتور رسمی",
+    "driver": "offline",
+    "merchant_id": "IR820120000000009876543210",
+    "is_active": true,
+    "order": 4
+  }
+]

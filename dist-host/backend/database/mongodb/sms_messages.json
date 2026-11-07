@@ -1,0 +1,26 @@
+[
+  {
+    "_id": "6aef22996e6f6465680002ef",
+    "id": 1,
+    "provider": "kavenegar",
+    "receptor": "09120000000",
+    "pattern_code": "nodehi-otp-verify",
+    "type": "OTP",
+    "message": "کد تایید ورود به فروشگاه لوازم خانگی نودهی: 12345",
+    "status": "DELIVERED",
+    "endpoint": "https://api.kavenegar.com/v1/API_KEY/verify/lookup.json",
+    "created_at": "2026-11-07 13:07:37"
+  },
+  {
+    "_id": "6aef22996e6f6465680002f0",
+    "id": 2,
+    "provider": "kavenegar",
+    "receptor": "09351234567",
+    "pattern_code": "nodehi-order-placed",
+    "type": "ORDER_PLACED",
+    "message": "مشتری گرامی، سفارش شما با کد ORD-14030715-DEMO1 ثبت شد و در حال آماده‌سازی است.",
+    "status": "DELIVERED",
+    "endpoint": "https://api.kavenegar.com/v1/API_KEY/verify/lookup.json",
+    "created_at": "2026-11-07 13:07:37"
+  }
+]

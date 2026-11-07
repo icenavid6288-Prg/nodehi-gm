@@ -1,0 +1,57 @@
+[
+  {
+    "_id": "6aef22996e6f646568000353",
+    "id": 1,
+    "name": "سطح برنزی",
+    "points": "۰ تا ۵۰۰ امتیاز",
+    "min_points": 0,
+    "cashback_percent": 1,
+    "cashback": "۱٪ بازگشت نقدی خرید",
+    "free_shipping": false,
+    "exclusive_discounts": false,
+    "priority_support": false,
+    "color": "from-amber-700 to-amber-900",
+    "perks": [
+      "بازگشت ۱٪ مبلغ فاکتور به کیف پول",
+      "پشتیبانی تخصصی آنلاین و تلفنی",
+      "اطلاع‌رسانی زودهنگام جشنواره‌ها"
+    ]
+  },
+  {
+    "_id": "6aef22996e6f646568000354",
+    "id": 2,
+    "name": "سطح نقره‌ای",
+    "points": "۵۰۰ تا ۲۰۰۰ امتیاز",
+    "min_points": 500,
+    "cashback_percent": 2,
+    "cashback": "۲٪ بازگشت نقدی خرید",
+    "free_shipping": true,
+    "exclusive_discounts": false,
+    "priority_support": true,
+    "color": "from-slate-600 to-slate-800",
+    "perks": [
+      "بازگشت ۲٪ مبلغ فاکتور به کیف پول",
+      "ارسال رایگان کلیه سفارش‌ها بدون سقف خرید",
+      "اولویت در زمان‌بندی ارسال اکسپرس"
+    ]
+  },
+  {
+    "_id": "6aef22996e6f646568000355",
+    "id": 3,
+    "name": "سطح طلایی VIP",
+    "points": "بالای ۲۰۰۰ امتیاز",
+    "min_points": 2000,
+    "cashback_percent": 3,
+    "cashback": "۳٪ بازگشت نقدی خرید",
+    "free_shipping": true,
+    "exclusive_discounts": true,
+    "priority_support": true,
+    "color": "from-amber-500 to-amber-700",
+    "perks": [
+      "بازگشت ۳٪ مبلغ فاکتور به کیف پول",
+      "ارسال رایگان VIP همان‌روز",
+      "کدهای تخفیف اختصاصی جهیزیه",
+      "کارشناس فروش و پشتیبانی اختصاصی"
+    ]
+  }
+]
