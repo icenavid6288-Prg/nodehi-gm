@@ -1,296 +1,524 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Sparkles, 
-  ArrowLeft, 
-  ChevronLeft, 
-  ChevronRight,
-  CreditCard, 
-  Flame, 
+import {
+  ArrowLeft,
+  Sparkles,
+  Flame,
   CheckCircle2,
-  Settings
+  Truck,
+  ShieldCheck,
+  Award,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  Quote,
+  Star,
 } from 'lucide-react';
 import { api } from '../lib/api';
-import { useBranding, DEFAULT_HERO_SLIDES_SPA } from '../context/BrandingContext';
-import { useAuth } from '../context/AuthContext';
 import { ProductCard } from '../components/ProductCard';
 import { ArticleCard } from '../components/ArticleCard';
-import { toPersianDigits } from '../lib/format';
+import { useBranding } from '../context/BrandingContext';
+import { SeoHead } from '../components/SeoHead';
+import { buildOrganizationSchema, buildItemListSchema } from '../lib/seo';
+import { filterSmartRecommendations } from '../lib/commerce';
 
 export const Home: React.FC = () => {
-  const { heroSlides } = useBranding();
-  const { isAdmin } = useAuth();
-  const slides = heroSlides.length > 0 ? heroSlides : DEFAULT_HERO_SLIDES_SPA;
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const {
+    heroSlides,
+    promoBanners,
+    heroStats,
+    whyUsSubtitle,
+    whyUsTitle,
+    whyUsDescription,
+    seoEditorialTitle,
+    seoEditorialText,
+    brandName,
+    seoTitle,
+    seoDescription,
+    seoKeywords,
+  } = useBranding();
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [selectedPopularCat, setSelectedPopularCat] = useState<string>('all');
 
-  const [slideIndex, setSlideIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  const [categories, setCategories] = useState<any[]>([]);
-  const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
-  const [discountedProducts, setDiscountedProducts] = useState<any[]>([]);
-  const [brands, setBrands] = useState<any[]>([]);
-  const [articles, setArticles] = useState<any[]>([]);
+  // Smart Advisor State
+  const [advisorCategory, setAdvisorCategory] = useState<string>('all');
+  const [advisorBudget, setAdvisorBudget] = useState<number>(80000000);
+  const [advisorPriority, setAdvisorPriority] = useState<'all' | 'inverter' | 'installment' | 'ready'>('all');
 
   useEffect(() => {
-    if (paused || slides.length <= 1) return;
-    const timer = window.setInterval(() => {
-      setSlideIndex((prev) => (prev + 1) % slides.length);
-    }, 7000);
-    return () => window.clearInterval(timer);
-  }, [paused, slides.length]);
-
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const [catRes, prodRes, discRes, brandRes, artRes] = await Promise.all([
-          api.getCategories(),
-          api.getProducts({ perPage: 8, sort: 'popular' }),
-          api.getProducts({ perPage: 4, discounted: 1 }),
-          api.getBrands(),
-          api.getArticles({ limit: 3 }),
-        ]);
-
-        if (catRes.ok) setCategories(catRes.categories || []);
-        if (prodRes.ok) setFeaturedProducts(prodRes.products || []);
-        if (discRes.ok) setDiscountedProducts(discRes.products || []);
-        if (brandRes.ok) setBrands(brandRes.brands || []);
-        if (artRes.ok) setArticles(artRes.articles || []);
-      } catch (err) {
-        console.error('Home load error', err);
-      }
-    }
-    loadData();
+    api
+      .getHome()
+      .then((res) => {
+        if (res.ok) setData(res);
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
-  const defaultCategories = [
-    { name_fa: 'یخچال و ساید بای ساید', slug: 'refrigerator', icon: '❄️', count: '۱۲ مدل' },
-    { name_fa: 'ماشین لباسشویی', slug: 'washer', icon: '🧺', count: '۸ مدل' },
-    { name_fa: 'ماشین ظرفشویی', slug: 'dishwasher', icon: '🍽️', count: '۶ مدل' },
-    { name_fa: 'تلویزیون و صوتی', slug: 'tv', icon: '📺', count: '۹ مدل' },
-    { name_fa: 'کولر گازی و اسپلیت', slug: 'air-conditioner', icon: '💨', count: '۷ مدل' },
-    { name_fa: 'جاروبرقی و نظافت', slug: 'vacuum', icon: '🧹', count: '۵ مدل' },
-    { name_fa: 'فر، هود و اجاق گاز', slug: 'oven', icon: '🍳', count: '۴ مدل' },
-    { name_fa: 'لوازم خرد آشپزخانه', slug: 'small-appliance', icon: '☕', count: '۱۵ مدل' },
-  ];
+  useEffect(() => {
+    if (!heroSlides || heroSlides.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveSlideIndex((prev) => (prev + 1) % heroSlides.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [heroSlides]);
 
-  const displayCats = categories.length > 0 ? categories : defaultCategories;
-  const safeIdx = slideIndex % slides.length;
-  const activeSlide = slides[safeIdx] ?? slides[0];
-  const hasImage = Boolean(activeSlide?.image && activeSlide.image.trim().length > 0);
-  const imageMode = activeSlide?.imageMode ?? (hasImage ? 'split' : 'icon');
+  const slides = heroSlides && heroSlides.length > 0 ? heroSlides : [];
+  const currentSlide = slides[activeSlideIndex] || slides[0];
 
-  const goToSlide = (next: number) => {
-    setSlideIndex(((next % slides.length) + slides.length) % slides.length);
-  };
+  const allHomeProducts = useMemo(() => {
+    if (!data) return [];
+    const map = new Map<string | number, any>();
+    for (const list of [data.featured || [], data.popular || [], data.discounted || [], data.readyToShip || []]) {
+      for (const item of list) {
+        map.set(item.id, item);
+      }
+    }
+    return Array.from(map.values());
+  }, [data]);
+
+  const filteredPopularProducts = useMemo(() => {
+    const base = data?.popular?.length ? data.popular : allHomeProducts;
+    if (selectedPopularCat === 'all') return base.slice(0, 10);
+    return allHomeProducts
+      .filter((p) => p.category?.slug === selectedPopularCat)
+      .slice(0, 10);
+  }, [data, allHomeProducts, selectedPopularCat]);
+
+  const smartAdvisorResults = useMemo(() => {
+    return filterSmartRecommendations(allHomeProducts, {
+      categorySlug: advisorCategory,
+      maxBudget: advisorBudget,
+      priority: advisorPriority,
+    }).slice(0, 4);
+  }, [allHomeProducts, advisorCategory, advisorBudget, advisorPriority]);
+
+  const seoSchemas = useMemo(() => {
+    const listSchema = buildItemListSchema(
+      allHomeProducts.slice(0, 8),
+      'پرفروش‌ترین لوازم خانگی فروشگاه نودهی'
+    );
+    return [listSchema];
+  }, [allHomeProducts]);
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-12 space-y-8 animate-pulse">
+        <div className="h-96 bg-slate-200 rounded-3xl" />
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="h-28 bg-slate-200 rounded-2xl" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-80 bg-slate-200 rounded-2xl" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-12 pb-16">
-      {/* Interactive Hero Slideshow Section with Image Support */}
-      <div className="max-w-container mx-auto px-4 pt-6">
-        <section
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          className={`relative overflow-hidden rounded-3xl bg-gradient-to-l ${
-            activeSlide.background || 'from-primary via-primary-light to-primary-dark'
-          } text-white p-6 sm:p-10 lg:p-14 shadow-xl transition-colors duration-500`}
-        >
-          {/* Full-bleed cover image mode */}
-          {hasImage && imageMode === 'cover' ? (
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <img
-                src={activeSlide.image}
-                alt=""
-                className="h-full w-full object-cover object-center opacity-40"
-              />
-              <div className="absolute inset-0 bg-gradient-to-l from-slate-950/85 via-slate-950/65 to-slate-950/40" />
-            </div>
-          ) : (
-            <div className="pointer-events-none absolute inset-0 opacity-15 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]" />
-          )}
+    <div className="space-y-8 sm:space-y-14 pb-8">
+      <SeoHead
+        title={seoTitle}
+        description={seoDescription}
+        keywords={seoKeywords}
+        canonicalPath="/"
+        ogImage="/src/assets/images/hero_modern_kitchen_1794039281589.jpg"
+        schemas={seoSchemas}
+      />
 
-          {isAdmin && (
-            <Link
-              to="/admin?tab=appearance"
-              className="absolute left-5 top-5 z-20 inline-flex items-center gap-1.5 rounded-xl bg-black/35 hover:bg-black/55 border border-white/25 px-3 py-1.5 text-xs font-bold text-white backdrop-blur transition-colors"
-            >
-              <Settings className="w-3.5 h-3.5" />
-              <span>ویرایش اسلایدشو، عکس و رنگ سایت</span>
-            </Link>
-          )}
-
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-5 text-right">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs text-white font-semibold backdrop-blur-md">
-                <Sparkles className="w-4 h-4 text-secondary-light" />
-                <span>{activeSlide.eyebrow}</span>
-              </div>
-
-              <h1 className="text-2xl sm:text-4xl lg:text-[2.5rem] font-black tracking-tight leading-[1.35]">
-                {activeSlide.title}
-              </h1>
-
-              <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-xl">
-                {activeSlide.description}
-              </p>
-
-              {activeSlide.bullets && activeSlide.bullets.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {activeSlide.bullets.map((b) => (
-                    <span
-                      key={b}
-                      className="flex items-center gap-1.5 rounded-xl bg-white/10 border border-white/15 px-3 py-1.5 text-xs text-white/95 backdrop-blur"
+      {/* Hero Showcase Section */}
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
+        {(() => {
+          const bgStr = currentSlide?.background || '';
+          const isLightBg =
+            /white|slate-50|slate-100|zinc-50|gray-50|neutral-50|amber-50|yellow-50|bg-white/i.test(bgStr);
+          return (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+              {/* Main Dynamic Hero Slide */}
+              <div
+                className={`lg:col-span-8 relative rounded-3xl bg-gradient-to-l ${
+                  bgStr || 'from-primary via-primary-light to-slate-900'
+                } ${isLightBg ? 'text-slate-900' : 'text-white'} p-5 sm:p-8 lg:p-10 flex flex-col justify-between overflow-hidden shadow-xl min-h-[340px] sm:min-h-[390px] transition-all duration-500`}
+              >
+                <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center flex-1">
+                  <div className="md:col-span-7">
+                    <div
+                      className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold mb-3 sm:mb-4 border backdrop-blur-sm ${
+                        isLightBg
+                          ? 'bg-primary/10 text-primary border-primary/20'
+                          : 'bg-white/15 text-secondary-light border-white/10'
+                      }`}
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-secondary-light" />
-                      {b}
-                    </span>
-                  ))}
-                </div>
-              )}
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{currentSlide?.eyebrow || `جشنواره فروش ویژه ${brandName}`}</span>
+                    </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  to={activeSlide.primary?.href || '/shop'}
-                  className="px-6 py-3.5 rounded-xl bg-white text-primary hover:bg-white/90 font-bold text-sm shadow-lg flex items-center gap-2 transition-all"
-                >
-                  <span>{activeSlide.primary?.label || 'مشاهده محصولات'}</span>
-                  <ArrowLeft className="w-4 h-4" />
-                </Link>
-                <Link
-                  to={activeSlide.secondary?.href || '/loyalty'}
-                  className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/30 backdrop-blur-md flex items-center gap-2 transition-all"
-                >
-                  <CreditCard className="w-4 h-4 text-secondary-light" />
-                  <span>{activeSlide.secondary?.label || 'خرید اقساطی'}</span>
-                </Link>
-              </div>
-            </div>
+                    <h1 className="text-xl sm:text-3xl lg:text-4xl font-black leading-snug sm:leading-tight mb-3 sm:mb-4">
+                      {currentSlide?.title || 'تجهیز آشپزخانه رویایی شما با بهترین قیمت و گارانتی'}
+                    </h1>
 
-            {/* Slide Image / Showcase */}
-            <div className="lg:col-span-5 relative flex justify-center">
-              {hasImage && imageMode !== 'cover' ? (
-                <div className="relative w-full max-w-md rounded-3xl bg-white/10 p-2.5 border border-white/20 backdrop-blur-md shadow-2xl">
-                  <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl bg-slate-900/30">
-                    <img
-                      src={activeSlide.image}
-                      alt={activeSlide.title}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
-                    />
+                    <p
+                      className={`text-xs sm:text-sm leading-relaxed mb-4 sm:mb-6 max-w-xl ${
+                        isLightBg ? 'text-slate-700 font-medium' : 'text-slate-200'
+                      }`}
+                    >
+                      {currentSlide?.description ||
+                        'مجموعه‌ای کامل از یخچال ساید بای ساید، لباسشویی، ظرفشویی و تلویزیون از معتبرترین برندهای جهانی با ضمانت اصالت و نصب رایگان.'}
+                    </p>
+
+                    {currentSlide?.bullets && currentSlide.bullets.length > 0 && (
+                      <div
+                        className={`flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 mb-5 sm:mb-6 text-[11px] sm:text-xs ${
+                          isLightBg ? 'text-slate-800 font-bold' : 'text-slate-200 font-medium'
+                        }`}
+                      >
+                        {currentSlide.bullets.map((b, i) => (
+                          <span key={i} className="inline-flex items-center gap-1.5">
+                            <CheckCircle2
+                              className={`w-3.5 h-3.5 shrink-0 ${
+                                isLightBg ? 'text-secondary' : 'text-secondary-light'
+                              }`}
+                            />
+                            {b}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                      <Link
+                        to={currentSlide?.primary?.href || '/shop'}
+                        className="flex-1 sm:flex-initial justify-center bg-accent hover:bg-accent-dark text-white font-bold px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2 shadow-lg transition-all"
+                      >
+                        <span>{currentSlide?.primary?.label || 'مشاهده محصولات'}</span>
+                        <ArrowLeft className="w-4 h-4 shrink-0" />
+                      </Link>
+                      <Link
+                        to={currentSlide?.secondary?.href || '/loyalty'}
+                        className={`flex-1 sm:flex-initial text-center font-bold px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl text-xs sm:text-sm transition-all border ${
+                          isLightBg
+                            ? 'bg-slate-200 hover:bg-slate-300 text-slate-900 border-slate-300'
+                            : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
+                        }`}
+                      >
+                        {currentSlide?.secondary?.label || 'شرایط خرید اقساطی'}
+                      </Link>
+                    </div>
                   </div>
-                  {activeSlide.bullets?.[0] && (
-                    <div className="absolute bottom-5 right-5 bg-white/95 text-primary px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-md">
-                      ✓ {activeSlide.bullets[0]}
+
+                  {currentSlide?.image && (
+                    <div className="md:col-span-5 flex items-center justify-center">
+                      <div
+                        className={`relative w-full aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden border shadow-2xl ${
+                          isLightBg ? 'border-slate-300 bg-white' : 'border-white/15 bg-slate-900/30'
+                        }`}
+                      >
+                        <img
+                          src={currentSlide.image}
+                          alt={currentSlide.title}
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src =
+                              '/images/slides/slide-refrigerator.svg';
+                          }}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
-              ) : (
-                <div className="relative w-64 h-64 rounded-3xl bg-white/10 border border-white/20 backdrop-blur-md flex flex-col justify-center items-center text-center shadow-2xl">
-                  <span className="text-7xl">❄️</span>
-                  {activeSlide.bullets?.[0] && (
-                    <span className="mt-4 bg-white/95 text-primary px-3 py-1 rounded-xl text-xs font-bold">
-                      {activeSlide.bullets[0]}
-                    </span>
+
+                {/* Slide Controls & Trust Metrics */}
+                <div
+                  className={`relative z-10 flex flex-wrap items-center justify-between gap-3 sm:gap-4 mt-6 sm:mt-8 pt-4 sm:pt-5 border-t ${
+                    isLightBg ? 'border-slate-200' : 'border-white/10'
+                  }`}
+                >
+                  <div className="grid grid-cols-3 gap-3 sm:gap-6 text-xs sm:text-sm flex-1 min-w-[200px]">
+                    {(heroStats || []).slice(0, 3).map((st, idx) => (
+                      <div key={idx}>
+                        <div
+                          className={`text-sm sm:text-lg font-black tabular-nums ${
+                            idx === 0
+                              ? isLightBg
+                                ? 'text-secondary'
+                                : 'text-secondary-light'
+                              : idx === 1
+                              ? 'text-amber-500'
+                              : 'text-emerald-500'
+                          }`}
+                        >
+                          {st.value}
+                        </div>
+                        <div className={isLightBg ? 'text-slate-600 text-[10px] sm:text-xs' : 'text-slate-300 text-[10px] sm:text-xs'}>
+                          {st.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {slides.length > 1 && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveSlideIndex((prev) => (prev - 1 + slides.length) % slides.length)
+                        }
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                          isLightBg
+                            ? 'bg-slate-200 hover:bg-slate-300 text-slate-800'
+                            : 'bg-white/10 hover:bg-white/20 text-white'
+                        }`}
+                        aria-label="اسلاید قبلی"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                      <div className="flex items-center gap-1.5 px-1">
+                        {slides.map((s, idx) => (
+                          <button
+                            key={s.id || idx}
+                            type="button"
+                            onClick={() => setActiveSlideIndex(idx)}
+                            className={`h-2 rounded-full transition-all ${
+                              idx === activeSlideIndex
+                                ? isLightBg
+                                  ? 'w-6 bg-primary'
+                                  : 'w-6 bg-secondary-light'
+                                : isLightBg
+                                ? 'w-2 bg-slate-300'
+                                : 'w-2 bg-white/30'
+                            }`}
+                            aria-label={`اسلاید ${idx + 1}`}
+                          />
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveSlideIndex((prev) => (prev + 1) % slides.length)}
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                          isLightBg
+                            ? 'bg-slate-200 hover:bg-slate-300 text-slate-800'
+                            : 'bg-white/10 hover:bg-white/20 text-white'
+                        }`}
+                        aria-label="اسلاید بعدی"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                    </div>
                   )}
                 </div>
-              )}
+              </div>
+
+          {/* Side Studio Promo Cards */}
+          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 sm:gap-5">
+            {(promoBanners || []).slice(0, 2).map((banner, idx) => (
+              <Link
+                key={banner.id || idx}
+                to={banner.href || '/shop'}
+                className="group flex-1 rounded-3xl bg-slate-900 text-white p-5 sm:p-6 flex items-center justify-between gap-4 hover:shadow-xl transition-all relative overflow-hidden min-h-[150px]"
+              >
+                {banner.image && (
+                  <img
+                    src={banner.image}
+                    alt={banner.title}
+                    className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:scale-105 transition-transform duration-500"
+                  />
+                )}
+                <div className="relative z-10">
+                  <span
+                    className={`text-xs font-bold block mb-1 ${
+                      idx === 0 ? 'text-secondary-light' : 'text-amber-300'
+                    }`}
+                  >
+                    {banner.eyebrow}
+                  </span>
+                  <h2 className="text-base sm:text-lg font-black mb-1.5">{banner.title}</h2>
+                  <p className="text-xs text-slate-200 mb-3">{banner.subtitle}</p>
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs font-bold group-hover:gap-2 transition-all ${
+                      idx === 0 ? 'text-amber-300' : 'text-secondary-light'
+                    }`}
+                  >
+                    {banner.ctaLabel || 'مشاهده مدل‌ها'} <ArrowLeft className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      );
+    })()}
+      </section>
+
+      {/* Categories Grid */}
+      {data?.categories && data.categories.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-xl font-black text-slate-900">دسته‌بندی‌های تخصصی لوازم خانگی</h2>
+              <p className="text-xs text-slate-500 mt-1">انتخاب سریع بر اساس نوع دستگاه و کاربرد</p>
             </div>
+            <Link
+              to="/shop"
+              className="text-xs font-bold text-secondary hover:underline flex items-center gap-1"
+            >
+              <span>همه دسته‌ها</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
-          {/* Slideshow Controls */}
-          <div className="relative z-10 mt-8 flex items-center justify-between gap-4 border-t border-white/15 pt-4">
-            <div className="flex items-center gap-2">
-              {slides.map((s, idx) => (
-                <button
-                  key={s.id || idx}
-                  type="button"
-                  onClick={() => goToSlide(idx)}
-                  aria-label={s.eyebrow}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    idx === safeIdx ? 'w-8 bg-white' : 'w-3 bg-white/40 hover:bg-white/70'
-                  }`}
-                />
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => goToSlide(safeIdx + 1)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 text-white hover:bg-white/15 transition-colors"
-                aria-label="اسلاید بعدی"
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
+            {data.categories.map((cat: any) => (
+              <Link
+                key={cat.id}
+                to={`/shop?category=${cat.slug}`}
+                className="group bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-col items-center text-center hover:border-secondary hover:shadow-lg transition-all"
               >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => goToSlide(safeIdx - 1)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 text-white hover:bg-white/15 transition-colors"
-                aria-label="اسلاید قبلی"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="text-xs text-white/75 mr-1">
-                {toPersianDigits(safeIdx + 1)} / {toPersianDigits(slides.length)}
-              </span>
-            </div>
+                <div className="w-16 h-16 rounded-2xl bg-slate-50 group-hover:bg-secondary/10 p-3 mb-3 flex items-center justify-center transition-colors">
+                  <img
+                    src={cat.image || '/images/products/refrigerator.svg'}
+                    alt={cat.name_fa}
+                    className="w-full h-full object-contain group-hover:scale-110 transition-transform"
+                  />
+                </div>
+                <h3 className="text-xs font-bold text-slate-800 group-hover:text-primary line-clamp-1">
+                  {cat.name_fa}
+                </h3>
+                <span className="text-[11px] text-slate-400 mt-1 tabular-nums">
+                  {cat.products_count || 0} محصول
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
-      </div>
+      )}
 
-      {/* Category Grid Section */}
-      <section className="max-w-container mx-auto px-4">
-        <div className="flex items-end justify-between mb-6">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-800">دسته‌بندی‌های لوازم خانگی</h2>
-            <p className="text-xs text-slate-500 mt-1">تجهیزات مدرن متناسب با نیاز هر خانه</p>
-          </div>
-          <Link to="/shop" className="text-xs font-bold text-secondary hover:text-teal-700 flex items-center gap-1">
-            مشاهده همه
-            <ChevronLeft className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-          {displayCats.map((cat, idx) => (
-            <Link
-              key={cat.slug || idx}
-              to={`/shop?category=${cat.slug}`}
-              className="group bg-white p-4 rounded-2xl border border-slate-200 hover:border-secondary hover:shadow-md transition-all text-center flex flex-col items-center justify-center gap-2"
-            >
-              <div className="w-12 h-12 rounded-xl bg-primary/10 group-hover:bg-primary group-hover:text-white flex items-center justify-center text-2xl transition-colors">
-                {cat.icon || '📦'}
+      {/* Interactive Smart Appliance Advisor (مشاور هوشمند انتخاب لوازم خانگی) */}
+      <section className="max-w-7xl mx-auto px-4">
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 mb-6 border-b border-slate-100">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary mb-1.5">
+                <SlidersHorizontal className="w-4 h-4" />
+                <span>دستیار انتخاب هوشمند نودهی</span>
               </div>
-              <span className="font-bold text-xs text-slate-800 group-hover:text-primary line-clamp-1 transition-colors">
-                {cat.name_fa || cat.name}
-              </span>
-            </Link>
-          ))}
+              <h2 className="text-xl font-black text-slate-900">
+                کدام مدل برای بودجه و نیاز خانواده شما مناسب‌تر است؟
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                دسته‌بندی، سقف بودجه و اولویت خرید خود را مشخص کنید تا بهترین گزینه‌های موجود به شما پیشنهاد شود.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">نوع دستگاه</label>
+                <select
+                  value={advisorCategory}
+                  onChange={(e) => setAdvisorCategory(e.target.value)}
+                  aria-label="نوع دستگاه"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 outline-none focus:border-secondary"
+                >
+                  <option value="all">همه دسته‌بندی‌ها</option>
+                  {data?.categories?.map((c: any) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.name_fa}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">سقف بودجه</label>
+                <select
+                  value={advisorBudget}
+                  onChange={(e) => setAdvisorBudget(Number(e.target.value))}
+                  aria-label="سقف بودجه"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 outline-none focus:border-secondary"
+                >
+                  <option value={15000000}>تا ۱۵ میلیون تومان</option>
+                  <option value={35000000}>تا ۳۵ میلیون تومان</option>
+                  <option value={55000000}>تا ۵۵ میلیون تومان</option>
+                  <option value={80000000}>تا ۸۰ میلیون تومان</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">اولویت اصلی</label>
+                <select
+                  value={advisorPriority}
+                  onChange={(e) => setAdvisorPriority(e.target.value as any)}
+                  aria-label="اولویت اصلی"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 outline-none focus:border-secondary"
+                >
+                  <option value="all">پرفروش‌ترین و بالاترین امتیاز</option>
+                  <option value="inverter">فقط موتور اینورتر کم‌مصرف</option>
+                  <option value="installment">دارای شرایط خرید اقساطی</option>
+                  <option value="ready">آماده ارسال فوری امروز</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {smartAdvisorResults.length === 0 ? (
+            <div className="py-8 text-center">
+              <p className="text-sm font-bold text-slate-700 mb-2">
+                در این بازه بودجه محصولی با این فیلتر یافت نشد.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setAdvisorCategory('all');
+                  setAdvisorBudget(80000000);
+                  setAdvisorPriority('all');
+                }}
+                className="text-xs font-bold text-secondary hover:underline"
+              >
+                بازنشانی فیلترهای مشاور هوشمند
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+              {smartAdvisorResults.map((p: any) => (
+                <ProductCard key={`advisor-${p.id}`} product={p} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Special Offers Section */}
-      {discountedProducts.length > 0 && (
-        <section className="max-w-container mx-auto px-4">
-          <div className="bg-gradient-to-r from-accent/10 via-amber-50 to-orange-50 rounded-3xl p-6 sm:p-8 border border-accent/20">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      {/* Special Discounted Flash Section */}
+      {data?.discounted && data.discounted.length > 0 && (
+        <section className="max-w-7xl mx-auto px-3 sm:px-4">
+          <div className="bg-gradient-to-l from-rose-600 via-rose-500 to-orange-500 rounded-3xl p-4 sm:p-8 shadow-lg">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 text-white">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-accent text-white flex items-center justify-center">
-                  <Flame className="w-5 h-5" />
+                <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center">
+                  <Flame className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black text-slate-800">پیشنهادات شگفت‌انگیز نودهی</h2>
-                  <p className="text-xs text-slate-600 mt-0.5">تخفیف‌های استثنایی با موجودی محدود</p>
+                  <h2 className="text-xl font-black">پیشنهادهای شگفت‌انگیز نودهی</h2>
+                  <p className="text-xs text-rose-100 mt-0.5">
+                    تخفیف‌های واقعی روی محصولات منتخب با موجودی محدود انبار
+                  </p>
                 </div>
               </div>
               <Link
                 to="/shop?discounted=1"
-                className="px-4 py-2 bg-accent text-white rounded-xl text-xs font-bold hover:bg-accent-light transition-colors"
+                className="self-start sm:self-auto bg-white text-rose-600 hover:bg-rose-50 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm transition-colors"
               >
-                مشاهده همه تخفیف‌ها
+                <span>مشاهده همه تخفیف‌ها</span>
+                <ArrowLeft className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {discountedProducts.map((product) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+              {data.discounted.slice(0, 4).map((product: any) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
@@ -298,100 +526,184 @@ export const Home: React.FC = () => {
         </section>
       )}
 
-      {/* Featured Products Section */}
-      <section className="max-w-container mx-auto px-4">
-        <div className="flex items-end justify-between mb-6">
+      {/* Popular & Featured Products with Category Tabs */}
+      <section className="max-w-7xl mx-auto px-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-800">محبوب‌ترین کالاهای بازار</h2>
-            <p className="text-xs text-slate-500 mt-1">برترین مدل‌های منتخب خریداران نودهی</p>
+            <h2 className="text-xl font-black text-slate-900">پرفروش‌ترین محصولات فروشگاه</h2>
+            <p className="text-xs text-slate-500 mt-1">
+              محبوب‌ترین مدل‌ها بر اساس رضایت و امتیاز خریداران واقعی
+            </p>
           </div>
-          <Link to="/shop" className="text-xs font-bold text-secondary hover:text-teal-700 flex items-center gap-1">
-            مشاهده همه محصولات
-            <ChevronLeft className="w-4 h-4" />
-          </Link>
+
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {[
+              { slug: 'all', label: 'همه محصولات' },
+              { slug: 'refrigerator', label: 'یخچال و فریزر' },
+              { slug: 'washer', label: 'لباسشویی' },
+              { slug: 'tv', label: 'تلویزیون' },
+              { slug: 'small-appliance', label: 'لوازم کوچک' },
+            ].map((tab) => (
+              <button
+                key={tab.slug}
+                type="button"
+                onClick={() => setSelectedPopularCat(tab.slug)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors shrink-0 ${
+                  selectedPopularCat === tab.slug
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:border-secondary'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {featuredProducts.map((product) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
+          {filteredPopularProducts.map((product: any) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </section>
 
-      {/* Installment Banner */}
-      <section className="max-w-container mx-auto px-4">
-        <div className="bg-primary text-white rounded-3xl p-6 sm:p-10 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-3 text-center md:text-right max-w-xl">
-            <span className="px-3 py-1 rounded-full bg-secondary text-primary font-bold text-xs inline-block">
-              طرح ویژه اقساطی
-            </span>
-            <h3 className="text-2xl font-black">خرید اقساطی لوازم خانگی بدون چک و ضامن</h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              با همکاری سرویس اسنپ‌پی، می‌توانید لوازم خانگی مورد نظرتان را در ۴ قسط بدون سود و کارمزد خریداری کنید. قسط اول را امروز بپردازید و مابقی را در ماه‌های آینده تسویه نمایید.
-            </p>
+      {/* Why Choose Nodehi + Verified Customer Testimonials */}
+      <section className="max-w-7xl mx-auto px-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-5 bg-primary text-white rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <span className="text-xs font-bold text-secondary-light block mb-2">
+                {whyUsSubtitle}
+              </span>
+              <h2 className="text-2xl font-black leading-snug mb-4">
+                {whyUsTitle}
+              </h2>
+              <p className="text-xs text-slate-300 leading-relaxed mb-6">
+                {whyUsDescription}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-white/10 rounded-2xl p-3.5 border border-white/10">
+                <ShieldCheck className="w-5 h-5 text-secondary-light mb-1.5" />
+                <div className="font-bold">ضمانت اصالت شرکتی</div>
+                <div className="text-slate-300 text-[11px] mt-0.5">استعلام رسمی کد گارانتی</div>
+              </div>
+              <div className="bg-white/10 rounded-2xl p-3.5 border border-white/10">
+                <Truck className="w-5 h-5 text-amber-400 mb-1.5" />
+                <div className="font-bold">ارسال با بیمه کامل</div>
+                <div className="text-slate-300 text-[11px] mt-0.5">تحویل درب واحد آپارتمان</div>
+              </div>
+            </div>
           </div>
-          <Link
-            to="/loyalty"
-            className="px-6 py-3.5 bg-secondary text-primary font-bold text-sm rounded-xl hover:bg-secondary-light transition-all shrink-0"
-          >
-            مشاهده شرایط و محاسبه اقساط
-          </Link>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {[
+              {
+                name: 'مهندس علی رضایی',
+                city: 'تهران · خریدار یخچال ساید بای ساید اسنوا',
+                comment:
+                  'سفارش من ساعت ۱۰ صبح ثبت شد و همان بعدازظهر تحویل دادند. تکنسین نمایندگی فردای آن روز برای نصب رایگان مراجعه کرد. بسته‌بندی کاملاً پلمپ و اورجینال بود.',
+                rating: 5,
+              },
+              {
+                name: 'مریم محمدی',
+                city: 'کرج · خریدار سرویس جهیزیه اقساطی',
+                comment:
+                  'فرآیند اعتبارسنجی خرید اقساطی با چک صیادی بسیار شفاف و بدون دغدغه انجام شد. مشاوران فروش با حوصله بهترین مدل‌های کم‌مصرف را متناسب با بودجه ما پیشنهاد دادند.',
+                rating: 5,
+              },
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className="bg-white rounded-3xl border border-slate-200/80 p-6 flex flex-col justify-between shadow-xs"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <Quote className="w-7 h-7 text-secondary/30" />
+                    <div className="flex items-center gap-0.5 text-amber-400">
+                      {[...Array(item.rating)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed mb-5">{item.comment}</p>
+                </div>
+                <div className="pt-4 border-t border-slate-100">
+                  <div className="text-xs font-black text-slate-800">{item.name}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">{item.city}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Brands Strip */}
-      <section className="max-w-container mx-auto px-4">
-        <div className="text-center mb-6">
-          <h2 className="text-lg font-black text-slate-800">برندهای برتر جهانی و داخلی</h2>
-          <p className="text-xs text-slate-500 mt-1">تضمین اصالت کالا و تأمین قطعات از نمایندگی‌های مجاز</p>
-        </div>
-
-        <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-8 gap-3">
-          {(brands.length > 0 ? brands : [
-            { name: 'سامسونگ', name_fa: 'سامسونگ', slug: 'samsung' },
-            { name: 'ال‌جی', name_fa: 'ال‌جی', slug: 'lg' },
-            { name: 'بوش', name_fa: 'بوش', slug: 'bosch' },
-            { name: 'دوو', name_fa: 'دوو', slug: 'daewoo' },
-            { name: 'اسنوا', name_fa: 'اسنوا', slug: 'snowa' },
-            { name: 'فیلیپس', name_fa: 'فیلیپس', slug: 'philips' },
-            { name: 'پاناسونیک', name_fa: 'پاناسونیک', slug: 'panasonic' },
-            { name: 'سونی', name_fa: 'سونی', slug: 'sony' },
-          ]).map((b, idx) => (
-            <Link
-              key={b.slug || idx}
-              to={`/shop?brand=${b.slug}`}
-              className="bg-white p-3 rounded-2xl border border-slate-200 hover:border-secondary hover:shadow-sm text-center flex flex-col items-center justify-center gap-1 transition-all"
-            >
-              <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center font-bold text-primary text-xs">
-                {b.name_fa ? b.name_fa[0] : 'B'}
+      {data?.brands && data.brands.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4">
+          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-2.5">
+                <Award className="w-5 h-5 text-secondary" />
+                <h2 className="text-lg font-black text-slate-900">برندهای منتخب با گارانتی اصلی</h2>
               </div>
-              <span className="text-xs font-semibold text-slate-700">{b.name_fa || b.name}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Latest Blog & Guides */}
-      {articles.length > 0 && (
-        <section className="max-w-container mx-auto px-4">
-          <div className="flex items-end justify-between mb-6">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-800">راهنماهای تخصصی و مقالات</h2>
-              <p className="text-xs text-slate-500 mt-1">نکات کلیدی برای انتخاب دقیق‌تر لوازم خانه</p>
+              <span className="text-xs text-slate-400 hidden sm:inline">
+                نمایندگی فروش برندهای معتبر ایرانی و جهانی
+              </span>
             </div>
-            <Link to="/blog" className="text-xs font-bold text-secondary hover:text-teal-700 flex items-center gap-1">
-              مشاهده وبلاگ
-              <ChevronLeft className="w-4 h-4" />
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+              {data.brands.map((brand: any) => (
+                <Link
+                  key={brand.id}
+                  to={`/shop?brand=${brand.slug}`}
+                  className="bg-slate-50 hover:bg-secondary/10 border border-slate-200/60 hover:border-secondary rounded-2xl p-3.5 text-center transition-all group"
+                >
+                  <div className="text-sm font-black text-slate-700 group-hover:text-primary">
+                    {brand.name_fa}
+                  </div>
+                  <div className="text-[10px] text-slate-400 font-mono mt-0.5 uppercase">
+                    {brand.name}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Latest Articles & Buying Guides */}
+      {data?.articles && data.articles.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-xl font-black text-slate-900">مجله تخصصی و راهنمای خرید</h2>
+              <p className="text-xs text-slate-500 mt-1">
+                بررسی تخصصی، مقایسه مدل‌ها و نکات نگهداری لوازم خانگی
+              </p>
+            </div>
+            <Link
+              to="/blog"
+              className="text-xs font-bold text-secondary hover:underline flex items-center gap-1"
+            >
+              <span>مشاهده همه مقالات</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
             </Link>
           </div>
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {articles.map((article) => (
+            {data.articles.map((article: any) => (
               <ArticleCard key={article.id} article={article} />
             ))}
           </div>
         </section>
       )}
+
+      {/* SEO Editorial Authority Block */}
+      <section className="max-w-7xl mx-auto px-4">
+        <article className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 text-xs text-slate-600 leading-relaxed space-y-3">
+          <h2 className="text-base font-black text-slate-900">{seoEditorialTitle}</h2>
+          <p>{seoEditorialText}</p>
+        </article>
+      </section>
     </div>
   );
 };

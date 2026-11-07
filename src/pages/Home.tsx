@@ -122,7 +122,7 @@ export const Home: React.FC = () => {
   }
 
   return (
-    <div className="space-y-14 pb-8">
+    <div className="space-y-8 sm:space-y-14 pb-8">
       <SeoHead
         title={seoTitle}
         description={seoDescription}
@@ -133,38 +133,38 @@ export const Home: React.FC = () => {
       />
 
       {/* Hero Showcase Section */}
-      <section className="max-w-7xl mx-auto px-4 pt-6">
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
         {(() => {
           const bgStr = currentSlide?.background || '';
           const isLightBg =
             /white|slate-50|slate-100|zinc-50|gray-50|neutral-50|amber-50|yellow-50|bg-white/i.test(bgStr);
           return (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
               {/* Main Dynamic Hero Slide */}
               <div
                 className={`lg:col-span-8 relative rounded-3xl bg-gradient-to-l ${
                   bgStr || 'from-primary via-primary-light to-slate-900'
-                } ${isLightBg ? 'text-slate-900' : 'text-white'} p-7 sm:p-10 flex flex-col justify-between overflow-hidden shadow-xl min-h-[390px] transition-all duration-500`}
+                } ${isLightBg ? 'text-slate-900' : 'text-white'} p-5 sm:p-8 lg:p-10 flex flex-col justify-between overflow-hidden shadow-xl min-h-[340px] sm:min-h-[390px] transition-all duration-500`}
               >
-                <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center flex-1">
+                <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center flex-1">
                   <div className="md:col-span-7">
                     <div
-                      className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold mb-4 border backdrop-blur-sm ${
+                      className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold mb-3 sm:mb-4 border backdrop-blur-sm ${
                         isLightBg
                           ? 'bg-primary/10 text-primary border-primary/20'
                           : 'bg-white/15 text-secondary-light border-white/10'
                       }`}
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>{currentSlide?.eyebrow || `جشنواره فروش ویژه ${brandName}`}</span>
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{currentSlide?.eyebrow || `جشنواره فروش ویژه ${brandName}`}</span>
                     </div>
 
-                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black leading-tight mb-4">
+                    <h1 className="text-xl sm:text-3xl lg:text-4xl font-black leading-snug sm:leading-tight mb-3 sm:mb-4">
                       {currentSlide?.title || 'تجهیز آشپزخانه رویایی شما با بهترین قیمت و گارانتی'}
                     </h1>
 
                     <p
-                      className={`text-xs sm:text-sm leading-relaxed mb-6 max-w-xl ${
+                      className={`text-xs sm:text-sm leading-relaxed mb-4 sm:mb-6 max-w-xl ${
                         isLightBg ? 'text-slate-700 font-medium' : 'text-slate-200'
                       }`}
                     >
@@ -174,7 +174,7 @@ export const Home: React.FC = () => {
 
                     {currentSlide?.bullets && currentSlide.bullets.length > 0 && (
                       <div
-                        className={`flex flex-wrap items-center gap-x-4 gap-y-2 mb-6 text-xs ${
+                        className={`flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 mb-5 sm:mb-6 text-[11px] sm:text-xs ${
                           isLightBg ? 'text-slate-800 font-bold' : 'text-slate-200 font-medium'
                         }`}
                       >
@@ -191,17 +191,17 @@ export const Home: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                       <Link
                         to={currentSlide?.primary?.href || '/shop'}
-                        className="bg-accent hover:bg-accent-dark text-white font-bold px-6 py-3.5 rounded-2xl text-sm flex items-center gap-2 shadow-lg transition-all"
+                        className="flex-1 sm:flex-initial justify-center bg-accent hover:bg-accent-dark text-white font-bold px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2 shadow-lg transition-all"
                       >
                         <span>{currentSlide?.primary?.label || 'مشاهده محصولات'}</span>
-                        <ArrowLeft className="w-4 h-4" />
+                        <ArrowLeft className="w-4 h-4 shrink-0" />
                       </Link>
                       <Link
                         to={currentSlide?.secondary?.href || '/loyalty'}
-                        className={`font-bold px-5 py-3.5 rounded-2xl text-sm transition-all border ${
+                        className={`flex-1 sm:flex-initial text-center font-bold px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl text-xs sm:text-sm transition-all border ${
                           isLightBg
                             ? 'bg-slate-200 hover:bg-slate-300 text-slate-900 border-slate-300'
                             : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
@@ -215,7 +215,7 @@ export const Home: React.FC = () => {
                   {currentSlide?.image && (
                     <div className="md:col-span-5 flex items-center justify-center">
                       <div
-                        className={`relative w-full aspect-[4/3] rounded-2xl overflow-hidden border shadow-2xl ${
+                        className={`relative w-full aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden border shadow-2xl ${
                           isLightBg ? 'border-slate-300 bg-white' : 'border-white/15 bg-slate-900/30'
                         }`}
                       >
@@ -235,15 +235,15 @@ export const Home: React.FC = () => {
 
                 {/* Slide Controls & Trust Metrics */}
                 <div
-                  className={`relative z-10 flex flex-wrap items-center justify-between gap-4 mt-8 pt-5 border-t ${
+                  className={`relative z-10 flex flex-wrap items-center justify-between gap-3 sm:gap-4 mt-6 sm:mt-8 pt-4 sm:pt-5 border-t ${
                     isLightBg ? 'border-slate-200' : 'border-white/10'
                   }`}
                 >
-                  <div className="grid grid-cols-3 gap-6 text-xs sm:text-sm">
+                  <div className="grid grid-cols-3 gap-3 sm:gap-6 text-xs sm:text-sm flex-1 min-w-[200px]">
                     {(heroStats || []).slice(0, 3).map((st, idx) => (
                       <div key={idx}>
                         <div
-                          className={`text-lg font-black tabular-nums ${
+                          className={`text-sm sm:text-lg font-black tabular-nums ${
                             idx === 0
                               ? isLightBg
                                 ? 'text-secondary'
@@ -255,7 +255,7 @@ export const Home: React.FC = () => {
                         >
                           {st.value}
                         </div>
-                        <div className={isLightBg ? 'text-slate-600 text-xs' : 'text-slate-300 text-xs'}>
+                        <div className={isLightBg ? 'text-slate-600 text-[10px] sm:text-xs' : 'text-slate-300 text-[10px] sm:text-xs'}>
                           {st.label}
                         </div>
                       </div>
@@ -315,12 +315,12 @@ export const Home: React.FC = () => {
               </div>
 
           {/* Side Studio Promo Cards */}
-          <div className="lg:col-span-4 flex flex-col gap-5">
+          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 sm:gap-5">
             {(promoBanners || []).slice(0, 2).map((banner, idx) => (
               <Link
                 key={banner.id || idx}
                 to={banner.href || '/shop'}
-                className="group flex-1 rounded-3xl bg-slate-900 text-white p-6 flex items-center justify-between gap-4 hover:shadow-xl transition-all relative overflow-hidden"
+                className="group flex-1 rounded-3xl bg-slate-900 text-white p-5 sm:p-6 flex items-center justify-between gap-4 hover:shadow-xl transition-all relative overflow-hidden min-h-[150px]"
               >
                 {banner.image && (
                   <img
@@ -337,7 +337,7 @@ export const Home: React.FC = () => {
                   >
                     {banner.eyebrow}
                   </span>
-                  <h2 className="text-lg font-black mb-1.5">{banner.title}</h2>
+                  <h2 className="text-base sm:text-lg font-black mb-1.5">{banner.title}</h2>
                   <p className="text-xs text-slate-200 mb-3">{banner.subtitle}</p>
                   <span
                     className={`inline-flex items-center gap-1 text-xs font-bold group-hover:gap-2 transition-all ${
@@ -494,8 +494,8 @@ export const Home: React.FC = () => {
 
       {/* Special Discounted Flash Section */}
       {data?.discounted && data.discounted.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4">
-          <div className="bg-gradient-to-l from-rose-600 via-rose-500 to-orange-500 rounded-3xl p-6 sm:p-8 shadow-lg">
+        <section className="max-w-7xl mx-auto px-3 sm:px-4">
+          <div className="bg-gradient-to-l from-rose-600 via-rose-500 to-orange-500 rounded-3xl p-4 sm:p-8 shadow-lg">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 text-white">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center">
@@ -536,7 +536,7 @@ export const Home: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             {[
               { slug: 'all', label: 'همه محصولات' },
               { slug: 'refrigerator', label: 'یخچال و فریزر' },
@@ -548,7 +548,7 @@ export const Home: React.FC = () => {
                 key={tab.slug}
                 type="button"
                 onClick={() => setSelectedPopularCat(tab.slug)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors shrink-0 ${
                   selectedPopularCat === tab.slug
                     ? 'bg-primary text-white shadow-xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:border-secondary'
@@ -560,7 +560,7 @@ export const Home: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
           {filteredPopularProducts.map((product: any) => (
             <ProductCard key={product.id} product={product} />
           ))}

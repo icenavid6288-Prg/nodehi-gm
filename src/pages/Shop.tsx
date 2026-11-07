@@ -339,9 +339,9 @@ export const Shop: React.FC = () => {
       />
 
       {/* Breadcrumb & Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-6 mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <nav aria-label="مسیر صفحه" className="flex items-center gap-2 text-xs text-slate-400 mb-1.5">
+          <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-slate-400 mb-1.5 flex-wrap">
             <Link to="/" className="hover:text-primary">
               خانه
             </Link>
@@ -362,13 +362,13 @@ export const Shop: React.FC = () => {
               </>
             )}
           </nav>
-          <h1 className="text-2xl font-black text-slate-900">{pageHeading}</h1>
+          <h1 className="text-lg sm:text-2xl font-black text-slate-900">{pageHeading}</h1>
           {activeCategoryObj?.description && (
             <p className="text-xs text-slate-500 mt-1">{activeCategoryObj.description}</p>
           )}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
           <span className="text-xs text-slate-500 font-bold tabular-nums">
             {pagination?.total ?? products.length} کالا
           </span>
@@ -453,8 +453,8 @@ export const Shop: React.FC = () => {
         {/* Main Products Grid */}
         <div className="lg:col-span-9 space-y-6">
           {/* Sort Bar */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-600 overflow-x-auto">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 flex items-center justify-between gap-2 overflow-hidden">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-slate-600 overflow-x-auto no-scrollbar w-full">
               <SlidersHorizontal className="w-4 h-4 text-secondary shrink-0" />
               <span className="shrink-0">مرتب‌سازی:</span>
               {[
@@ -468,7 +468,7 @@ export const Shop: React.FC = () => {
                   key={s.key}
                   type="button"
                   onClick={() => updateParam('sort', s.key)}
-                  className={`px-3 py-1.5 rounded-xl transition-colors shrink-0 ${
+                  className={`px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap ${
                     sort === s.key
                       ? 'bg-primary text-white'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -481,15 +481,15 @@ export const Shop: React.FC = () => {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 animate-pulse">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5 animate-pulse">
               {[...Array(8)].map((_, i) => (
                 <div key={i} className="h-64 bg-slate-200 rounded-xl" />
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center">
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-12 text-center">
               <Search className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-              <h3 className="text-lg font-black text-slate-800 mb-2">
+              <h3 className="text-base sm:text-lg font-black text-slate-800 mb-2">
                 محصولی با این مشخصات یافت نشد
               </h3>
               <p className="text-xs text-slate-500 mb-6">
@@ -504,7 +504,7 @@ export const Shop: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

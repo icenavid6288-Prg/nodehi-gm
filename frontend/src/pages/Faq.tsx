@@ -1,131 +1,150 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronDown, HelpCircle, Search } from 'lucide-react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { HelpCircle, ChevronDown, Search } from 'lucide-react';
 import { api } from '../lib/api';
-import { Breadcrumbs } from '../components/Breadcrumbs';
+import { SeoHead } from '../components/SeoHead';
+import { buildFaqSchema } from '../lib/seo';
 
 export const Faq: React.FC = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [openItems, setOpenItems] = useState<Record<number, boolean>>({});
+  const [search, setSearch] = useState('');
+  const [openId, setOpenId] = useState<number | null>(1);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchFaqs() {
-      try {
-        const res = await api.getFaqs();
-        if (res.ok && res.categories) {
-          setCategories(res.categories);
-        }
-      } catch (err) {
-        console.error('FAQ load error', err);
-      }
-    }
-    fetchFaqs();
+    api
+      .getFaqs()
+      .then((res) => {
+        if (res.ok) setCategories(res.categories || []);
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
-  const defaultFaqs = [
-    {
-      id: 1,
-      cat: 'گارانتی و اصالت',
-      q: 'آیا کالاهای نودهی دارای ضمانت اصالت و گارانتی معتبر شرکتی هستند؟',
-      a: 'بله، کلیه محصولات ارائه شده در نودهی دارای شناسه اصالت کالا و گارانتی رسمی شرکت‌های معتبر (مانند گلدیران، سام سرویس، بوش سرویس و ...) هستند و هیچ کالای فاقد گارانتی عرضه نمی‌گردد.',
-    },
-    {
-      id: 2,
-      cat: 'ارسال و تحویل',
-      q: 'سفارش‌ها چگونه و در چه بازه زمانی به دست مشتری می‌رسند؟',
-      a: 'در شهر تهران سفارش‌ها توسط ناوگان اختصاصی نودهی ظرف ۲۴ ساعت تحویل و تست سلامت فیزیکی می‌شوند. برای سایر استان‌ها ارسال از طریق باربری‌های ویژه با بسته‌بندی ضدضربه ۲ الی ۳ روز کاری زمان می‌برد.',
-    },
-    {
-      id: 3,
-      cat: 'پرداخت و اقساط',
-      q: 'شرایط خرید اقساطی اسنپ‌پی در نودهی چگونه است؟',
-      a: 'شما می‌توانید بدون نیاز به چک یا ضامن، مبلغ سفارش را در ۴ قسط بدون سود پرداخت نمایید. قسط اول در زمان ثبت سفارش کسر شده و ۳ قسط دیگر در ماه‌های متوالی پرداخت می‌شوند.',
-    },
-    {
-      id: 4,
-      cat: 'بازگشت کالا',
-      q: 'شرایط بازگشت کالا تا ۷ روز پس از خرید به چه صورت است؟',
-      a: 'در صورتی که کالا دارای نقص فنی کارخانه‌ای باشد یا مغایرتی با مشخصات درج‌شده در سایت داشته باشد، تا ۷ روز پس از دریافت می‌توانید درخواست تعویض یا عودت وجه ثبت فرمایید.',
-    },
-  ];
+  const filteredCategories = useMemo(() => {
+    return categories
+      .filter((cat) => activeCategory === 'all' || cat.slug === activeCategory)
+      .map((cat) => ({
+        ...cat,
+        faqs: (cat.faqs || []).filter(
+          (f: any) =>
+            !search ||
+            f.question.includes(search) ||
+            f.answer.includes(search)
+        ),
+      }))
+      .filter((cat) => cat.faqs.length > 0);
+  }, [categories, activeCategory, search]);
 
-  const allFaqs =
-    categories.length > 0
-      ? categories.flatMap((c) =>
-          (c.faqs || []).map((f: any) => ({
-            id: f.id,
-            cat: c.name,
-            q: f.question,
-            a: f.answer,
-          }))
-        )
-      : defaultFaqs;
-
-  const filtered = allFaqs.filter((item) => {
-    const matchSearch =
-      item.q.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.a.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchSearch;
-  });
-
-  const toggleOpen = (id: number) => {
-    setOpenItems((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const faqSchema = useMemo(() => buildFaqSchema(categories), [categories]);
 
   return (
-    <div className="max-w-container mx-auto px-4 py-6 space-y-8">
-      <Breadcrumbs items={[{ label: 'پرسش‌های متداول' }]} />
+    <div className="max-w-4xl mx-auto px-4 py-12 space-y-8">
+      <SeoHead
+        title="سوالات متداول خرید، ارسال و گارانتی"
+        description="پاسخ به پرتکرارترین سوالات درباره نحوه ثبت سفارش، شرایط خرید اقساطی، ارسال اکسپرس و گارانتی اصالت کالا در فروشگاه نودهی."
+        canonicalPath="/faq"
+        schemas={faqSchema ? [faqSchema] : []}
+      />
 
-      <div className="text-center space-y-2 max-w-xl mx-auto">
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-800">
-          پرسش‌های متداول مشتریان
-        </h1>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          پاسخ به پرتکرارترین سؤالات درباره خرید، ارسال، گارانتی و نحوه تسویه حساب
+      <div className="text-center space-y-3">
+        <div className="w-14 h-14 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center mx-auto">
+          <HelpCircle className="w-7 h-7" />
+        </div>
+        <h1 className="text-3xl font-black text-slate-900">سوالات متداول</h1>
+        <p className="text-sm text-slate-500">
+          پاسخ به پرتکرارترین پرسش‌ها درباره نحوه خرید، ارسال، گارانتی و شرایط اقساط
         </p>
 
-        {/* Search */}
-        <div className="relative pt-4 max-w-md mx-auto">
+        <div className="max-w-md mx-auto relative pt-2">
           <input
             type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="جستجوی پرسش..."
-            className="w-full bg-white border border-slate-200 rounded-full py-2.5 pr-10 pl-4 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/20 shadow-sm"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="جستجو در سوالات..."
+            className="w-full bg-white border border-slate-200 rounded-2xl py-3 pr-10 pl-4 text-sm outline-none focus:border-secondary"
           />
-          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-[27px]" />
+          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 mt-1" />
         </div>
+
+        {/* Category Filter Tabs */}
+        {categories.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-3">
+            <button
+              type="button"
+              onClick={() => setActiveCategory('all')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                activeCategory === 'all'
+                  ? 'bg-primary text-white'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:border-secondary'
+              }`}
+            >
+              همه موضوعات
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.slug)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  activeCategory === cat.slug
+                    ? 'bg-primary text-white'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:border-secondary'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div className="max-w-3xl mx-auto space-y-3">
-        {filtered.map((item) => {
-          const isOpen = openItems[item.id] ?? false;
-          return (
-            <div
-              key={item.id}
-              className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm transition-all"
-            >
-              <button
-                onClick={() => toggleOpen(item.id)}
-                className="w-full text-right p-4 sm:p-5 flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-slate-800 hover:text-secondary transition-colors"
-              >
-                <span>{item.q}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300 ${
-                    isOpen ? 'rotate-180 text-secondary' : ''
-                  }`}
-                />
-              </button>
-              {isOpen && (
-                <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                  {item.a}
-                </div>
-              )}
+      {loading ? (
+        <div className="space-y-4 animate-pulse">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-20 bg-slate-200 rounded-2xl" />
+          ))}
+        </div>
+      ) : filteredCategories.length === 0 ? (
+        <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+          سوالی مطابق با جستجوی شما یافت نشد.
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {filteredCategories.map((cat) => (
+            <div key={cat.id} className="space-y-3">
+              <h2 className="font-black text-base text-primary px-2">{cat.name}</h2>
+              {cat.faqs.map((faq: any) => {
+                const isOpen = openId === faq.id;
+                return (
+                  <div
+                    key={faq.id}
+                    className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden transition-all"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(isOpen ? null : faq.id)}
+                      className="w-full p-5 text-right flex items-center justify-between gap-4 font-bold text-sm text-slate-800 hover:text-primary"
+                    >
+                      <span>{faq.question}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                          isOpen ? 'rotate-180 text-secondary' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-5 pt-2 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
+                        {faq.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

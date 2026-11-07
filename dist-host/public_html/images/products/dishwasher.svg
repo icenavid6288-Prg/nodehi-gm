@@ -1,15 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
   <defs>
     <linearGradient id="bg-dishwasher" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1A365D" />
-      <stop offset="100%" stop-color="#2B6CB0" />
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+    <linearGradient id="screen-dishwasher" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="50%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#10B981" />
     </linearGradient>
   </defs>
-  <rect width="400" height="400" rx="40" fill="#F8FAFC" />
-  <rect x="40" y="36" width="320" height="260" rx="28" fill="url(#bg-dishwasher)" />
-  <circle cx="200" cy="150" r="64" fill="rgba(255,255,255,0.14)" />
-  <text x="200" y="172" font-size="64" text-anchor="middle">🍽️</text>
-  <text x="200" y="262" font-family="Tahoma, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ماشین ظرفشویی</text>
-  <rect x="110" y="320" width="180" height="36" rx="18" fill="#E2E8F0" />
-  <text x="200" y="344" font-family="Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#0D264C" text-anchor="middle">فروشگاه لوازم خانگی نودهی</text>
+  <rect width="400" height="400" rx="36" fill="#F8FAFC" />
+  <circle cx="200" cy="165" r="125" fill="url(#bg-dishwasher)" opacity="0.08" />
+  
+        <rect x="120" y="65" width="160" height="210" rx="14" fill="#F1F5F9" stroke="#94A3B8" stroke-width="3"/>
+        <rect x="126" y="72" width="148" height="32" rx="6" fill="#0F2A43"/>
+        <rect x="150" y="83" width="100" height="8" rx="4" fill="#38BDF8" opacity="0.7"/>
+        <line x1="125" y1="115" x2="275" y2="115" stroke="#CBD5E1" stroke-width="3"/>
+        <rect x="142" y="135" width="116" height="45" rx="8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 4"/>
+        <rect x="142" y="195" width="116" height="55" rx="8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 4"/>
+      
+  <rect x="48" y="302" width="304" height="64" rx="18" fill="url(#bg-dishwasher)" />
+  <text x="200" y="330" font-family="Vazirmatn, Tahoma, sans-serif" font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ماشین ظرفشویی ۱۴ نفره</text>
+  <text x="200" y="352" font-family="sans-serif" font-size="11" font-weight="600" fill="#E2E8F0" opacity="0.9" text-anchor="middle">Zeolith Crystal Dry</text>
 </svg>

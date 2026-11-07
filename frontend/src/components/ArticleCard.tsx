@@ -1,71 +1,60 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, Calendar, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { formatDate } from '../lib/format';
 
-interface ArticleCardProps {
-  article: {
-    id: number | string;
-    title: string;
-    slug: string;
-    excerpt: string;
-    cover_image?: string;
-    author?: string;
-    read_time?: string;
-    date?: string;
-    category?: { name: string; slug: string };
-  };
-}
+export const ArticleCard: React.FC<{ article: any }> = ({ article }) => {
+  const imageSrc =
+    article.image ||
+    article.cover_image ||
+    '/src/assets/images/hero_modern_kitchen_1794039281589.jpg';
+  const readTime = article.read_time || `${article.reading_time || 5} دقیقه`;
+  const pubDate = article.date || formatDate(article.published_at);
 
-export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
   return (
-    <article className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-lg transition-all flex flex-col">
-      <Link to={`/blog/${article.slug}`} className="block relative pt-[56.25%] overflow-hidden bg-slate-100">
-        <img
-          src={article.cover_image || 'https://picsum.photos/seed/article/600/350'}
-          alt={article.title}
-          loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-        />
-        {article.category && (
-          <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-primary/90 text-white text-[11px] font-semibold backdrop-blur-sm">
-            {article.category.name}
-          </span>
-        )}
-      </Link>
+    <Link
+      to={`/blog/${article.slug}`}
+      className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-xl hover:border-secondary/40 hover:-translate-y-1"
+    >
+      <div>
+        <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+          <img
+            src={imageSrc}
+            alt={article.title}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = '/images/slides/slide-kitchen.svg';
+            }}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
 
-      <div className="p-5 flex-1 flex flex-col justify-between">
-        <div>
-          <div className="flex items-center gap-3 text-xs text-slate-400 mb-2">
-            {article.read_time && (
-              <span className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
-                {article.read_time}
-              </span>
+        <div className="p-5">
+          <div className="text-xs text-slate-500 font-medium mb-2.5 flex items-center gap-1.5 flex-wrap">
+            {article.category && (
+              <>
+                <span className="text-secondary-dark font-bold">{article.category.name}</span>
+                <span>·</span>
+              </>
             )}
-            {article.date && (
-              <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5" />
-                {article.date}
-              </span>
-            )}
+            <span>{readTime} مطالعه</span>
+            <span>·</span>
+            <span>{pubDate}</span>
           </div>
 
-          <Link to={`/blog/${article.slug}`}>
-            <h3 className="font-bold text-slate-800 text-base group-hover:text-secondary transition-colors line-clamp-2 leading-snug">
-              {article.title}
-            </h3>
-          </Link>
+          <h3 className="text-base font-extrabold text-slate-800 mb-2 line-clamp-2 group-hover:text-primary transition-colors leading-relaxed">
+            {article.title}
+          </h3>
 
-          <p className="text-xs text-slate-500 mt-2 line-clamp-3 leading-relaxed">
+          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
             {article.excerpt}
           </p>
         </div>
-
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-secondary">
-          <span>ادامه مطلب</span>
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        </div>
       </div>
-    </article>
+
+      <div className="px-5 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-secondary">
+        <span>مطالعه کامل راهنما</span>
+        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+      </div>
+    </Link>
   );
 };

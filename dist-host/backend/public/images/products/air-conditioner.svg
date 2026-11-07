@@ -4,12 +4,24 @@
       <stop offset="0%" stop-color="#064E3B" />
       <stop offset="100%" stop-color="#10B981" />
     </linearGradient>
+    <linearGradient id="screen-air-conditioner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="50%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
   </defs>
-  <rect width="400" height="400" rx="40" fill="#F8FAFC" />
-  <rect x="40" y="36" width="320" height="260" rx="28" fill="url(#bg-air-conditioner)" />
-  <circle cx="200" cy="150" r="64" fill="rgba(255,255,255,0.14)" />
-  <text x="200" y="172" font-size="64" text-anchor="middle">💨</text>
-  <text x="200" y="262" font-family="Tahoma, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">کولر گازی اینورتر</text>
-  <rect x="110" y="320" width="180" height="36" rx="18" fill="#E2E8F0" />
-  <text x="200" y="344" font-family="Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#0D264C" text-anchor="middle">فروشگاه لوازم خانگی نودهی</text>
+  <rect width="400" height="400" rx="36" fill="#F8FAFC" />
+  <circle cx="200" cy="165" r="125" fill="url(#bg-air-conditioner)" opacity="0.08" />
+  
+        <rect x="85" y="105" width="230" height="78" rx="18" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3"/>
+        <rect x="100" y="160" width="200" height="12" rx="6" fill="#CBD5E1"/>
+        <rect x="255" y="122" width="36" height="16" rx="4" fill="#064E3B"/>
+        <text x="273" y="134" font-family="monospace" font-size="11" font-weight="bold" fill="#34D399" text-anchor="middle">21°C</text>
+        <path d="M120 200 Q135 225 115 245" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+        <path d="M200 200 Q200 228 200 248" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+        <path d="M280 200 Q265 225 285 245" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+      
+  <rect x="48" y="302" width="304" height="64" rx="18" fill="url(#bg-air-conditioner)" />
+  <text x="200" y="330" font-family="Vazirmatn, Tahoma, sans-serif" font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="middle">کولر گازی دوال اینورتر</text>
+  <text x="200" y="352" font-family="sans-serif" font-size="11" font-weight="600" fill="#E2E8F0" opacity="0.9" text-anchor="middle">Ultra Quiet Cooling</text>
 </svg>

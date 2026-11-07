@@ -1,361 +1,533 @@
-import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { 
-  Filter, 
-  X, 
-  ChevronDown, 
-  Search, 
-  SlidersHorizontal, 
-  Check, 
-  Zap, 
-  Truck, 
-  CreditCard, 
-  Percent 
-} from 'lucide-react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { Filter, SlidersHorizontal, Search, X, RotateCcw, Check } from 'lucide-react';
 import { api } from '../lib/api';
 import { ProductCard } from '../components/ProductCard';
-import { Breadcrumbs } from '../components/Breadcrumbs';
-import { toPersianDigits, formatPrice } from '../lib/format';
+import { SeoHead } from '../components/SeoHead';
+import { buildBreadcrumbSchema, buildItemListSchema } from '../lib/seo';
+import { formatPrice } from '../lib/format';
 
 export const Shop: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-
   const [products, setProducts] = useState<any[]>([]);
+  const [pagination, setPagination] = useState<any>(null);
   const [categories, setCategories] = useState<any[]>([]);
   const [brands, setBrands] = useState<any[]>([]);
-  const [pagination, setPagination] = useState({ total: 0, page: 1, lastPage: 1 });
   const [loading, setLoading] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Read URL query params
   const q = searchParams.get('q') || '';
-  const currentCategory = searchParams.get('category') || '';
-  const currentBrand = searchParams.get('brand') || '';
-  const currentSort = searchParams.get('sort') || 'newest';
+  const category = searchParams.get('category') || '';
+  const brand = searchParams.get('brand') || '';
+  const sort = searchParams.get('sort') || 'newest';
   const minPrice = searchParams.get('minPrice') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
   const inverter = searchParams.get('inverter') === '1';
   const installment = searchParams.get('installment') === '1';
   const ready = searchParams.get('ready') === '1';
-  const instock = searchParams.get('instock') === '1';
   const discounted = searchParams.get('discounted') === '1';
-  const page = parseInt(searchParams.get('page') || '1', 10);
+  const instock = searchParams.get('instock') === '1';
+  const page = Number(searchParams.get('page') || 1);
 
-  // Load Categories & Brands once
+  const [minPriceInput, setMinPriceInput] = useState(minPrice);
+  const [maxPriceInput, setMaxPriceInput] = useState(maxPrice);
+
   useEffect(() => {
-    async function loadMeta() {
-      try {
-        const [catRes, brandRes] = await Promise.all([
-          api.getCategories(),
-          api.getBrands(),
-        ]);
-        if (catRes.ok) setCategories(catRes.categories || []);
-        if (brandRes.ok) setBrands(brandRes.brands || []);
-      } catch (err) {
-        console.error('Filter meta error', err);
-      }
-    }
-    loadMeta();
+    setMinPriceInput(minPrice);
+    setMaxPriceInput(maxPrice);
+  }, [minPrice, maxPrice]);
+
+  useEffect(() => {
+    Promise.all([api.getCategories(), api.getBrands()])
+      .then(([catRes, brandRes]) => {
+        if (catRes.ok) setCategories(catRes.categories);
+        if (brandRes.ok) setBrands(brandRes.brands);
+      })
+      .catch(console.error);
   }, []);
 
-  // Fetch products whenever params change
   useEffect(() => {
-    async function fetchProducts() {
-      setLoading(true);
-      try {
-        const res = await api.getProducts({
-          q: q || undefined,
-          category: currentCategory || undefined,
-          brand: currentBrand || undefined,
-          sort: currentSort,
-          minPrice: minPrice || undefined,
-          maxPrice: maxPrice || undefined,
-          inverter: inverter ? 1 : undefined,
-          installment: installment ? 1 : undefined,
-          ready: ready ? 1 : undefined,
-          instock: instock ? 1 : undefined,
-          discounted: discounted ? 1 : undefined,
-          page,
-          perPage: 12,
-        });
+    setLoading(true);
+    const params: Record<string, string | number> = { page, sort };
+    if (q) params.q = q;
+    if (category) params.category = category;
+    if (brand) params.brand = brand;
+    if (minPrice) params.minPrice = minPrice;
+    if (maxPrice) params.maxPrice = maxPrice;
+    if (inverter) params.inverter = 1;
+    if (installment) params.installment = 1;
+    if (ready) params.ready = 1;
+    if (discounted) params.discounted = 1;
+    if (instock) params.instock = 1;
 
+    api
+      .getProducts(params)
+      .then((res) => {
         if (res.ok) {
-          setProducts(res.products || []);
-          if (res.pagination) {
-            setPagination(res.pagination);
-          }
+          setProducts(res.products);
+          setPagination(res.pagination);
         }
-      } catch (err) {
-        console.error('Error fetching products', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchProducts();
-  }, [searchParams]);
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, [q, category, brand, sort, minPrice, maxPrice, inverter, installment, ready, discounted, instock, page]);
+
+  const activeCategoryObj = useMemo(
+    () => categories.find((c) => c.slug === category),
+    [categories, category]
+  );
+  const activeBrandObj = useMemo(
+    () => brands.find((b) => b.slug === brand),
+    [brands, brand]
+  );
 
   const updateParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(searchParams);
-    if (value === null || value === '' || value === '0') {
+    if (!value) {
       next.delete(key);
     } else {
       next.set(key, value);
     }
-    // reset to page 1 on filter change
-    if (key !== 'page') {
-      next.delete('page');
-    }
+    next.delete('page');
     setSearchParams(next);
   };
 
-  const toggleBooleanParam = (key: string) => {
-    const isSet = searchParams.get(key) === '1';
-    updateParam(key, isSet ? null : '1');
+  const applyPriceRange = (minVal: string, maxVal: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (minVal) next.set('minPrice', minVal);
+    else next.delete('minPrice');
+    if (maxVal) next.set('maxPrice', maxVal);
+    else next.delete('maxPrice');
+    next.delete('page');
+    setSearchParams(next);
   };
 
-  const resetAllFilters = () => {
+  const clearFilters = () => {
     setSearchParams({});
   };
 
-  const sortOptions = [
-    { id: 'newest', label: 'جدیدترین' },
-    { id: 'popular', label: 'محبوب‌ترین' },
-    { id: 'price-asc', label: 'ارزان‌ترین' },
-    { id: 'price-desc', label: 'گران‌ترین' },
-    { id: 'rating', label: 'بیشترین امتیاز' },
-  ];
+  const pageHeading = useMemo(() => {
+    if (q) return `نتایج جستجو برای «${q}»`;
+    if (activeCategoryObj && activeBrandObj)
+      return `${activeCategoryObj.name_fa} برند ${activeBrandObj.name_fa}`;
+    if (activeCategoryObj) return `خرید و قیمت ${activeCategoryObj.name_fa}`;
+    if (activeBrandObj) return `محصولات برند ${activeBrandObj.name_fa}`;
+    if (discounted) return 'پیشنهادهای تخفیف‌دار ویژه';
+    return 'فروشگاه تخصصی لوازم خانگی نودهی';
+  }, [q, activeCategoryObj, activeBrandObj, discounted]);
 
-  return (
-    <div className="max-w-container mx-auto px-4 py-6">
-      <Breadcrumbs
-        items={[
-          { label: 'فروشگاه لوازم خانگی' },
-          ...(currentCategory ? [{ label: currentCategory }] : []),
-        ]}
-      />
+  const seoDescription = useMemo(() => {
+    if (activeCategoryObj?.description) return activeCategoryObj.description;
+    return `${pageHeading} با گارانتی معتبر شرکتی، تضمین اصالت کالا، ارسال سریع و شرایط خرید اقساطی در فروشگاه نودهی.`;
+  }, [activeCategoryObj, pageHeading]);
 
-      {/* Header & Controls Toolbar */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 py-4 border-b border-slate-200 mb-6">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-800">
-            فهرست لوازم خانگی
-            {q && <span className="text-sm font-normal text-slate-500 mr-2">(جستجو: «{q}»)</span>}
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            نمایش {toPersianDigits(products.length)} کالا از مجموع {toPersianDigits(pagination.total)} کالا
-          </p>
+  const seoSchemas = useMemo(() => {
+    const crumbs = [
+      { name: 'صفحه اصلی', path: '/' },
+      { name: 'فروشگاه', path: '/shop' },
+    ];
+    if (activeCategoryObj) {
+      crumbs.push({ name: activeCategoryObj.name_fa, path: `/shop?category=${activeCategoryObj.slug}` });
+    }
+    return [
+      buildBreadcrumbSchema(crumbs),
+      buildItemListSchema(products, pageHeading),
+    ];
+  }, [activeCategoryObj, products, pageHeading]);
+
+  const activeChips: Array<{ key: string; label: string; clear: () => void }> = [];
+  if (q) activeChips.push({ key: 'q', label: `جستجو: ${q}`, clear: () => updateParam('q', null) });
+  if (activeCategoryObj)
+    activeChips.push({
+      key: 'category',
+      label: `دسته: ${activeCategoryObj.name_fa}`,
+      clear: () => updateParam('category', null),
+    });
+  if (activeBrandObj)
+    activeChips.push({
+      key: 'brand',
+      label: `برند: ${activeBrandObj.name_fa}`,
+      clear: () => updateParam('brand', null),
+    });
+  if (minPrice || maxPrice)
+    activeChips.push({
+      key: 'price',
+      label: `قیمت: ${minPrice ? formatPrice(minPrice) : '۰'} تا ${
+        maxPrice ? formatPrice(maxPrice) : 'نامحدود'
+      } تومان`,
+      clear: () => applyPriceRange('', ''),
+    });
+  if (inverter)
+    activeChips.push({ key: 'inverter', label: 'موتور اینورتر', clear: () => updateParam('inverter', null) });
+  if (installment)
+    activeChips.push({ key: 'installment', label: 'خرید اقساطی', clear: () => updateParam('installment', null) });
+  if (ready)
+    activeChips.push({ key: 'ready', label: 'ارسال فوری', clear: () => updateParam('ready', null) });
+  if (discounted)
+    activeChips.push({ key: 'discounted', label: 'تخفیف‌دار', clear: () => updateParam('discounted', null) });
+  if (instock)
+    activeChips.push({ key: 'instock', label: 'فقط کالاهای موجود', clear: () => updateParam('instock', null) });
+
+  const renderFilterControls = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div className="flex items-center gap-2 font-black text-slate-800">
+          <Filter className="w-4 h-4 text-secondary" />
+          <span>فیلترهای هوشمند</span>
         </div>
-
-        <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-          {/* Mobile Filter Trigger */}
+        {activeChips.length > 0 && (
           <button
-            onClick={() => setMobileFilterOpen(true)}
-            className="lg:hidden flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            type="button"
+            onClick={clearFilters}
+            className="text-xs text-rose-500 hover:underline flex items-center gap-1 font-bold"
           >
-            <Filter className="w-4 h-4 text-primary" />
-            <span>فیلترها</span>
+            <RotateCcw className="w-3 h-3" />
+            <span>حذف همه</span>
           </button>
+        )}
+      </div>
 
-          {/* Sort Selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 hidden sm:inline">مرتب‌سازی:</span>
-            <select
-              value={currentSort}
-              onChange={(e) => updateParam('sort', e.target.value)}
-              className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-secondary/20"
+      {/* Category Filter */}
+      <div>
+        <h4 className="font-bold text-xs text-slate-500 uppercase mb-3">دسته‌بندی</h4>
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={() => updateParam('category', null)}
+            className={`w-full text-right px-3 py-2 rounded-xl text-xs font-bold transition-colors flex items-center justify-between ${
+              !category ? 'bg-primary text-white' : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <span>همه دسته‌ها</span>
+            {!category && <Check className="w-3.5 h-3.5" />}
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => updateParam('category', cat.slug)}
+              className={`w-full text-right px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between transition-colors ${
+                category === cat.slug ? 'bg-primary text-white' : 'text-slate-600 hover:bg-slate-100'
+              }`}
             >
-              {sortOptions.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+              <span>{cat.name_fa}</span>
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                  category === cat.slug ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                }`}
+              >
+                {cat.products_count || 0}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Main Grid with Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Desktop Filter Sidebar */}
-        <aside className="hidden lg:block space-y-6">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-6 shadow-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <span className="font-bold text-sm text-slate-800 flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-primary" />
-                فیلترهای پیشرفته
-              </span>
-              <button
-                onClick={resetAllFilters}
-                className="text-xs text-rose-500 hover:underline font-medium"
-              >
-                پاک کردن همه
-              </button>
-            </div>
+      {/* Brand Filter */}
+      <div className="pt-4 border-t border-slate-100">
+        <h4 className="font-bold text-xs text-slate-500 uppercase mb-3">برند سازنده</h4>
+        <div className="space-y-1.5 max-h-52 overflow-y-auto pl-1">
+          <button
+            type="button"
+            onClick={() => updateParam('brand', null)}
+            className={`w-full text-right px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
+              !brand ? 'bg-secondary text-white' : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            همه برندها
+          </button>
+          {brands.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => updateParam('brand', b.slug)}
+              className={`w-full text-right px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between transition-colors ${
+                brand === b.slug ? 'bg-secondary text-white' : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <span>{b.name_fa}</span>
+              <span className="text-[10px] opacity-75 font-mono">{b.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
-            {/* Quick Switch Toggles */}
-            <div className="space-y-3">
-              <label className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-semibold text-slate-700">
-                <span className="flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-secondary" />
-                  فقط کالاهای آماده ارسال
-                </span>
-                <input
-                  type="checkbox"
-                  checked={ready}
-                  onChange={() => toggleBooleanParam('ready')}
-                  className="rounded text-secondary focus:ring-secondary h-4 w-4"
-                />
-              </label>
+      {/* Price Range Filter */}
+      <div className="pt-4 border-t border-slate-100">
+        <h4 className="font-bold text-xs text-slate-500 uppercase mb-3">محدوده قیمت (تومان)</h4>
+        <div className="grid grid-cols-2 gap-2 mb-2.5">
+          <div>
+            <label className="text-[10px] text-slate-400 block mb-1">از قیمت</label>
+            <input
+              type="number"
+              value={minPriceInput}
+              onChange={(e) => setMinPriceInput(e.target.value)}
+              placeholder="مثلاً 5000000"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none focus:border-secondary tabular-nums"
+              dir="ltr"
+            />
+          </div>
+          <div>
+            <label className="text-[10px] text-slate-400 block mb-1">تا قیمت</label>
+            <input
+              type="number"
+              value={maxPriceInput}
+              onChange={(e) => setMaxPriceInput(e.target.value)}
+              placeholder="مثلاً 60000000"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none focus:border-secondary tabular-nums"
+              dir="ltr"
+            />
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => applyPriceRange(minPriceInput, maxPriceInput)}
+          className="w-full bg-slate-900 hover:bg-primary text-white text-xs font-bold py-2 rounded-xl transition-colors mb-2"
+        >
+          اعمال بازه قیمت
+        </button>
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { label: 'زیر ۱۵ میلیون', min: '', max: '15000000' },
+            { label: '۱۵ تا ۴۰ میلیون', min: '15000000', max: '40000000' },
+            { label: 'بالای ۴۰ میلیون', min: '40000000', max: '' },
+          ].map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => applyPriceRange(preset.min, preset.max)}
+              className="text-[11px] font-bold bg-slate-100 hover:bg-secondary/10 hover:text-secondary text-slate-600 px-2.5 py-1 rounded-lg transition-colors"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-              <label className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-semibold text-slate-700">
-                <span className="flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-teal-600" />
-                  امکان خرید اقساطی
-                </span>
-                <input
-                  type="checkbox"
-                  checked={installment}
-                  onChange={() => toggleBooleanParam('installment')}
-                  className="rounded text-secondary focus:ring-secondary h-4 w-4"
-                />
-              </label>
+      {/* Boolean Toggles */}
+      <div className="pt-4 border-t border-slate-100 space-y-3">
+        <h4 className="font-bold text-xs text-slate-500 uppercase mb-2">ویژگی‌های خرید</h4>
 
-              <label className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-semibold text-slate-700">
-                <span className="flex items-center gap-2">
-                  <Percent className="w-4 h-4 text-accent" />
-                  فقط کالاهای تخفیف‌دار
-                </span>
-                <input
-                  type="checkbox"
-                  checked={discounted}
-                  onChange={() => toggleBooleanParam('discounted')}
-                  className="rounded text-secondary focus:ring-secondary h-4 w-4"
-                />
-              </label>
+        {[
+          { key: 'instock', label: 'فقط کالاهای موجود در انبار', checked: instock },
+          { key: 'inverter', label: 'موتور اینورتر کم‌مصرف', checked: inverter },
+          { key: 'installment', label: 'امکان خرید اقساطی', checked: installment },
+          { key: 'ready', label: 'آماده ارسال فوری', checked: ready },
+          { key: 'discounted', label: 'کالاهای تخفیف‌دار', checked: discounted },
+        ].map((item) => (
+          <label key={item.key} className="flex items-center justify-between cursor-pointer">
+            <span className="text-xs font-bold text-slate-700">{item.label}</span>
+            <input
+              type="checkbox"
+              checked={item.checked}
+              onChange={(e) => updateParam(item.key, e.target.checked ? '1' : null)}
+              className="w-4 h-4 accent-secondary rounded cursor-pointer"
+            />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
 
-              <label className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-semibold text-slate-700">
-                <span className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-amber-500" />
-                  موتور اینورتر کم‌مصرف
-                </span>
-                <input
-                  type="checkbox"
-                  checked={inverter}
-                  onChange={() => toggleBooleanParam('inverter')}
-                  className="rounded text-secondary focus:ring-secondary h-4 w-4"
-                />
-              </label>
-            </div>
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <SeoHead
+        title={pageHeading}
+        description={seoDescription}
+        canonicalPath={category ? `/shop?category=${category}` : '/shop'}
+        schemas={seoSchemas}
+      />
 
-            {/* Categories Filter */}
-            <div className="pt-4 border-t border-slate-100">
-              <h4 className="font-bold text-xs text-slate-800 mb-3">دسته‌بندی‌ها</h4>
-              <div className="space-y-1.5 max-h-56 overflow-y-auto">
-                <button
-                  onClick={() => updateParam('category', null)}
-                  className={`w-full text-right px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    !currentCategory
-                      ? 'bg-primary text-white font-bold'
-                      : 'text-slate-600 hover:bg-slate-100'
-                  }`}
-                >
-                  همه دسته‌بندی‌ها
-                </button>
-                {categories.map((c) => (
-                  <button
-                    key={c.slug}
-                    onClick={() => updateParam('category', c.slug)}
-                    className={`w-full text-right px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                      currentCategory === c.slug
-                        ? 'bg-primary text-white font-bold'
-                        : 'text-slate-600 hover:bg-slate-100'
-                    }`}
-                  >
-                    {c.name_fa || c.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+      {/* Breadcrumb & Header */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-6 mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div>
+          <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-slate-400 mb-1.5 flex-wrap">
+            <Link to="/" className="hover:text-primary">
+              خانه
+            </Link>
+            <span>/</span>
+            <Link to="/shop" className="hover:text-primary">
+              فروشگاه
+            </Link>
+            {activeCategoryObj && (
+              <>
+                <span>/</span>
+                <span className="text-primary font-bold">{activeCategoryObj.name_fa}</span>
+              </>
+            )}
+            {activeBrandObj && (
+              <>
+                <span>/</span>
+                <span className="text-secondary-dark font-bold">{activeBrandObj.name_fa}</span>
+              </>
+            )}
+          </nav>
+          <h1 className="text-lg sm:text-2xl font-black text-slate-900">{pageHeading}</h1>
+          {activeCategoryObj?.description && (
+            <p className="text-xs text-slate-500 mt-1">{activeCategoryObj.description}</p>
+          )}
+        </div>
 
-            {/* Brands Filter */}
-            <div className="pt-4 border-t border-slate-100">
-              <h4 className="font-bold text-xs text-slate-800 mb-3">برندهای سازنده</h4>
-              <div className="space-y-1.5 max-h-56 overflow-y-auto">
-                <button
-                  onClick={() => updateParam('brand', null)}
-                  className={`w-full text-right px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    !currentBrand
-                      ? 'bg-primary text-white font-bold'
-                      : 'text-slate-600 hover:bg-slate-100'
-                  }`}
-                >
-                  همه برندها
-                </button>
-                {brands.map((b) => (
-                  <button
-                    key={b.slug}
-                    onClick={() => updateParam('brand', b.slug)}
-                    className={`w-full text-right px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                      currentBrand === b.slug
-                        ? 'bg-primary text-white font-bold'
-                        : 'text-slate-600 hover:bg-slate-100'
-                    }`}
-                  >
-                    {b.name_fa || b.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+        <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+          <span className="text-xs text-slate-500 font-bold tabular-nums">
+            {pagination?.total ?? products.length} کالا
+          </span>
+          <button
+            type="button"
+            onClick={() => setMobileFilterOpen(true)}
+            className="lg:hidden flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs"
+          >
+            <Filter className="w-4 h-4" />
+            <span>فیلترها ({activeChips.length})</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Active Filter Chips Bar */}
+      {activeChips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 mb-6">
+          <span className="text-xs font-bold text-slate-500 ml-1">فیلترهای فعال:</span>
+          {activeChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={chip.clear}
+              className="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-rose-300 hover:text-rose-600 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition-colors"
+            >
+              <span>{chip.label}</span>
+              <X className="w-3.5 h-3.5" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="text-xs font-bold text-rose-600 hover:underline px-2 py-1"
+          >
+            پاک کردن همه فیلترها
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Desktop Sidebar Filters */}
+        <aside className="hidden lg:block lg:col-span-3">
+          <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sticky top-28">
+            {renderFilterControls()}
           </div>
         </aside>
 
-        {/* Product Grid Area */}
-        <div className="lg:col-span-3 space-y-6">
+        {/* Mobile Filter Drawer */}
+        {mobileFilterOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <div
+              className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+              onClick={() => setMobileFilterOpen(false)}
+            />
+            <div className="relative w-80 max-w-[85vw] bg-white h-full shadow-2xl z-10 p-5 overflow-y-auto flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                  <span className="font-black text-base text-slate-900">فیلتر محصولات</span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileFilterOpen(false)}
+                    className="p-2 rounded-xl bg-slate-100 text-slate-600"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                {renderFilterControls()}
+              </div>
+              <div className="pt-4 mt-6 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterOpen(false)}
+                  className="w-full bg-primary text-white font-bold py-3 rounded-xl text-xs"
+                >
+                  مشاهده {pagination?.total ?? products.length} محصول
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Main Products Grid */}
+        <div className="lg:col-span-9 space-y-6">
+          {/* Sort Bar */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 flex items-center justify-between gap-2 overflow-hidden">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-slate-600 overflow-x-auto no-scrollbar w-full">
+              <SlidersHorizontal className="w-4 h-4 text-secondary shrink-0" />
+              <span className="shrink-0">مرتب‌سازی:</span>
+              {[
+                { key: 'newest', label: 'جدیدترین' },
+                { key: 'popular', label: 'پرفروش‌ترین' },
+                { key: 'price-asc', label: 'ارزان‌ترین' },
+                { key: 'price-desc', label: 'گران‌ترین' },
+                { key: 'rating', label: 'بالاترین امتیاز' },
+              ].map((s) => (
+                <button
+                  key={s.key}
+                  type="button"
+                  onClick={() => updateParam('sort', s.key)}
+                  className={`px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap ${
+                    sort === s.key
+                      ? 'bg-primary text-white'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="bg-white rounded-2xl h-80 animate-pulse border border-slate-200" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5 animate-pulse">
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className="h-64 bg-slate-200 rounded-xl" />
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 space-y-3">
-              <Search className="w-12 h-12 text-slate-300 mx-auto" />
-              <h3 className="font-bold text-base text-slate-800">کالایی با این مشخصات یافت نشد</h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                لطفاً کلمات جستجو را تغییر دهید یا برخی از فیلترهای اعمال‌شده را حذف فرمایید.
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-12 text-center">
+              <Search className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+              <h3 className="text-base sm:text-lg font-black text-slate-800 mb-2">
+                محصولی با این مشخصات یافت نشد
+              </h3>
+              <p className="text-xs text-slate-500 mb-6">
+                فیلترهای انتخاب‌شده را تغییر دهید یا عبارت دیگری را جستجو کنید.
               </p>
               <button
-                onClick={resetAllFilters}
-                className="mt-2 px-5 py-2.5 bg-primary text-white text-xs font-bold rounded-xl hover:bg-primary-light"
+                type="button"
+                onClick={clearFilters}
+                className="bg-primary text-white px-6 py-2.5 rounded-xl text-xs font-bold"
               >
-                مشاهده همه محصولات
+                نمایش همه محصولات
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-              {products.map((p) => (
-                <ProductCard key={p.id} product={p} />
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
               ))}
             </div>
           )}
 
           {/* Pagination */}
-          {pagination.lastPage > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-6 border-t border-slate-200">
+          {pagination && pagination.lastPage > 1 && (
+            <div className="flex items-center justify-center gap-2 pt-4">
               {[...Array(pagination.lastPage)].map((_, idx) => {
-                const pageNum = idx + 1;
-                const active = page === pageNum;
+                const p = idx + 1;
                 return (
                   <button
-                    key={pageNum}
-                    onClick={() => updateParam('page', String(pageNum))}
-                    className={`w-9 h-9 rounded-xl text-xs font-bold transition-colors ${
-                      active
-                        ? 'bg-primary text-white'
-                        : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                    key={p}
+                    type="button"
+                    onClick={() => updateParam('page', String(p))}
+                    className={`w-10 h-10 rounded-xl text-xs font-bold transition-colors tabular-nums ${
+                      page === p
+                        ? 'bg-primary text-white shadow-sm'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    {toPersianDigits(pageNum)}
+                    {p}
                   </button>
                 );
               })}

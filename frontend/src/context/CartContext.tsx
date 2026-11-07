@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { calculateCartTotals } from '../lib/commerce';
+import { useBranding } from './BrandingContext';
 
 export interface CartItem {
   id: number | string;
@@ -18,10 +20,25 @@ interface CartContextType {
   subtotal: number;
   shippingCost: number;
   freeShippingProgress: number;
+  remainingForFreeShipping: number;
   discount: number;
   couponCode: string;
   total: number;
-  addToCart: (product: any, quantity?: number, color?: string) => void;
+  isCartDrawerOpen: boolean;
+  openCartDrawer: () => void;
+  closeCartDrawer: () => void;
+  wishlist: any[];
+  toggleWishlist: (product: any) => void;
+  isInWishlist: (id: number | string) => boolean;
+  compareList: any[];
+  toggleCompare: (product: any) => void;
+  isInCompare: (id: number | string) => boolean;
+  clearCompare: () => void;
+  isCompareModalOpen: boolean;
+  setCompareModalOpen: (open: boolean) => void;
+  quickViewProduct: any | null;
+  setQuickViewProduct: (product: any | null) => void;
+  addToCart: (product: any, quantity?: number, color?: string, openDrawer?: boolean) => void;
   removeFromCart: (id: number | string) => void;
   updateQuantity: (id: number | string, qty: number) => void;
   clearCart: () => void;
@@ -43,8 +60,29 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
+  const [wishlist, setWishlist] = useState<any[]>(() => {
+    try {
+      const saved = localStorage.getItem('nodehi_wishlist');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [compareList, setCompareList] = useState<any[]>(() => {
+    try {
+      const saved = localStorage.getItem('nodehi_compare');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [couponCode, setCouponCode] = useState<string>('');
   const [discount, setDiscount] = useState<number>(0);
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState<boolean>(false);
+  const [isCompareModalOpen, setCompareModalOpen] = useState<boolean>(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<any | null>(null);
 
   useEffect(() => {
     try {
@@ -54,7 +92,26 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [cart]);
 
-  const addToCart = (product: any, quantity = 1, color?: string) => {
+  useEffect(() => {
+    try {
+      localStorage.setItem('nodehi_wishlist', JSON.stringify(wishlist));
+    } catch {
+      // ignore
+    }
+  }, [wishlist]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('nodehi_compare', JSON.stringify(compareList));
+    } catch {
+      // ignore
+    }
+  }, [compareList]);
+
+  const openCartDrawer = () => setIsCartDrawerOpen(true);
+  const closeCartDrawer = () => setIsCartDrawerOpen(false);
+
+  const addToCart = (product: any, quantity = 1, color?: string, openDrawer = true) => {
     setCart((prev) => {
       const existingIdx = prev.findIndex((item) => String(item.id) === String(product.id));
       if (existingIdx > -1) {
@@ -70,15 +127,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           id: product.id,
           name: product.name,
           slug: product.slug,
-          price: product.price,
+          price: Number(product.price) || 0,
           compare_price: product.compare_price,
           thumbnail: product.thumbnail || (product.images && product.images[0]) || '/icon.svg',
           quantity,
-          color,
+          color: color || (Array.isArray(product.colors) && product.colors[0]) || undefined,
           stock: product.stock ?? 99,
         },
       ];
     });
+    if (openDrawer) {
+      setIsCartDrawerOpen(true);
+    }
   };
 
   const removeFromCart = (id: number | string) => {
@@ -112,23 +172,68 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setDiscount(discountAmount);
   };
 
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : DEFAULT_SHIPPING_FEE;
-  const freeShippingProgress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
-  const total = Math.max(0, subtotal - discount + shippingCost);
+  const toggleWishlist = (product: any) => {
+    setWishlist((prev) => {
+      const exists = prev.some((p) => String(p.id) === String(product.id));
+      if (exists) {
+        return prev.filter((p) => String(p.id) !== String(product.id));
+      }
+      return [...prev, product];
+    });
+  };
+
+  const isInWishlist = (id: number | string) => wishlist.some((p) => String(p.id) === String(id));
+
+  const toggleCompare = (product: any) => {
+    setCompareList((prev) => {
+      const exists = prev.some((p) => String(p.id) === String(product.id));
+      if (exists) {
+        return prev.filter((p) => String(p.id) !== String(product.id));
+      }
+      if (prev.length >= 4) {
+        return [...prev.slice(1), product];
+      }
+      return [...prev, product];
+    });
+  };
+
+  const isInCompare = (id: number | string) => compareList.some((p) => String(p.id) === String(id));
+  const clearCompare = () => setCompareList([]);
+
+  const { freeShippingThreshold } = useBranding();
+  const totals = calculateCartTotals(
+    cart,
+    discount,
+    freeShippingThreshold || FREE_SHIPPING_THRESHOLD,
+    DEFAULT_SHIPPING_FEE
+  );
 
   return (
     <CartContext.Provider
       value={{
         cart,
-        cartCount,
-        subtotal,
-        shippingCost,
-        freeShippingProgress,
+        cartCount: totals.itemCount,
+        subtotal: totals.subtotal,
+        shippingCost: totals.shippingCost,
+        freeShippingProgress: totals.freeShippingProgress,
+        remainingForFreeShipping: totals.remainingForFreeShipping,
         discount,
         couponCode,
-        total,
+        total: totals.total,
+        isCartDrawerOpen,
+        openCartDrawer,
+        closeCartDrawer,
+        wishlist,
+        toggleWishlist,
+        isInWishlist,
+        compareList,
+        toggleCompare,
+        isInCompare,
+        clearCompare,
+        isCompareModalOpen,
+        setCompareModalOpen,
+        quickViewProduct,
+        setQuickViewProduct,
         addToCart,
         removeFromCart,
         updateQuantity,

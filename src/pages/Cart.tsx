@@ -99,12 +99,12 @@ export const Cart: React.FC = () => {
           {cart.map((item) => (
             <div
               key={`${item.id}-${item.color || ''}`}
-              className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 sm:gap-4">
                 <Link
                   to={`/product/${item.slug}`}
-                  className="w-20 h-20 rounded-xl bg-slate-50 p-2 border border-slate-100 shrink-0 flex items-center justify-center"
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-50 p-2 border border-slate-100 shrink-0 flex items-center justify-center"
                 >
                   <img
                     src={item.thumbnail || '/images/products/refrigerator.svg'}
@@ -112,46 +112,46 @@ export const Cart: React.FC = () => {
                     className="w-full h-full object-contain"
                   />
                 </Link>
-                <div>
+                <div className="min-w-0">
                   <Link
                     to={`/product/${item.slug}`}
-                    className="font-bold text-sm text-slate-800 hover:text-primary line-clamp-2"
+                    className="font-bold text-xs sm:text-sm text-slate-800 hover:text-primary line-clamp-2"
                   >
                     {item.name}
                   </Link>
                   {item.color && (
-                    <span className="inline-block text-xs text-slate-500 mt-1">
+                    <span className="inline-block text-[11px] sm:text-xs text-slate-500 mt-1">
                       رنگ انتخابی: {item.color}
                     </span>
                   )}
-                  <div className="text-sm font-black text-primary mt-1.5 tabular-nums">
-                    {formatPrice(item.price)} <span className="text-xs font-normal">تومان</span>
+                  <div className="text-xs sm:text-sm font-black text-primary mt-1.5 tabular-nums">
+                    {formatPrice(item.price)} <span className="text-[11px] font-normal">تومان</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+              <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                 <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50">
                   <button
                     type="button"
                     onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                    className="px-3 py-1.5 text-slate-600 hover:text-primary font-bold"
+                    className="px-2.5 sm:px-3 py-1.5 text-slate-600 hover:text-primary font-bold"
                   >
                     -
                   </button>
-                  <span className="px-3 text-xs font-bold tabular-nums">{item.quantity}</span>
+                  <span className="px-2.5 sm:px-3 text-xs font-bold tabular-nums">{item.quantity}</span>
                   <button
                     type="button"
                     onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                    className="px-3 py-1.5 text-slate-600 hover:text-primary font-bold"
+                    className="px-2.5 sm:px-3 py-1.5 text-slate-600 hover:text-primary font-bold"
                   >
                     +
                   </button>
                 </div>
 
-                <div className="text-left min-w-[110px]">
-                  <div className="text-xs text-slate-400">جمع کل</div>
-                  <div className="text-sm font-black text-slate-800 tabular-nums">
+                <div className="text-left sm:min-w-[110px]">
+                  <div className="text-[10px] sm:text-xs text-slate-400">جمع کل</div>
+                  <div className="text-xs sm:text-sm font-black text-slate-800 tabular-nums">
                     {formatPrice(item.price * item.quantity)} تومان
                   </div>
                 </div>

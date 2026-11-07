@@ -211,12 +211,12 @@ export const Product: React.FC = () => {
       </nav>
 
       {/* Main Product Showcase */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 shadow-xs">
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 shadow-xs">
         {/* Image Gallery */}
-        <div className="lg:col-span-5 flex flex-col gap-4">
-          <div className="aspect-square bg-slate-50 rounded-2xl p-8 flex items-center justify-center relative border border-slate-100">
+        <div className="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
+          <div className="aspect-square bg-slate-50 rounded-2xl p-4 sm:p-8 flex items-center justify-center relative border border-slate-100">
             {discountPercent > 0 && (
-              <span className="absolute top-4 right-4 bg-rose-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-xs tabular-nums">
+              <span className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-rose-600 text-white text-[11px] sm:text-xs font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl shadow-xs tabular-nums">
                 {discountPercent}٪ تخفیف ویژه
               </span>
             )}
@@ -226,7 +226,7 @@ export const Product: React.FC = () => {
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src = '/images/products/refrigerator.svg';
               }}
-              className="w-full h-full object-contain max-h-80"
+              className="w-full h-full object-contain max-h-64 sm:max-h-80"
             />
           </div>
 
@@ -460,8 +460,8 @@ export const Product: React.FC = () => {
       </div>
 
       {/* Tabs: Specs, Description, Installment Calculator, Reviews */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8">
-        <div className="flex items-center gap-3 sm:gap-6 border-b border-slate-200 pb-4 mb-6 text-xs sm:text-sm font-bold overflow-x-auto">
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-8">
+        <div className="flex items-center gap-3 sm:gap-6 border-b border-slate-200 pb-3 sm:pb-4 mb-5 sm:mb-6 text-xs sm:text-sm font-bold overflow-x-auto no-scrollbar">
           {[
             { id: 'specs', label: 'مشخصات فنی' },
             { id: 'desc', label: 'نقد و بررسی تخصصی' },
@@ -472,7 +472,7 @@ export const Product: React.FC = () => {
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id as any)}
-              className={`pb-2 whitespace-nowrap transition-colors ${
+              className={`pb-2 whitespace-nowrap transition-colors shrink-0 ${
                 activeTab === t.id
                   ? 'text-primary border-b-2 border-secondary font-black'
                   : 'text-slate-400 hover:text-slate-700'
@@ -518,13 +518,13 @@ export const Product: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-2">
                   درصد پیش‌پرداخت: <span className="text-primary tabular-nums">{downPaymentPercent}٪</span>
                 </label>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[20, 30, 40, 50].map((pct) => (
                     <button
                       key={pct}
                       type="button"
                       onClick={() => setDownPaymentPercent(pct)}
-                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
+                      className={`py-2.5 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
                         downPaymentPercent === pct
                           ? 'bg-primary text-white border-primary'
                           : 'bg-slate-50 border-slate-200 text-slate-700'
@@ -540,13 +540,13 @@ export const Product: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-2">
                   مدت بازپرداخت: <span className="text-primary tabular-nums">{installmentMonths} ماه</span>
                 </label>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[6, 12, 18, 24].map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setInstallmentMonths(m)}
-                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
+                      className={`py-2.5 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
                         installmentMonths === m
                           ? 'bg-secondary text-white border-secondary'
                           : 'bg-slate-50 border-slate-200 text-slate-700'

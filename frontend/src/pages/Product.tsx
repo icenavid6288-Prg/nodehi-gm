@@ -1,587 +1,700 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { 
-  ShieldCheck, 
-  Truck, 
-  CreditCard, 
-  Star, 
-  Zap, 
-  ShoppingCart, 
-  Check, 
-  Bell, 
-  MessageSquare, 
-  Clock, 
-  Share2,
-  CheckCircle2
+import {
+  ShoppingBag,
+  ShieldCheck,
+  Truck,
+  Star,
+  Check,
+  Bell,
+  MessageSquare,
+  Heart,
+  ArrowLeftRight,
+  Calculator,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { formatPrice, formatDate } from '../lib/format';
 import { useCart } from '../context/CartContext';
 import { ProductCard } from '../components/ProductCard';
-import { Breadcrumbs } from '../components/Breadcrumbs';
-import { formatPrice, toPersianDigits } from '../lib/format';
+import { SeoHead } from '../components/SeoHead';
+import { buildProductSchema, buildBreadcrumbSchema } from '../lib/seo';
+import { calculateDiscountPercent, calculateInstallmentPlan } from '../lib/commerce';
 
 export const Product: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { addToCart } = useCart();
-
-  const [product, setProduct] = useState<any>(null);
-  const [related, setRelated] = useState<any[]>([]);
-  const [reviews, setReviews] = useState<any[]>([]);
-  const [activeImage, setActiveImage] = useState<string>('');
-  const [selectedColor, setSelectedColor] = useState<string>('');
-  const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
+  const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'specs' | 'desc' | 'reviews'>('specs');
+  const [selectedColor, setSelectedColor] = useState<string>('');
+  const [selectedImage, setSelectedImage] = useState<string>('');
+  const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState<'specs' | 'desc' | 'installment' | 'reviews'>('specs');
+  const [addedMessage, setAddedMessage] = useState(false);
 
-  // Review form states
-  const [authorName, setAuthorName] = useState('');
+  // Installment Calculator State
+  const [installmentMonths, setInstallmentMonths] = useState<number>(12);
+  const [downPaymentPercent, setDownPaymentPercent] = useState<number>(30);
+
+  // Review Form State
+  const [reviewName, setReviewName] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewComment, setReviewComment] = useState('');
-  const [reviewSuccess, setReviewSuccess] = useState('');
+  const [reviewStatus, setReviewStatus] = useState<string | null>(null);
 
-  // Stock alert modal
+  // Stock alert state
   const [alertPhone, setAlertPhone] = useState('');
-  const [alertSuccess, setAlertSuccess] = useState('');
-  const [showAlertModal, setShowAlertModal] = useState(false);
+  const [alertStatus, setAlertStatus] = useState<string | null>(null);
+
+  const {
+    addToCart,
+    toggleWishlist,
+    isInWishlist,
+    toggleCompare,
+    isInCompare,
+  } = useCart();
 
   useEffect(() => {
-    async function loadProduct() {
-      if (!slug) return;
-      setLoading(true);
-      try {
-        const res = await api.getProduct(slug);
+    if (!slug) return;
+    setLoading(true);
+    api
+      .getProduct(slug)
+      .then((res) => {
         if (res.ok && res.product) {
-          setProduct(res.product);
-          setRelated(res.related || []);
-          setReviews(res.reviews || []);
-          const firstImg = res.product.thumbnail || (res.product.images && res.product.images[0]) || '/icon.svg';
-          setActiveImage(firstImg);
-          if (res.product.colors && res.product.colors.length > 0) {
-            setSelectedColor(res.product.colors[0]);
-          }
+          setData(res);
+          const colors = res.product.colors || [];
+          if (colors.length > 0) setSelectedColor(colors[0]);
+          setSelectedImage(
+            res.product.thumbnail || (res.product.images && res.product.images[0]) || '/images/products/refrigerator.svg'
+          );
         }
-      } catch (err) {
-        console.error('Error fetching product', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadProduct();
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, [slug]);
+
+  const product = data?.product;
+  const reviews = data?.reviews || [];
+  const related = data?.related || [];
+
+  const seoSchemas = useMemo(() => {
+    if (!product) return [];
+    const crumbs = [
+      { name: 'صفحه اصلی', path: '/' },
+      { name: 'فروشگاه', path: '/shop' },
+    ];
+    if (product.category) {
+      crumbs.push({
+        name: product.category.name_fa,
+        path: `/shop?category=${product.category.slug}`,
+      });
+    }
+    crumbs.push({ name: product.name, path: `/product/${product.slug}` });
+
+    return [
+      buildProductSchema(product, reviews),
+      buildBreadcrumbSchema(crumbs),
+    ];
+  }, [product, reviews]);
 
   if (loading) {
     return (
-      <div className="max-w-container mx-auto px-4 py-12 text-center">
-        <div className="w-12 h-12 border-4 border-primary border-t-secondary rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-slate-500 text-sm">در حال بارگذاری مشخصات کالا...</p>
+      <div className="max-w-7xl mx-auto px-4 py-12 animate-pulse space-y-8">
+        <div className="h-96 bg-slate-200 rounded-3xl" />
+        <div className="h-64 bg-slate-200 rounded-3xl" />
       </div>
     );
   }
 
   if (!product) {
     return (
-      <div className="max-w-container mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-slate-800">محصول مورد نظر یافت نشد</h2>
-        <Link to="/shop" className="inline-block px-5 py-2.5 bg-primary text-white text-xs font-bold rounded-xl">
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
+        <h1 className="text-2xl font-black text-slate-800 mb-3">محصول مورد نظر یافت نشد</h1>
+        <Link
+          to="/shop"
+          className="inline-block bg-primary text-white px-6 py-3 rounded-xl text-sm font-bold"
+        >
           بازگشت به فروشگاه
         </Link>
       </div>
     );
   }
 
-  const isOutOfStock = (product.stock ?? 1) <= 0;
-  const discountPercent =
-    product.compare_price && product.compare_price > product.price
-      ? Math.round(((product.compare_price - product.price) / product.compare_price) * 100)
-      : 0;
-
-  const installmentAmount = Math.round(product.price / 4);
+  const discountPercent = calculateDiscountPercent(product.price, product.compare_price);
+  const installmentPlan = calculateInstallmentPlan(
+    product.price,
+    installmentMonths,
+    downPaymentPercent
+  );
+  const wished = isInWishlist(product.id);
+  const compared = isInCompare(product.id);
 
   const handleAddToCart = () => {
-    if (isOutOfStock) return;
-    addToCart(product, quantity, selectedColor);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+    addToCart(product, quantity, selectedColor, true);
+    setAddedMessage(true);
+    setTimeout(() => setAddedMessage(false), 2500);
   };
 
-  const handleSubmitReview = async (e: React.FormEvent) => {
+  const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!authorName.trim() || !reviewComment.trim()) return;
-
+    if (!slug) return;
     try {
-      const res = await api.submitReview(product.slug, {
-        author_name: authorName,
+      const res = await api.submitReview(slug, {
+        author_name: reviewName,
         rating: reviewRating,
         title: reviewTitle,
         comment: reviewComment,
       });
-
       if (res.ok) {
-        setReviewSuccess('دیدگاه شما با موفقیت ثبت شد و پس از تأیید مدیر نمایش داده خواهد شد.');
-        setAuthorName('');
-        setReviewComment('');
+        setReviewStatus(res.message || 'دیدگاه شما با موفقیت ثبت و منتشر شد.');
+        if (res.review) {
+          setData((prev: any) => ({
+            ...prev,
+            reviews: [res.review, ...(prev?.reviews || [])],
+          }));
+        }
+        setReviewName('');
         setReviewTitle('');
+        setReviewComment('');
       }
-    } catch (err) {
-      console.error('Submit review error', err);
+    } catch (err: any) {
+      setReviewStatus(err.message || 'خطا در ثبت دیدگاه');
     }
   };
 
   const handleStockAlert = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!alertPhone.trim()) return;
-
     try {
-      const res = await api.submitStockAlert({
-        product_id: product.id,
-        phone: alertPhone,
-      });
-      if (res.ok) {
-        setAlertSuccess('شماره شما با موفقیت ثبت شد. به محض موجود شدن کالا، پیامک ارسال می‌شود.');
-        setTimeout(() => setShowAlertModal(false), 2500);
-      }
-    } catch (err) {
-      console.error('Stock alert error', err);
+      const res = await api.createStockAlert({ product_id: product.id, phone: alertPhone });
+      if (res.ok) setAlertStatus(res.message);
+    } catch (err: any) {
+      setAlertStatus(err.message);
     }
   };
 
-  const allImages = [
-    ...(product.thumbnail ? [product.thumbnail] : []),
-    ...(Array.isArray(product.images) ? product.images : []),
-  ];
-  const uniqueImages = Array.from(new Set(allImages));
+  const galleryImages = Array.from(
+    new Set([product.thumbnail, ...(product.images || [])].filter(Boolean))
+  );
 
   return (
-    <div className="max-w-container mx-auto px-4 py-6 space-y-10">
-      <Breadcrumbs
-        items={[
-          { label: 'فروشگاه لوازم خانگی', to: '/shop' },
-          ...(product.category ? [{ label: product.category.name_fa || product.category.name, to: `/shop?category=${product.category.slug}` }] : []),
-          { label: product.name },
-        ]}
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
+      <SeoHead
+        title={`خرید و قیمت ${product.name}`}
+        description={
+          product.short_description ||
+          `خرید آنلاین ${product.name} با گارانتی ${product.warranty || 'معتبر'}، ارسال سریع و شرایط اقساطی در فروشگاه نودهی.`
+        }
+        canonicalPath={`/product/${product.slug}`}
+        ogImage={product.thumbnail}
+        ogType="product"
+        schemas={seoSchemas}
       />
 
-      {/* Main Product Showcase Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200">
-        {/* Gallery Column */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="relative aspect-square rounded-2xl bg-slate-50 border border-slate-100 p-6 flex items-center justify-center overflow-hidden">
-            <img
-              src={activeImage || '/icon.svg'}
-              alt={product.name}
-              className="max-h-full max-w-full object-contain transition-all"
-              onError={(e) => { (e.target as HTMLImageElement).src = '/icon.svg'; }}
-            />
+      {/* Breadcrumbs */}
+      <nav aria-label="مسیر صفحه" className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
+        <Link to="/" className="hover:text-primary">
+          صفحه اصلی
+        </Link>
+        <span>/</span>
+        <Link to="/shop" className="hover:text-primary">
+          فروشگاه
+        </Link>
+        {product.category && (
+          <>
+            <span>/</span>
+            <Link to={`/shop?category=${product.category.slug}`} className="hover:text-primary">
+              {product.category.name_fa}
+            </Link>
+          </>
+        )}
+        <span>/</span>
+        <span className="text-slate-800 font-bold">{product.name}</span>
+      </nav>
+
+      {/* Main Product Showcase */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 shadow-xs">
+        {/* Image Gallery */}
+        <div className="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
+          <div className="aspect-square bg-slate-50 rounded-2xl p-4 sm:p-8 flex items-center justify-center relative border border-slate-100">
             {discountPercent > 0 && (
-              <span className="absolute top-4 right-4 bg-accent text-white px-3 py-1 rounded-full text-xs font-bold shadow-md">
-                {toPersianDigits(discountPercent)}٪ تخفیف
+              <span className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-rose-600 text-white text-[11px] sm:text-xs font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl shadow-xs tabular-nums">
+                {discountPercent}٪ تخفیف ویژه
               </span>
             )}
+            <img
+              src={selectedImage || product.thumbnail || '/images/products/refrigerator.svg'}
+              alt={product.name}
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = '/images/products/refrigerator.svg';
+              }}
+              className="w-full h-full object-contain max-h-64 sm:max-h-80"
+            />
           </div>
 
-          {uniqueImages.length > 1 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-2">
-              {uniqueImages.map((img, idx) => (
+          {galleryImages.length > 1 && (
+            <div className="flex items-center gap-3 overflow-x-auto pb-1">
+              {galleryImages.map((imgUrl: string, idx: number) => (
                 <button
                   key={idx}
-                  onClick={() => setActiveImage(img)}
-                  className={`w-16 h-16 rounded-xl border-2 p-1 bg-white shrink-0 transition-all ${
-                    activeImage === img ? 'border-secondary shadow-md' : 'border-slate-200 hover:border-slate-400'
+                  type="button"
+                  onClick={() => setSelectedImage(imgUrl)}
+                  className={`w-16 h-16 rounded-xl bg-slate-50 p-2 border transition-all shrink-0 ${
+                    selectedImage === imgUrl
+                      ? 'border-secondary ring-2 ring-secondary/20'
+                      : 'border-slate-200 opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-contain" />
+                  <img src={imgUrl} alt="" className="w-full h-full object-contain" />
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        {/* Product Details & Purchase Box */}
+        {/* Product Details & Contiguous Purchase Module */}
         <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-          <div className="space-y-4">
-            {/* Brand & Meta */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-              <div className="flex items-center gap-3">
-                <span className="font-semibold text-primary">
-                  برند: {product.brand?.name_fa || product.brand?.name || 'اصیل'}
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="text-xs text-slate-500 font-medium flex items-center gap-2 flex-wrap">
+                {product.brand && (
+                  <Link
+                    to={`/shop?brand=${product.brand.slug}`}
+                    className="text-secondary-dark font-extrabold hover:underline"
+                  >
+                    برند {product.brand.name_fa}
+                  </Link>
+                )}
+                <span>·</span>
+                <span className="font-mono">SKU: {product.sku}</span>
+                <span>·</span>
+                <span className="inline-flex items-center gap-1 text-amber-600 font-bold tabular-nums">
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  {product.rating_cache || 4.8} ({reviews.length || product.reviews_count_cache || 1} دیدگاه)
                 </span>
-                {product.sku && <span>کد کالا: {toPersianDigits(product.sku)}</span>}
               </div>
 
-              <div className="flex items-center gap-1 text-amber-500">
-                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                <span className="font-bold text-slate-800 text-sm">
-                  {toPersianDigits(product.rating_cache || 4.8)}
-                </span>
-                <span className="text-slate-400 text-xs">
-                  ({toPersianDigits(product.reviews_count_cache || reviews.length)} نظر)
-                </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(product)}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                    wished
+                      ? 'bg-rose-50 border-rose-200 text-rose-600'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <Heart className={`w-3.5 h-3.5 ${wished ? 'fill-rose-500 text-rose-500' : ''}`} />
+                  <span>{wished ? 'در علاقه‌مندی‌ها' : 'علاقه‌مندی'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleCompare(product)}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                    compared
+                      ? 'bg-secondary text-white border-secondary'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <span>مقایسه</span>
+                </button>
               </div>
             </div>
 
-            {/* Title */}
-            <h1 className="text-xl sm:text-2xl font-black text-slate-800 leading-snug">
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug mb-1.5">
               {product.name}
             </h1>
             {product.name_en && (
-              <p className="text-xs text-slate-400 font-sans tracking-wide">
-                {product.name_en}
-              </p>
+              <p className="text-xs text-slate-400 font-mono mb-4">{product.name_en}</p>
             )}
 
-            {/* Key feature badges */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {product.energy_grade && (
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                  رتبه مصرف انرژی: {product.energy_grade}
-                </span>
-              )}
-              {product.is_inverter && (
-                <span className="px-2.5 py-1 rounded-lg bg-teal-50 text-secondary text-xs font-bold border border-teal-200 flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5" />
-                  موتور اینورتر خطی فوق‌العاده کم‌صدا
-                </span>
-              )}
-              {product.is_ready_to_ship && (
-                <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200 flex items-center gap-1">
-                  <Truck className="w-3.5 h-3.5" />
-                  آماده ارسال فوری
-                </span>
-              )}
-            </div>
+            <p className="text-sm text-slate-600 leading-relaxed mb-6">
+              {product.short_description}
+            </p>
 
-            {/* Warranty reassurance */}
-            <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3 text-xs text-slate-700">
-              <ShieldCheck className="w-5 h-5 text-secondary shrink-0" />
-              <span>{product.warranty || 'دارای ۲۴ ماه گارانتی رسمی و خدمات پس از فروش در سراسر ایران'}</span>
-            </div>
-
-            {/* Colors */}
-            {product.colors && product.colors.length > 0 && (
-              <div className="space-y-2 pt-2">
-                <span className="text-xs font-bold text-slate-700">انتخاب رنگ:</span>
-                <div className="flex flex-wrap gap-2">
-                  {product.colors.map((c: string) => (
-                    <button
-                      key={c}
-                      onClick={() => setSelectedColor(c)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
-                        selectedColor === c
-                          ? 'border-secondary bg-teal-50 text-secondary ring-2 ring-secondary/20'
-                          : 'border-slate-200 text-slate-600 hover:border-slate-300'
-                      }`}
+            {/* Key Highlights */}
+            {product.features && product.features.length > 0 && (
+              <div className="mb-6">
+                <h3 className="text-xs font-bold text-slate-700 mb-2.5">ویژگی‌های برجسته دستگاه:</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {product.features.map((feat: string, i: number) => (
+                    <div
+                      key={i}
+                      className="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100"
                     >
-                      {c}
-                    </button>
+                      <Check className="w-3.5 h-3.5 text-secondary shrink-0" />
+                      <span>{feat}</span>
+                    </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Installment teaser */}
-            {product.has_installment && (
-              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-teal-50 to-blue-50 border border-teal-100 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2 text-primary font-bold">
-                  <CreditCard className="w-4 h-4 text-secondary" />
-                  <span>خرید در ۴ قسط اسنپ‌پی:</span>
-                </div>
-                <span className="font-extrabold text-secondary">
-                  هر قسط {formatPrice(installmentAmount)} (بدون کارمزد)
+            {/* Color Selector */}
+            {product.colors && product.colors.length > 0 && (
+              <div className="mb-6">
+                <span className="text-xs font-bold text-slate-700 block mb-2">
+                  رنگ انتخابی: <span className="text-primary">{selectedColor}</span>
                 </span>
+                <div className="flex flex-wrap gap-2">
+                  {product.colors.map((color: string) => (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => setSelectedColor(color)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
+                        selectedColor === color
+                          ? 'border-primary bg-primary text-white shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {color}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
-          {/* Pricing & CTA Controls */}
-          <div className="pt-6 border-t border-slate-100 space-y-4">
-            <div className="flex items-baseline justify-between">
-              <span className="text-xs text-slate-500 font-medium">قیمت مصرف‌کننده:</span>
-              <div className="text-left">
-                {product.compare_price && product.compare_price > product.price && (
-                  <span className="block text-xs text-slate-400 line-through">
-                    {formatPrice(product.compare_price)}
-                  </span>
-                )}
-                <span className="text-2xl font-black text-primary">
-                  {formatPrice(product.price)}
+          {/* Contiguous Purchase & Warranty Box */}
+          <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700 pb-4 border-b border-slate-200/70">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-secondary shrink-0" />
+                <span>{product.warranty || '۲۴ ماه گارانتی شرکتی معتبر'}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Truck className="w-4 h-4 text-primary shrink-0" />
+                <span>
+                  {product.is_ready_to_ship
+                    ? 'موجود در انبار · آماده ارسال فوری'
+                    : 'ارسال ظرف ۲ تا ۴ روز کاری'}
                 </span>
               </div>
             </div>
 
-            {isOutOfStock ? (
-              <div className="space-y-3">
-                <div className="p-3 bg-amber-50 text-amber-800 rounded-xl text-xs text-center font-bold border border-amber-200">
-                  این کالا در حال حاضر ناموجود است.
-                </div>
-                <button
-                  onClick={() => setShowAlertModal(true)}
-                  className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-sm hover:bg-primary-light flex items-center justify-center gap-2 transition-colors"
-                >
-                  <Bell className="w-4 h-4" />
-                  موجود شد به من اطلاع بده
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-4">
-                {/* Quantity */}
-                <div className="flex items-center border border-slate-200 rounded-2xl bg-slate-50 p-1">
-                  <button
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-slate-600 hover:bg-white"
-                  >
-                    -
-                  </button>
-                  <span className="w-10 text-center font-black text-sm text-slate-800">
-                    {toPersianDigits(quantity)}
-                  </span>
-                  <button
-                    onClick={() => setQuantity((q) => Math.min(product.stock || 99, q + 1))}
-                    className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-slate-600 hover:bg-white"
-                  >
-                    +
-                  </button>
+            {product.stock > 0 ? (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  {product.compare_price && product.compare_price > product.price && (
+                    <div className="text-xs text-slate-400 line-through tabular-nums">
+                      {formatPrice(product.compare_price)} تومان
+                    </div>
+                  )}
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-2xl sm:text-3xl font-black text-primary tabular-nums">
+                      {formatPrice(product.price)}
+                    </span>
+                    <span className="text-xs font-bold text-slate-600">تومان</span>
+                  </div>
+                  {product.has_installment && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('installment')}
+                      className="text-[11px] font-bold text-secondary-dark hover:underline mt-1 flex items-center gap-1 tabular-nums"
+                    >
+                      <Calculator className="w-3.5 h-3.5" />
+                      <span>
+                        امکان خرید اقساطی از ماهیانه {formatPrice(installmentPlan.monthlyPayment)} تومان
+                      </span>
+                    </button>
+                  )}
                 </div>
 
-                {/* Add Button */}
-                <button
-                  onClick={handleAddToCart}
-                  className={`flex-1 py-3.5 rounded-2xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 ${
-                    added
-                      ? 'bg-emerald-500 text-white'
-                      : 'bg-accent hover:bg-accent-light text-white shadow-accent/20'
-                  }`}
-                >
-                  {added ? (
-                    <>
-                      <Check className="w-5 h-5" />
-                      <span>به سبد اضافه شد!</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingCart className="w-5 h-5" />
-                      <span>افزودن به سبد خرید</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center border border-slate-200 bg-white rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="px-3 py-2.5 text-slate-600 hover:text-primary font-bold"
+                    >
+                      -
+                    </button>
+                    <span className="px-3 text-sm font-bold tabular-nums">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                      className="px-3 py-2.5 text-slate-600 hover:text-primary font-bold"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleAddToCart}
+                    data-testid="add-to-cart-btn"
+                    className="flex-1 sm:flex-initial bg-accent hover:bg-accent-dark text-white font-black px-6 py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md transition-all"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>{addedMessage ? 'به سبد اضافه شد!' : 'افزودن به سبد خرید'}</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="text-rose-600 font-bold text-sm">
+                  این محصول در حال حاضر ناموجود است.
+                </div>
+                <form onSubmit={handleStockAlert} className="flex gap-2">
+                  <input
+                    type="tel"
+                    value={alertPhone}
+                    onChange={(e) => setAlertPhone(e.target.value)}
+                    placeholder="شماره موبایل برای اطلاع از موجودی..."
+                    className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs"
+                    required
+                  />
+                  <button
+                    type="submit"
+                    className="bg-primary text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"
+                  >
+                    <Bell className="w-3.5 h-3.5" />
+                    <span>خبرم کن</span>
+                  </button>
+                </form>
+                {alertStatus && <p className="text-xs text-emerald-600 font-bold">{alertStatus}</p>}
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Tabs Section: Specs, Description, Reviews */}
-      <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-        <div className="flex border-b border-slate-100 bg-slate-50/50">
-          <button
-            onClick={() => setActiveTab('specs')}
-            className={`flex-1 py-4 text-xs sm:text-sm font-bold border-b-2 transition-all ${
-              activeTab === 'specs'
-                ? 'border-secondary text-primary bg-white'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            مشخصات فنی و ویژگی‌ها
-          </button>
-          <button
-            onClick={() => setActiveTab('desc')}
-            className={`flex-1 py-4 text-xs sm:text-sm font-bold border-b-2 transition-all ${
-              activeTab === 'desc'
-                ? 'border-secondary text-primary bg-white'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            نقد و بررسی تخصصی
-          </button>
-          <button
-            onClick={() => setActiveTab('reviews')}
-            className={`flex-1 py-4 text-xs sm:text-sm font-bold border-b-2 transition-all ${
-              activeTab === 'reviews'
-                ? 'border-secondary text-primary bg-white'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            نظرات خریداران ({toPersianDigits(reviews.length)})
-          </button>
+      {/* Tabs: Specs, Description, Installment Calculator, Reviews */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-8">
+        <div className="flex items-center gap-3 sm:gap-6 border-b border-slate-200 pb-3 sm:pb-4 mb-5 sm:mb-6 text-xs sm:text-sm font-bold overflow-x-auto no-scrollbar">
+          {[
+            { id: 'specs', label: 'مشخصات فنی' },
+            { id: 'desc', label: 'نقد و بررسی تخصصی' },
+            { id: 'installment', label: 'محاسبه‌گر اقساط' },
+            { id: 'reviews', label: `دیدگاه خریداران (${reviews.length})` },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id as any)}
+              className={`pb-2 whitespace-nowrap transition-colors shrink-0 ${
+                activeTab === t.id
+                  ? 'text-primary border-b-2 border-secondary font-black'
+                  : 'text-slate-400 hover:text-slate-700'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
-        <div className="p-6 sm:p-8">
-          {activeTab === 'specs' && (
-            <div className="space-y-4">
-              <h3 className="font-bold text-base text-slate-800 mb-4">جدول مشخصات کالا</h3>
-              {product.specs && Object.keys(product.specs).length > 0 ? (
-                <div className="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden">
-                  {Object.entries(product.specs).map(([key, val], idx) => (
-                    <div key={idx} className="grid grid-cols-3 p-3.5 text-xs bg-white even:bg-slate-50/60">
-                      <span className="text-slate-500 font-medium">{key}</span>
-                      <span className="col-span-2 font-bold text-slate-800">{String(val)}</span>
-                    </div>
+        {activeTab === 'specs' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {product.specs &&
+              Object.entries(product.specs).map(([key, val]: [string, any]) => (
+                <div
+                  key={key}
+                  className="flex items-center justify-between bg-slate-50 px-4 py-3.5 rounded-xl border border-slate-100 text-xs"
+                >
+                  <span className="text-slate-500 font-medium">{key}</span>
+                  <span className="text-slate-800 font-bold">{val}</span>
+                </div>
+              ))}
+          </div>
+        )}
+
+        {activeTab === 'desc' && (
+          <div className="text-sm text-slate-700 leading-loose space-y-4">
+            <p>{product.description || product.short_description}</p>
+          </div>
+        )}
+
+        {activeTab === 'installment' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <h3 className="text-base font-black text-slate-900">
+                محاسبه‌گر آنلاین خرید اقساطی {product.name}
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                با انتخاب درصد پیش‌پرداخت و تعداد ماه‌های بازپرداخت، مبلغ دقیق هر قسط را مشاهده کنید.
+              </p>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-2">
+                  درصد پیش‌پرداخت: <span className="text-primary tabular-nums">{downPaymentPercent}٪</span>
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[20, 30, 40, 50].map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => setDownPaymentPercent(pct)}
+                      className={`py-2.5 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
+                        downPaymentPercent === pct
+                          ? 'bg-primary text-white border-primary'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {pct}٪ پیش‌پرداخت
+                    </button>
                   ))}
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-2">
+                  مدت بازپرداخت: <span className="text-primary tabular-nums">{installmentMonths} ماه</span>
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[6, 12, 18, 24].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setInstallmentMonths(m)}
+                      className={`py-2.5 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
+                        installmentMonths === m
+                          ? 'bg-secondary text-white border-secondary'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {m} ماهه
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-3 text-xs">
+              <div className="flex justify-between py-2 border-b border-slate-200/70">
+                <span className="text-slate-500">قیمت نقدی کالا:</span>
+                <span className="font-bold text-slate-800 tabular-nums">
+                  {formatPrice(product.price)} تومان
+                </span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-slate-200/70">
+                <span className="text-slate-500">مبلغ پیش‌پرداخت ({downPaymentPercent}٪):</span>
+                <span className="font-bold text-primary tabular-nums">
+                  {formatPrice(installmentPlan.downPayment)} تومان
+                </span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-slate-200/70">
+                <span className="text-slate-500">مبلغ هر قسط ({installmentMonths} ماه):</span>
+                <span className="text-base font-black text-secondary-dark tabular-nums">
+                  {formatPrice(installmentPlan.monthlyPayment)} تومان
+                </span>
+              </div>
+              <div className="flex justify-between py-2">
+                <span className="text-slate-500">مجموع کل بازپرداخت:</span>
+                <span className="font-bold text-slate-700 tabular-nums">
+                  {formatPrice(installmentPlan.totalPayable)} تومان
+                </span>
+              </div>
+              <div className="pt-2">
+                <Link
+                  to="/loyalty"
+                  className="block w-full text-center bg-primary hover:bg-primary-light text-white font-bold py-3 rounded-xl transition-colors"
+                >
+                  مشاهده مدارک و ثبت درخواست خرید اقساطی
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'reviews' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-7 space-y-4">
+              {reviews.length === 0 ? (
+                <p className="text-xs text-slate-500">
+                  هنوز دیدگاهی برای این محصول ثبت نشده است. اولین نفر باشید!
+                </p>
               ) : (
-                <p className="text-xs text-slate-500">مشخصات فنی به زودی کامل خواهد شد.</p>
+                reviews.map((rev: any) => (
+                  <div
+                    key={rev.id}
+                    className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-xs text-slate-800">{rev.author_name}</span>
+                      <div className="flex items-center gap-1 text-amber-500 text-xs font-bold tabular-nums">
+                        <Star className="w-3.5 h-3.5 fill-amber-400" />
+                        <span>{rev.rating} از ۵</span>
+                      </div>
+                    </div>
+                    {rev.title && (
+                      <h4 className="font-bold text-xs text-primary">{rev.title}</h4>
+                    )}
+                    <p className="text-xs text-slate-600 leading-relaxed">{rev.comment}</p>
+                    <div className="text-[10px] text-slate-400">{formatDate(rev.created_at)}</div>
+                  </div>
+                ))
               )}
             </div>
-          )}
 
-          {activeTab === 'desc' && (
-            <div className="prose prose-slate max-w-none text-xs sm:text-sm leading-relaxed text-slate-700 space-y-4">
-              <p>{product.description || product.short_description || 'نقد و بررسی برای این محصول ثبت نشده است.'}</p>
-            </div>
-          )}
-
-          {activeTab === 'reviews' && (
-            <div className="space-y-8">
-              {/* Existing Reviews */}
-              <div className="space-y-4">
-                <h4 className="font-bold text-sm text-slate-800">دیدگاه کاربران</h4>
-                {reviews.length === 0 ? (
-                  <p className="text-xs text-slate-400">هنوز دیدگاهی برای این کالا ثبت نشده است.</p>
-                ) : (
-                  reviews.map((rev) => (
-                    <div key={rev.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-slate-800">{rev.author_name}</span>
-                        <div className="flex items-center gap-1 text-amber-500">
-                          <Star className="w-3.5 h-3.5 fill-amber-400" />
-                          <span>{toPersianDigits(rev.rating)}</span>
-                        </div>
-                      </div>
-                      {rev.title && <h5 className="font-semibold text-xs text-slate-700">{rev.title}</h5>}
-                      <p className="text-xs text-slate-600 leading-relaxed">{rev.comment}</p>
-                    </div>
-                  ))
-                )}
+            <form
+              onSubmit={handleReviewSubmit}
+              className="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-4"
+            >
+              <h4 className="font-black text-sm text-slate-800 flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-secondary" />
+                <span>ثبت دیدگاه جدید</span>
+              </h4>
+              <input
+                type="text"
+                value={reviewName}
+                onChange={(e) => setReviewName(e.target.value)}
+                placeholder="نام و نام خانوادگی"
+                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs"
+                required
+              />
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-bold text-slate-600">امتیاز شما:</span>
+                <select
+                  value={reviewRating}
+                  onChange={(e) => setReviewRating(Number(e.target.value))}
+                  className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold"
+                >
+                  {[5, 4, 3, 2, 1].map((r) => (
+                    <option key={r} value={r}>
+                      {r} ستاره
+                    </option>
+                  ))}
+                </select>
               </div>
-
-              {/* Submit Form */}
-              <div className="pt-6 border-t border-slate-100">
-                <h4 className="font-bold text-sm text-slate-800 mb-4">ثبت نظر جدید</h4>
-                {reviewSuccess ? (
-                  <div className="p-4 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold border border-emerald-200">
-                    {reviewSuccess}
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmitReview} className="space-y-4 max-w-lg">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">نام شما</label>
-                        <input
-                          type="text"
-                          required
-                          value={authorName}
-                          onChange={(e) => setAuthorName(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-secondary/20"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">امتیاز (۱ تا ۵)</label>
-                        <select
-                          value={reviewRating}
-                          onChange={(e) => setReviewRating(Number(e.target.value))}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-secondary/20"
-                        >
-                          <option value={5}>۵ - عالی</option>
-                          <option value={4}>۴ - خیلی خوب</option>
-                          <option value={3}>۳ - معمولی</option>
-                          <option value={2}>۲ - ضعیف</option>
-                          <option value={1}>۱ - بد</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">عنوان دیدگاه (اختیاری)</label>
-                      <input
-                        type="text"
-                        value={reviewTitle}
-                        onChange={(e) => setReviewTitle(e.target.value)}
-                        placeholder="مثال: کیفیت ساخت و موتور عالی"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-secondary/20"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">متن دیدگاه</label>
-                      <textarea
-                        required
-                        rows={3}
-                        value={reviewComment}
-                        onChange={(e) => setReviewComment(e.target.value)}
-                        placeholder="تجربه خود از کار با دستگاه را بنویسید..."
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-secondary/20"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="px-5 py-2.5 bg-primary text-white font-bold text-xs rounded-xl hover:bg-primary-light transition-colors"
-                    >
-                      ارسال دیدگاه
-                    </button>
-                  </form>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
+              <input
+                type="text"
+                value={reviewTitle}
+                onChange={(e) => setReviewTitle(e.target.value)}
+                placeholder="عنوان دیدگاه"
+                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs"
+              />
+              <textarea
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                placeholder="تجربه خرید یا نظر خود را بنویسید..."
+                rows={3}
+                className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs"
+                required
+              />
+              <button
+                type="submit"
+                className="w-full bg-primary hover:bg-primary-light text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+              >
+                ثبت دیدگاه
+              </button>
+              {reviewStatus && (
+                <p className="text-xs text-emerald-600 font-bold">{reviewStatus}</p>
+              )}
+            </form>
+          </div>
+        )}
       </div>
 
       {/* Related Products */}
       {related.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-lg font-black text-slate-800">محصولات مشابه و مرتبط</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
+        <section>
+          <h2 className="text-xl font-black text-slate-900 mb-5">محصولات مشابه و مکمل</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+            {related.map((item: any) => (
+              <ProductCard key={item.id} product={item} />
             ))}
           </div>
         </section>
-      )}
-
-      {/* Stock Alert Modal */}
-      {showAlertModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 text-center">
-            <Bell className="w-10 h-10 text-secondary mx-auto" />
-            <h3 className="font-bold text-base text-slate-800">اطلاع‌رسانی موجودی کالا</h3>
-            <p className="text-xs text-slate-500">
-              شماره موبایل خود را وارد کنید تا به محض شارژ مجدد کالا در انبار، برای شما پیامک ارسال شود.
-            </p>
-            {alertSuccess ? (
-              <div className="p-3 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-xl">
-                {alertSuccess}
-              </div>
-            ) : (
-              <form onSubmit={handleStockAlert} className="space-y-3">
-                <input
-                  type="tel"
-                  required
-                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                  value={alertPhone}
-                  onChange={(e) => setAlertPhone(e.target.value)}
-                  className="w-full text-center bg-slate-50 border border-slate-200 rounded-xl py-2 text-sm focus:ring-2 focus:ring-secondary/20"
-                />
-                <div className="flex gap-2">
-                  <button
-                    type="submit"
-                    className="flex-1 py-2.5 bg-secondary text-white font-bold text-xs rounded-xl hover:bg-secondary-dark transition-colors"
-                  >
-                    ثبت درخواست
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowAlertModal(false)}
-                    className="px-4 py-2.5 bg-slate-100 text-slate-600 font-bold text-xs rounded-xl"
-                  >
-                    انصراف
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
       )}
     </div>
   );

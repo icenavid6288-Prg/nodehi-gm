@@ -4,12 +4,22 @@
       <stop offset="0%" stop-color="#31102F" />
       <stop offset="100%" stop-color="#E11D48" />
     </linearGradient>
+    <linearGradient id="screen-vacuum" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="50%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
   </defs>
-  <rect width="400" height="400" rx="40" fill="#F8FAFC" />
-  <rect x="40" y="36" width="320" height="260" rx="28" fill="url(#bg-vacuum)" />
-  <circle cx="200" cy="150" r="64" fill="rgba(255,255,255,0.14)" />
-  <text x="200" y="172" font-size="64" text-anchor="middle">🧹</text>
-  <text x="200" y="262" font-family="Tahoma, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">جاروبرقی</text>
-  <rect x="110" y="320" width="180" height="36" rx="18" fill="#E2E8F0" />
-  <text x="200" y="344" font-family="Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#0D264C" text-anchor="middle">فروشگاه لوازم خانگی نودهی</text>
+  <rect width="400" height="400" rx="36" fill="#F8FAFC" />
+  <circle cx="200" cy="165" r="125" fill="url(#bg-vacuum)" opacity="0.08" />
+  
+        <ellipse cx="185" cy="190" rx="65" ry="46" fill="#E11D48" stroke="#9F1239" stroke-width="4"/>
+        <ellipse cx="175" cy="182" rx="40" ry="24" fill="#1E293B"/>
+        <circle cx="145" cy="218" r="20" fill="#0F172A" stroke="#94A3B8" stroke-width="4"/>
+        <path d="M245 180 Q285 160 280 105 L280 85" fill="none" stroke="#64748B" stroke-width="8" stroke-linecap="round"/>
+        <rect x="250" y="225" width="65" height="16" rx="6" fill="#1E293B"/>
+      
+  <rect x="48" y="302" width="304" height="64" rx="18" fill="url(#bg-vacuum)" />
+  <text x="200" y="330" font-family="Vazirmatn, Tahoma, sans-serif" font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="middle">جاروبرقی فوق‌کم‌صدا</text>
+  <text x="200" y="352" font-family="sans-serif" font-size="11" font-weight="600" fill="#E2E8F0" opacity="0.9" text-anchor="middle">HEPA 13 Pro Filtration</text>
 </svg>

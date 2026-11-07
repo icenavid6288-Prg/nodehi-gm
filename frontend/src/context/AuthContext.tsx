@@ -14,6 +14,7 @@ interface AuthContextType {
   loading: boolean;
   isAdmin: boolean;
   login: (token: string, user: User) => void;
+  setSession: (token: string, user: User) => void;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
 }
@@ -70,7 +71,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
 
   return (
-    <AuthContext.Provider value={{ user, loading, isAdmin, login, logout, refreshSession }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        isAdmin,
+        login,
+        setSession: login,
+        logout,
+        refreshSession,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

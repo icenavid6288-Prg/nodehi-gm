@@ -916,8 +916,8 @@ export const Admin: React.FC = () => {
       </aside>
 
       {/* Header with Hover-Expandable Icon Menu */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs relative z-40">
-        <div className="flex items-center gap-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs relative z-40">
+        <div className="flex items-center gap-3 sm:gap-3.5">
           {/* HOVER-EXPANDABLE MENU ICON TRIGGER */}
           <div
             id="admin-hover-menu-wrapper"
@@ -931,29 +931,29 @@ export const Admin: React.FC = () => {
               aria-expanded={isMenuOpen}
               aria-label="منوی مدیریت (هاور یا کلیک کنید)"
               title="منوی بخش‌های مدیریت (هاور کنید)"
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-md ${
+              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-md shrink-0 ${
                 isMenuOpen
                   ? 'bg-secondary text-white ring-4 ring-secondary/20'
                   : 'bg-primary hover:bg-primary-light text-white'
               }`}
             >
-              <Menu className="w-6 h-6 shrink-0" />
+              <Menu className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
             </button>
 
             {/* HOVER-EXPANDED FLYOUT MENU */}
             <div
-              className={`absolute right-0 top-full pt-2.5 w-80 sm:w-96 z-50 transition-all duration-150 origin-top-right ${
+              className={`absolute right-0 top-full pt-2.5 w-[calc(100vw-2.5rem)] max-w-sm sm:w-96 z-50 transition-all duration-150 origin-top-right ${
                 isMenuOpen
                   ? 'opacity-100 scale-100 pointer-events-auto'
                   : 'opacity-0 scale-95 pointer-events-none'
               }`}
             >
-              <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl p-3 space-y-1">
+              <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl p-2.5 sm:p-3 space-y-1 max-h-[75vh] overflow-y-auto">
                 <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between">
                   <span className="text-xs font-black text-slate-900">
-                    انتخاب بخش مدیریتی (۹ ماژول فعال)
+                    انتخاب بخش مدیریتی (۱۰ ماژول فعال)
                   </span>
-                  <span className="text-[11px] font-bold text-secondary">باز شدن خودکار با هاور</span>
+                  <span className="text-[11px] font-bold text-secondary hidden xs:inline">باز شدن خودکار</span>
                 </div>
                 {adminMenuItems.map((item) => {
                   const Icon = item.icon;
@@ -966,14 +966,14 @@ export const Admin: React.FC = () => {
                         setActiveTab(item.id);
                         setIsMenuOpen(false);
                       }}
-                      className={`w-full flex items-start gap-3 p-2.5 rounded-2xl text-right transition-colors ${
+                      className={`w-full flex items-start gap-2.5 sm:gap-3 p-2.5 rounded-2xl text-right transition-colors ${
                         isActive
                           ? 'bg-primary text-white'
                           : 'hover:bg-slate-50 text-slate-800'
                       }`}
                     >
                       <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                           isActive
                             ? 'bg-white/15 text-white'
                             : 'bg-secondary/10 text-secondary'
@@ -986,7 +986,7 @@ export const Admin: React.FC = () => {
                           <span className="text-xs font-black truncate">{item.label}</span>
                           {item.badge !== undefined && (
                             <span
-                              className={`text-[11px] font-mono font-bold tabular-nums px-2 py-0.5 rounded-lg ${
+                              className={`text-[11px] font-mono font-bold tabular-nums px-2 py-0.5 rounded-lg shrink-0 ${
                                 isActive
                                   ? 'bg-white/20 text-white'
                                   : 'bg-slate-100 text-slate-700'
@@ -1011,25 +1011,57 @@ export const Admin: React.FC = () => {
             </div>
           </div>
 
-          <div>
-            <h1 className="text-base sm:text-xl font-black text-slate-900">
+          <div className="min-w-0">
+            <h1 className="text-sm sm:text-xl font-black text-slate-900 truncate">
               پنل مدیریت یکپارچه {storeName}
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              روی آیکون منو هاور کنید تا بخش‌های مدیریت باز شوند · بخش فعال:{' '}
+            <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">
+              بخش فعال:{' '}
               <strong className="text-primary">{activeMenuObj.label}</strong>
             </p>
           </div>
         </div>
 
         {/* Active Section Indicator & Quick Switcher */}
-        <div className="flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-4 py-2.5 rounded-2xl">
+        <div className="hidden md:flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-4 py-2.5 rounded-2xl shrink-0">
           <ActiveMenuIcon className="w-4 h-4 text-secondary shrink-0" />
           <div className="text-xs">
             <span className="text-slate-400 ml-1.5">ماژول فعلی:</span>
             <span className="font-black text-slate-800">{activeMenuObj.label}</span>
           </div>
         </div>
+      </div>
+
+      {/* Horizontal Scrollable Mobile/Tablet Admin Tabs */}
+      <div className="xl:hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        {adminMenuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={`mob-tab-${item.id}`}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`flex items-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap shrink-0 transition-all border ${
+                isActive
+                  ? 'bg-primary text-white border-primary shadow-sm'
+                  : 'bg-white text-slate-700 border-slate-200/80 hover:border-secondary'
+              }`}
+            >
+              <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-secondary-light' : 'text-secondary'}`} />
+              <span>{item.label}</span>
+              {item.badge !== undefined && (
+                <span
+                  className={`text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-md ${
+                    isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {saveSuccess && (
@@ -1093,8 +1125,8 @@ export const Admin: React.FC = () => {
       {activeTab === 'settings' && (
         <form onSubmit={handleSaveSettings} className="space-y-6">
           {/* Sub-navigation & Quick Save Bar */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-20 z-10 shadow-sm">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-16 sm:top-20 z-10 shadow-sm">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
               {[
                 { id: 'all', label: 'نمایش همه تنظیمات', icon: Layers },
                 { id: 'identity', label: 'لوگوها و هویت بصری', icon: ImageIcon },
@@ -1109,13 +1141,13 @@ export const Admin: React.FC = () => {
                     key={sec.id}
                     type="button"
                     onClick={() => setSettingsSection(sec.id as SettingsSection)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                       settingsSection === sec.id
                         ? 'bg-secondary text-white'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
                     <span>{sec.label}</span>
                   </button>
                 );
@@ -1125,9 +1157,9 @@ export const Admin: React.FC = () => {
             <button
               type="submit"
               disabled={savingSettings}
-              className="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-dark text-white font-black text-xs shadow-md flex items-center gap-2 transition-colors"
+              className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-dark text-white font-black text-xs shadow-md flex items-center gap-2 transition-colors shrink-0"
             >
-              <Save className="w-4 h-4" />
+              <Save className="w-4 h-4 shrink-0" />
               <span>{savingSettings ? 'در حال ذخیره...' : 'ذخیره سراسری تنظیمات سایت'}</span>
             </button>
           </div>

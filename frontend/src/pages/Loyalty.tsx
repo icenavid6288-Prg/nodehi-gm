@@ -1,198 +1,227 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  CreditCard, 
-  Award, 
-  CheckCircle, 
-  Calculator, 
-  ArrowLeft, 
-  Sparkles,
-  Zap
-} from 'lucide-react';
-import { Breadcrumbs } from '../components/Breadcrumbs';
-import { formatPrice, toPersianDigits } from '../lib/format';
+import { CreditCard, Award, CheckCircle2, ArrowLeft, Calculator } from 'lucide-react';
+import { api } from '../lib/api';
+import { formatPrice } from '../lib/format';
+import { calculateInstallmentPlan } from '../lib/commerce';
+import { SeoHead } from '../components/SeoHead';
 
 export const Loyalty: React.FC = () => {
-  const [calcAmount, setCalcAmount] = useState(20000000);
+  const [tiers, setTiers] = useState<any[]>([]);
+  const [installments, setInstallments] = useState<any[]>([]);
+  const [steps, setSteps] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const installmentMonths = 4;
-  const monthlyPayment = Math.round(calcAmount / installmentMonths);
+  // Interactive Calculator State
+  const [calcAmount, setCalcAmount] = useState<number>(45000000);
+  const [calcMonths, setCalcMonths] = useState<number>(12);
+  const [calcDownPct, setCalcDownPct] = useState<number>(30);
 
-  const tiers = [
-    {
-      name: 'سطح برنزی',
-      points: '۰ تا ۵۰۰ امتیاز',
-      cashback: '۱٪ کش‌بک نقدی',
-      color: 'from-amber-700 to-amber-900',
-      perks: ['بازگشت ۱٪ مبلغ خرید به کیف پول', 'پشتیبانی آنلاین'],
-    },
-    {
-      name: 'سطح نقره‌ای',
-      points: '۵۰۰ تا ۲۰۰۰ امتیاز',
-      cashback: '۲٪ کش‌بک نقدی',
-      color: 'from-slate-400 to-slate-600',
-      perks: ['بازگشت ۲٪ مبلغ خرید به کیف پول', 'ارسال رایگان کلیه سفارش‌ها', 'اولویت در آماده‌سازی کالا'],
-    },
-    {
-      name: 'سطح طلایی',
-      points: 'بالای ۲۰۰۰ امتیاز',
-      cashback: '۳٪ کش‌بک نقدی',
-      color: 'from-amber-400 to-amber-600',
-      perks: [
-        'بازگشت ۳٪ مبلغ خرید به کیف پول',
-        'ارسال رایگان اکسپرس',
-        'کدهای تخفیف اختصاصی فصلی',
-        'پشتیبانی اختصاصی VIP',
-      ],
-    },
-  ];
+  useEffect(() => {
+    api
+      .getLoyalty()
+      .then((res) => {
+        if (res.ok) {
+          setTiers(res.tiers || []);
+          setInstallments(res.installments || []);
+          setSteps(res.steps || []);
+        }
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const plan = calculateInstallmentPlan(calcAmount, calcMonths, calcDownPct);
 
   return (
-    <div className="max-w-container mx-auto px-4 py-6 space-y-10">
-      <Breadcrumbs items={[{ label: 'خرید اقساطی و باشگاه مشتریان' }]} />
+    <div className="max-w-7xl mx-auto px-4 py-12 space-y-12">
+      <SeoHead
+        title="خرید اقساطی لوازم خانگی و باشگاه مشتریان"
+        description="شرایط خرید اقساطی لوازم خانگی و جهیزیه تا ۲۴ ماه بدون ضامن با چک صیادی در فروشگاه نودهی به همراه مزایای باشگاه مشتریان."
+        canonicalPath="/loyalty"
+      />
 
-      {/* Header Banner */}
-      <div className="bg-gradient-to-l from-primary via-primary-dark to-slate-900 text-white p-8 sm:p-12 rounded-3xl relative overflow-hidden shadow-lg space-y-4">
-        <span className="px-3 py-1 rounded-full bg-secondary text-primary font-bold text-xs inline-block">
-          بدون نیاز به چک یا ضامن
+      <div className="bg-gradient-to-l from-primary via-primary-light to-slate-900 rounded-3xl p-8 sm:p-12 text-white">
+        <span className="inline-block bg-secondary/20 text-secondary-light text-xs font-bold px-3 py-1 rounded-full mb-4">
+          طرح تسهیلات جهیزیه و خانواده نودهی
         </span>
-        <h1 className="text-2xl sm:text-4xl font-black leading-tight">
-          خرید اقساطی لوازم خانگی با <span className="text-secondary">اسنپ‌پی</span>
+        <h1 className="text-2xl sm:text-4xl font-black mb-4">
+          خرید اقساطی آسان تا سقف ۱۵۰ میلیون تومان بدون ضامن
         </h1>
-        <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-          در فروشگاه نودهی می‌توانید تمام تجهیزات خانه خود را در ۴ قسط مساوی و بدون ۱ ریال کارمزد یا بهره خریداری نمایید. قسط اول را در زمان خرید بپردازید و کالا را در همان روز تحویل بگیرید.
+        <p className="text-slate-300 text-sm max-w-2xl leading-relaxed mb-6">
+          با ارائه چک صیادی بنفش یا اعتبارسنجی بانکی، لوازم خانگی مورد نیاز خود را همین امروز تحویل بگیرید و هزینه آن را در اقساط ۶، ۱۲، ۱۸ یا ۲۴ ماهه پرداخت کنید.
         </p>
+        <Link
+          to="/shop?installment=1"
+          className="inline-flex items-center gap-2 bg-accent hover:bg-accent-dark text-white font-bold px-6 py-3.5 rounded-2xl text-sm shadow-lg"
+        >
+          <span>مشاهده کالاهای دارای شرایط اقساط</span>
+          <ArrowLeft className="w-4 h-4" />
+        </Link>
       </div>
 
-      {/* Installment Calculator */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm max-w-2xl mx-auto space-y-6">
-        <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-          <div className="w-10 h-10 rounded-xl bg-teal-50 text-secondary flex items-center justify-center">
-            <Calculator className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="font-bold text-base text-slate-800">ماشین‌حساب اقساط اسنپ‌پی</h3>
-            <p className="text-xs text-slate-500">مبلغ خرید مورد نظرتان را برای محاسبه اقساط وارد کنید</p>
-          </div>
+      {/* Interactive Installment Calculator */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+        <div className="flex items-center gap-2 mb-6">
+          <Calculator className="w-5 h-5 text-secondary" />
+          <h2 className="text-xl font-black text-slate-900">محاسبه‌گر آنلاین اقساط لوازم خانگی</h2>
         </div>
 
-        <div className="space-y-4">
-          <div className="flex justify-between items-center text-xs">
-            <span className="font-bold text-slate-700">مبلغ کل سبد خرید:</span>
-            <span className="font-black text-lg text-primary">{formatPrice(calcAmount)}</span>
-          </div>
-
-          <input
-            type="range"
-            min={2000000}
-            max={50000000}
-            step={1000000}
-            value={calcAmount}
-            onChange={(e) => setCalcAmount(Number(e.target.value))}
-            className="w-full accent-secondary h-2 bg-slate-200 rounded-lg cursor-pointer"
-          />
-
-          <div className="flex justify-between text-[11px] text-slate-400 font-mono">
-            <span>{toPersianDigits('2,000,000')} تومان</span>
-            <span>{toPersianDigits('50,000,000')} تومان</span>
-          </div>
-
-          <div className="p-4 bg-teal-50/60 rounded-2xl border border-teal-100 grid grid-cols-2 gap-4 text-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-5">
             <div>
-              <span className="block text-[11px] text-slate-500">پیش‌پرداخت (قسط اول):</span>
-              <span className="font-black text-base text-secondary">{formatPrice(monthlyPayment)}</span>
-            </div>
-            <div>
-              <span className="block text-[11px] text-slate-500">۳ قسط ماهانه بعدی:</span>
-              <span className="font-black text-base text-primary">{formatPrice(monthlyPayment)}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="text-center pt-2">
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-accent hover:bg-accent-light text-white font-bold text-xs rounded-xl shadow-md transition-all"
-          >
-            <span>شروع خرید اقساطی از فروشگاه</span>
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
-
-      {/* 3 Step Guide */}
-      <div className="space-y-6">
-        <h2 className="text-xl font-black text-slate-800 text-center">
-          مراحل خرید اقساطی در ۳ گام آسان
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-primary font-black text-lg flex items-center justify-center mx-auto">
-              ۱
-            </div>
-            <h3 className="font-bold text-sm text-slate-800">انتخاب کالا و سبد خرید</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              کالای مورد نظر خود را به سبد خرید اضافه کرده و به صفحه تسویه حساب بروید.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 text-secondary font-black text-lg flex items-center justify-center mx-auto">
-              ۲
-            </div>
-            <h3 className="font-bold text-sm text-slate-800">انتخاب درگاه اقساطی اسنپ‌پی</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              در مرحله پرداخت، روش «پرداخت اقساطی اسنپ‌پی» را انتخاب نموده و شماره موبایل خود را تأیید کنید.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-accent/10 text-accent font-black text-lg flex items-center justify-center mx-auto">
-              ۳
-            </div>
-            <h3 className="font-bold text-sm text-slate-800">تحویل فوری و پرداخت اقساط</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              سفارش شما همان‌روز ارسال می‌گردد و اقساط بعدی هر ماه از طریق اپلیکیشن اسنپ پرداخت می‌شود.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Loyalty Club Tiers */}
-      <div className="space-y-6 pt-6">
-        <div className="text-center space-y-1">
-          <h2 className="text-xl font-black text-slate-800">سطوح عضویت باشگاه مشتریان نودهی</h2>
-          <p className="text-xs text-slate-500">با هر خرید امتیاز بگیرید و از تخفیف‌ها و هدایای نقدی بهره‌مند شوید</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {tiers.map((t, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between"
-            >
-              <div className={`p-6 bg-gradient-to-r ${t.color} text-white space-y-2`}>
-                <span className="text-xs font-semibold opacity-90">{t.points}</span>
-                <h3 className="text-xl font-black">{t.name}</h3>
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold backdrop-blur-sm">
-                  {t.cashback}
+              <div className="flex justify-between text-xs font-bold text-slate-700 mb-2">
+                <span>مبلغ کل خرید شما:</span>
+                <span className="text-primary font-black tabular-nums">
+                  {formatPrice(calcAmount)} تومان
                 </span>
               </div>
-              <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
-                <ul className="space-y-2 text-xs text-slate-600">
-                  {t.perks.map((p, i) => (
-                    <li key={i} className="flex items-center gap-2">
-                      <CheckCircle className="w-3.5 h-3.5 text-secondary shrink-0" />
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
+              <input
+                type="range"
+                min={10000000}
+                max={150000000}
+                step={5000000}
+                value={calcAmount}
+                onChange={(e) => setCalcAmount(Number(e.target.value))}
+                className="w-full accent-secondary cursor-pointer"
+              />
+              <div className="flex justify-between text-[11px] text-slate-400 mt-1 tabular-nums">
+                <span>۱۰ میلیون تومان</span>
+                <span>۸۰ میلیون تومان</span>
+                <span>۱۵۰ میلیون تومان</span>
               </div>
             </div>
-          ))}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-2">درصد پیش‌پرداخت</label>
+                <div className="flex gap-2">
+                  {[20, 30, 40].map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => setCalcDownPct(pct)}
+                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold border tabular-nums ${
+                        calcDownPct === pct
+                          ? 'bg-primary text-white border-primary'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {pct}٪
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-2">تعداد اقساط</label>
+                <div className="flex gap-2">
+                  {[6, 12, 18, 24].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setCalcMonths(m)}
+                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold border tabular-nums ${
+                        calcMonths === m
+                          ? 'bg-secondary text-white border-secondary'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {m} ماهه
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-3 text-xs">
+            <div className="flex justify-between py-2 border-b border-slate-200/70">
+              <span className="text-slate-500">مبلغ پیش‌پرداخت نقدی:</span>
+              <span className="font-bold text-slate-800 tabular-nums">
+                {formatPrice(plan.downPayment)} تومان
+              </span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-slate-200/70">
+              <span className="text-slate-500">مبلغ تسهیلات اعتباری:</span>
+              <span className="font-bold text-slate-800 tabular-nums">
+                {formatPrice(plan.principal)} تومان
+              </span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-slate-200/70">
+              <span className="text-slate-500">مبلغ هر قسط ماهانه:</span>
+              <span className="text-base font-black text-secondary-dark tabular-nums">
+                {formatPrice(plan.monthlyPayment)} تومان
+              </span>
+            </div>
+            <div className="flex justify-between py-2">
+              <span className="text-slate-500">مجموع کل بازپرداخت:</span>
+              <span className="font-bold text-primary tabular-nums">
+                {formatPrice(plan.totalPayable)} تومان
+              </span>
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* Dynamic Installment Plans & Steps */}
+      {!loading && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-3">
+            <CreditCard className="w-8 h-8 text-secondary" />
+            <h3 className="font-black text-lg text-slate-800">شرایط اقساط با چک صیادی</h3>
+            <ul className="space-y-2 text-xs text-slate-600">
+              {installments.length > 0 ? (
+                installments.map((inst) => (
+                  <li key={inst.id} className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>
+                      {inst.title}: پیش‌پرداخت {inst.down_payment} · کارمزد ماهانه {inst.interest}
+                    </span>
+                  </li>
+                ))
+              ) : (
+                <>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" /> پیش‌پرداخت از ۲۵٪ تا ۴۰٪ مبلغ کل
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" /> بازپرداخت ۶، ۱۲، ۱۸ و ۲۴ ماهه
+                  </li>
+                </>
+              )}
+            </ul>
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-3">
+            <Award className="w-8 h-8 text-amber-500" />
+            <h3 className="font-black text-lg text-slate-800">سطوح باشگاه مشتریان</h3>
+            <ul className="space-y-2 text-xs text-slate-600">
+              {tiers.map((tier) => (
+                <li key={tier.id} className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-slate-800">{tier.name}:</strong>{' '}
+                    {Array.isArray(tier.benefits) ? tier.benefits.join('، ') : tier.min_points}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-3">
+            <CheckCircle2 className="w-8 h-8 text-primary" />
+            <h3 className="font-black text-lg text-slate-800">مراحل دریافت اعتبار</h3>
+            <ol className="space-y-2 text-xs text-slate-600 list-decimal list-inside">
+              {steps.map((st) => (
+                <li key={st.id}>
+                  <strong className="text-slate-800">{st.title}:</strong> {st.description}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -203,7 +203,6 @@ class StoreSeeder extends Seeder
     {
         $paths = [
             database_path('seeders/data/' . $fileName),
-            base_path('../prisma/seed-data/' . $fileName),
             base_path('database/seeders/data/' . $fileName),
         ];
 
