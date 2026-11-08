@@ -931,13 +931,30 @@ export const Admin: React.FC = () => {
               aria-expanded={isMenuOpen}
               aria-label="منوی مدیریت (هاور یا کلیک کنید)"
               title="منوی بخش‌های مدیریت (هاور کنید)"
-              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-md shrink-0 ${
+              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-md shrink-0 relative ${
                 isMenuOpen
-                  ? 'bg-secondary text-white ring-4 ring-secondary/20'
-                  : 'bg-primary hover:bg-primary-light text-white'
+                  ? 'bg-gradient-to-br from-secondary to-teal-600 text-white ring-4 ring-secondary/20'
+                  : 'bg-gradient-to-br from-primary to-primary-light hover:from-primary-light hover:to-primary text-white'
               }`}
             >
-              <Menu className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+              <div className="flex flex-col items-end justify-center gap-1.25 w-5">
+                <span
+                  className={`h-0.5 bg-white rounded-full transition-all duration-200 ${
+                    isMenuOpen ? 'w-5 -rotate-45 translate-y-1.5' : 'w-5'
+                  }`}
+                />
+                <span
+                  className={`h-0.5 bg-secondary-light rounded-full transition-all duration-200 ${
+                    isMenuOpen ? 'w-0 opacity-0' : 'w-3.5'
+                  }`}
+                />
+                <span
+                  className={`h-0.5 bg-white rounded-full transition-all duration-200 ${
+                    isMenuOpen ? 'w-5 rotate-45 -translate-y-1.5' : 'w-4.5'
+                  }`}
+                />
+              </div>
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-secondary-light ring-2 ring-white" />
             </button>
 
             {/* HOVER-EXPANDED FLYOUT MENU */}
@@ -948,65 +965,72 @@ export const Admin: React.FC = () => {
                   : 'opacity-0 scale-95 pointer-events-none'
               }`}
             >
-              <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl p-2.5 sm:p-3 space-y-1 max-h-[75vh] overflow-y-auto">
-                <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between">
-                  <span className="text-xs font-black text-slate-900">
-                    انتخاب بخش مدیریتی (۱۰ ماژول فعال)
+              <div className="bg-white/98 backdrop-blur-xl rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden max-h-[78vh] flex flex-col">
+                <div className="bg-gradient-to-l from-primary to-slate-900 text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+                  <div>
+                    <span className="text-xs font-black block">فرماندهی پنل مدیریت</span>
+                    <span className="text-[10px] text-secondary-light block mt-0.5">
+                      ۱۰ ماژول تخصصی یکپارچه
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-bold bg-white/15 px-2.5 py-1 rounded-full border border-white/10">
+                    دسترسی سریع
                   </span>
-                  <span className="text-[11px] font-bold text-secondary hidden xs:inline">باز شدن خودکار</span>
                 </div>
-                {adminMenuItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveTab(item.id);
-                        setIsMenuOpen(false);
-                      }}
-                      className={`w-full flex items-start gap-2.5 sm:gap-3 p-2.5 rounded-2xl text-right transition-colors ${
-                        isActive
-                          ? 'bg-primary text-white'
-                          : 'hover:bg-slate-50 text-slate-800'
-                      }`}
-                    >
-                      <div
-                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                <div className="p-2.5 space-y-1 overflow-y-auto">
+                  {adminMenuItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(item.id);
+                          setIsMenuOpen(false);
+                        }}
+                        className={`w-full flex items-start gap-2.5 sm:gap-3 p-2.5 rounded-2xl text-right transition-all ${
                           isActive
-                            ? 'bg-white/15 text-white'
-                            : 'bg-secondary/10 text-secondary'
+                            ? 'bg-gradient-to-l from-primary to-primary-light text-white shadow-sm'
+                            : 'hover:bg-slate-50 text-slate-800'
                         }`}
                       >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-black truncate">{item.label}</span>
-                          {item.badge !== undefined && (
-                            <span
-                              className={`text-[11px] font-mono font-bold tabular-nums px-2 py-0.5 rounded-lg shrink-0 ${
-                                isActive
-                                  ? 'bg-white/20 text-white'
-                                  : 'bg-slate-100 text-slate-700'
-                              }`}
-                            >
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
-                        <p
-                          className={`text-[11px] mt-0.5 line-clamp-1 ${
-                            isActive ? 'text-white/80' : 'text-slate-500'
+                        <div
+                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                            isActive
+                              ? 'bg-white/15 text-secondary-light'
+                              : 'bg-secondary/10 text-secondary'
                           }`}
                         >
-                          {item.subtitle}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-black truncate">{item.label}</span>
+                            {item.badge !== undefined && (
+                              <span
+                                className={`text-[10px] font-mono font-bold tabular-nums px-2 py-0.5 rounded-lg shrink-0 ${
+                                  isActive
+                                    ? 'bg-white/20 text-white'
+                                    : 'bg-slate-100 text-slate-700'
+                                }`}
+                              >
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p
+                            className={`text-[11px] mt-0.5 line-clamp-1 ${
+                              isActive ? 'text-white/80' : 'text-slate-500'
+                            }`}
+                          >
+                            {item.subtitle}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>

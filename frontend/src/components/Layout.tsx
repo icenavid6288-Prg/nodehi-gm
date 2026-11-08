@@ -25,6 +25,16 @@ import {
   Clock,
   Home as HomeIcon,
   Store,
+  BookOpen,
+  HelpCircle,
+  PackageSearch,
+  Award,
+  Flame,
+  Tv,
+  Wind,
+  Coffee,
+  Snowflake,
+  WashingMachine,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -192,14 +202,21 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5">
           <div className="flex items-center justify-between gap-2 sm:gap-4">
-            {/* Mobile Menu Button */}
+            {/* Premium Hamburger Menu Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="باز کردن منوی موبایل"
-              className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 shrink-0"
+              className="lg:hidden relative group w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100/90 border border-slate-200/90 text-primary hover:border-secondary/50 hover:shadow-md flex items-center justify-center transition-all active:scale-95 shrink-0"
             >
-              <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="flex flex-col items-end justify-center gap-1.25 w-5">
+                <span className="w-5 h-0.5 bg-primary rounded-full transition-all group-hover:bg-secondary" />
+                <span className="w-3.5 h-0.5 bg-secondary rounded-full transition-all group-hover:w-5" />
+                <span className="w-4.5 h-0.5 bg-primary rounded-full transition-all group-hover:bg-secondary" />
+              </div>
+              {cartCount + wishlist.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-white" />
+              )}
             </button>
 
             {/* Brand Logo */}
@@ -473,49 +490,283 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       </header>
 
-      {/* Mobile Drawer Navigation */}
+      {/* Premium Mobile Drawer Navigation */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-80 max-w-[85vw] bg-white h-full shadow-2xl flex flex-col z-10 p-5 overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <span className="font-black text-lg text-primary">فروشگاه {brandName}</span>
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
+          <div className="relative w-[88vw] max-w-[360px] bg-slate-50 h-full shadow-2xl flex flex-col z-10 overflow-hidden border-l border-white/20">
+            {/* Drawer Luxury Header */}
+            <div className="bg-gradient-to-l from-primary via-primary-light to-slate-900 text-white p-5 relative overflow-hidden shrink-0">
+              <div className="flex items-center justify-between gap-3 relative z-10">
+                <Link
+                  to="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 min-w-0"
+                >
+                  {logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt={brandName}
+                      className="w-11 h-11 rounded-2xl object-contain bg-white p-1 shadow-md shrink-0"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-secondary to-teal-600 flex items-center justify-center text-white font-black text-xl shadow-md shrink-0 border border-white/20">
+                      {brandName.charAt(0) || 'ن'}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <span className="font-black text-base text-white block truncate">
+                      {storeName || `فروشگاه ${brandName}`}
+                    </span>
+                    <span className="text-[11px] text-secondary-light font-medium block truncate mt-0.5">
+                      {tagline}
+                    </span>
+                  </div>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="بستن منوی موبایل"
+                  className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border border-white/15 transition-colors shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* User Profile / Quick Auth Banner inside Header */}
+              <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between gap-2 relative z-10">
+                <Link
+                  to={user ? '/account' : '/login'}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 text-xs font-bold text-white hover:text-secondary-light transition-colors"
+                >
+                  <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+                    <User className="w-4 h-4 text-secondary-light" />
+                  </div>
+                  <div>
+                    <span className="block font-black">
+                      {user ? user.name : 'ورود / ثبت‌نام سریع'}
+                    </span>
+                    <span className="text-[10px] text-slate-300 block">
+                      {user ? user.phone : 'با کد پیامکی یک‌بارمصرف'}
+                    </span>
+                  </div>
+                </Link>
+
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3 py-1.5 rounded-xl bg-secondary text-white font-black text-[11px] flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Sliders className="w-3.5 h-3.5" />
+                    <span>پنل مدیریت</span>
+                  </Link>
+                )}
+              </div>
             </div>
-            <div className="py-4 flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-xl hover:bg-slate-50 text-slate-700 font-bold text-sm"
+
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-5">
+              {/* Quick Stats Pills: Cart, Wishlist, Compare */}
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openCartDrawer();
+                  }}
+                  className="bg-white rounded-2xl p-2.5 border border-slate-200/80 flex flex-col items-center justify-center gap-1 shadow-2xs hover:border-accent transition-colors"
                 >
-                  <span>{link.name}</span>
-                  <ChevronLeft className="w-4 h-4 text-slate-400" />
-                </Link>
-              ))}
-              {isAdmin && (
+                  <div className="w-8 h-8 rounded-xl bg-accent/10 text-accent flex items-center justify-center relative">
+                    <ShoppingBag className="w-4 h-4" />
+                    <span className="absolute -top-1 -right-1 bg-accent text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center tabular-nums">
+                      {cartCount}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-700">سبد خرید</span>
+                </button>
+
                 <Link
-                  to="/admin"
+                  to="/account"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-xl bg-secondary/10 text-primary font-bold text-sm mt-2"
+                  className="bg-white rounded-2xl p-2.5 border border-slate-200/80 flex flex-col items-center justify-center gap-1 shadow-2xs hover:border-rose-300 transition-colors"
                 >
-                  <span className="flex items-center gap-2">
-                    <Sliders className="w-4 h-4 text-secondary" />
-                    پنل مدیریت سایت
-                  </span>
-                  <ChevronLeft className="w-4 h-4 text-secondary" />
+                  <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center relative">
+                    <Heart className="w-4 h-4" />
+                    <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center tabular-nums">
+                      {wishlist.length}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-700">علاقه‌مندی</span>
                 </Link>
-              )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setCompareModalOpen(true);
+                  }}
+                  className="bg-white rounded-2xl p-2.5 border border-slate-200/80 flex flex-col items-center justify-center gap-1 shadow-2xs hover:border-secondary transition-colors"
+                >
+                  <div className="w-8 h-8 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center relative">
+                    <ArrowLeftRight className="w-4 h-4" />
+                    <span className="absolute -top-1 -right-1 bg-secondary text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center tabular-nums">
+                      {compareList.length}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-700">مقایسه</span>
+                </button>
+              </div>
+
+              {/* Highlighted Special Offers & Installment Banner */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  to="/shop?discounted=1"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="bg-gradient-to-l from-rose-600 to-orange-500 text-white rounded-2xl p-3 flex items-center gap-2.5 shadow-sm"
+                >
+                  <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                    <Flame className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-black block truncate">تخفیف‌های ویژه</span>
+                    <span className="text-[10px] text-rose-100 block truncate">حراج واقعی انبار</span>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/loyalty"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="bg-gradient-to-l from-secondary-dark to-secondary text-white rounded-2xl p-3 flex items-center gap-2.5 shadow-sm"
+                >
+                  <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                    <CreditCard className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-black block truncate">خرید اقساطی</span>
+                    <span className="text-[10px] text-teal-100 block truncate">تا ۲۴ ماه بدون ضامن</span>
+                  </div>
+                </Link>
+              </div>
+
+              {/* Visual Product Categories Grid */}
+              <div>
+                <div className="flex items-center justify-between px-1 mb-2.5">
+                  <span className="text-xs font-black text-slate-800">دسته‌بندی‌های فروشگاه</span>
+                  <Link
+                    to="/shop"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-[11px] font-bold text-secondary hover:underline"
+                  >
+                    مشاهده همه
+                  </Link>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { name: 'یخچال و فریزر', slug: 'refrigerator', icon: Snowflake, color: 'text-sky-600 bg-sky-50' },
+                    { name: 'ماشین لباسشویی', slug: 'washer', icon: WashingMachine, color: 'text-teal-600 bg-teal-50' },
+                    { name: 'ماشین ظرفشویی', slug: 'dishwasher', icon: Sparkles, color: 'text-indigo-600 bg-indigo-50' },
+                    { name: 'تلویزیون و صوت', slug: 'tv', icon: Tv, color: 'text-purple-600 bg-purple-50' },
+                    { name: 'تهویه و کولر گازی', slug: 'air-conditioner', icon: Wind, color: 'text-cyan-600 bg-cyan-50' },
+                    { name: 'لوازم کوچک', slug: 'small-appliance', icon: Coffee, color: 'text-amber-600 bg-amber-50' },
+                  ].map((cat) => {
+                    const CatIcon = cat.icon;
+                    return (
+                      <Link
+                        key={cat.slug}
+                        to={`/shop?category=${cat.slug}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="bg-white rounded-2xl p-2.5 border border-slate-200/80 hover:border-secondary flex items-center gap-2.5 transition-all"
+                      >
+                        <div className={`w-8 h-8 rounded-xl ${cat.color} flex items-center justify-center shrink-0`}>
+                          <CatIcon className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-bold text-slate-800 truncate">{cat.name}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Main Navigation Links with Icons */}
+              <div className="bg-white rounded-2xl border border-slate-200/80 p-2 space-y-0.5">
+                <div className="px-2.5 py-1.5 text-[11px] font-black text-slate-400">
+                  دسترسی سریع به بخش‌ها
+                </div>
+                {[
+                  { name: 'صفحه اصلی فروشگاه', path: '/', icon: HomeIcon, badge: null },
+                  { name: 'کاتالوگ کامل محصولات', path: '/shop', icon: Store, badge: 'جدید' },
+                  { name: 'پیگیری آنی سفارش و مرسوله', path: '/track', icon: PackageSearch, badge: null },
+                  { name: 'راهنمای جامع خرید جهیزیه', path: '/guides', icon: Award, badge: null },
+                  { name: 'مجله تخصصی نودهی', path: '/blog', icon: BookOpen, badge: null },
+                  { name: 'سوالات متداول خریداران', path: '/faq', icon: HelpCircle, badge: null },
+                  { name: 'درباره ما و مجوزها', path: '/about', icon: ShieldCheck, badge: null },
+                  { name: 'تماس با پشتیبانی', path: '/contact', icon: Headphones, badge: null },
+                ].map((item) => {
+                  const ItemIcon = item.icon;
+                  const isActive = location.pathname === item.path;
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl font-bold text-xs transition-colors ${
+                        isActive
+                          ? 'bg-primary text-white shadow-xs'
+                          : 'text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <ItemIcon
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? 'text-secondary-light' : 'text-slate-400'
+                          }`}
+                        />
+                        <span>{item.name}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {item.badge && (
+                          <span className="bg-secondary/15 text-secondary-dark text-[10px] font-black px-2 py-0.5 rounded-full">
+                            {item.badge}
+                          </span>
+                        )}
+                        <ChevronLeft
+                          className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-300'}`}
+                        />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Sticky Support Footer inside Drawer */}
+            <div className="p-4 bg-white border-t border-slate-200/80 shrink-0">
+              <a
+                href={`tel:${supportPhone.replace(/[^0-9+]/g, '')}`}
+                className="w-full bg-slate-900 hover:bg-primary text-white rounded-2xl p-3 flex items-center justify-between transition-colors shadow-sm"
+              >
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-secondary/20 text-secondary-light flex items-center justify-center">
+                    <Phone className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-bold text-slate-300 block">
+                      مشاوره رایگان و تلفنی خرید
+                    </span>
+                    <span className="text-xs font-black text-amber-300 tabular-nums" dir="ltr">
+                      {supportPhone}
+                    </span>
+                  </div>
+                </div>
+                <span className="text-[11px] font-bold bg-white/10 px-2.5 py-1 rounded-lg">
+                  تماس مستقیم
+                </span>
+              </a>
             </div>
           </div>
         </div>
