@@ -74,253 +74,55 @@
   </url>
   <url>
     <loc>https://nodehi.ir/shop?category=refrigerator</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nodehi.ir/shop?category=washer</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nodehi.ir/shop?category=dishwasher</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nodehi.ir/shop?category=tv</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nodehi.ir/shop?category=air-conditioner</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nodehi.ir/shop?category=vacuum</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nodehi.ir/shop?category=oven</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nodehi.ir/shop?category=small-appliance</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nodehi.ir/shop?brand=samsung</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/shop?brand=lg</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/shop?brand=bosch</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/shop?brand=snowa</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/shop?brand=daewoo</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/shop?brand=philips</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/shop?brand=panasonic</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/shop?brand=sony</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/delonghi-espresso-machine-dedica-ec685</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg</image:loc>
-      <image:title>اسپرسوساز دلونگی مدل ددیکا EC685 پمپ ۱۵ بار</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/philips-airfryer-hd9270-xl</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg</image:loc>
-      <image:title>سرخ‌کن بدون روغن فیلیپس مدل HD9270 ظرفیت ۶.۲ لیتر</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/bosch-vacuum-cleaner-bgl8goldir</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/vacuum.svg</image:loc>
-      <image:title>جاروبرقی کیسه‌ای بوش آلمان مدل BGL8GOLDIR سری طلایی</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/philips-vacuum-cleaner-fc9174</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/vacuum.svg</image:loc>
-      <image:title>جاروبرقی کیسه‌ای فیلیپس مدل FC9174 با توان ۲۲۰۰ وات</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/samsung-air-conditioner-windfree-18000</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/air-conditioner.svg</image:loc>
-      <image:title>کولر گازی اینورتر ۱۸۰۰۰ سامسونگ مدل Wind-Free</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/lg-air-conditioner-artcool-24000</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/air-conditioner.svg</image:loc>
-      <image:title>کولر گازی اینورتر ۲۴۰۰۰ ال‌جی سری آرت‌کول مدل Artcool Dual Inverter</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/samsung-smart-tv-55cu8000-4k</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/tv.svg</image:loc>
-      <image:title>تلویزیون هوشمند ۵۵ اینچ سامسونگ مدل 55CU8000 Crystal 4K</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/sony-smart-tv-65x85l-4k</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/src/assets/images/showcase_smart_tv_1794039283603.jpg</image:loc>
-      <image:title>تلویزیون هوشمند ۶۵ اینچ سونی مدل 65X85L 4K 120Hz</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/lg-dishwasher-dfb512-14place</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/dishwasher.svg</image:loc>
-      <image:title>ماشین ظرفشویی ۱۴ نفره ال‌جی مدل DFB512</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/bosch-dishwasher-sms8yci01-14place</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/dishwasher.svg</image:loc>
-      <image:title>ماشین ظرفشویی ۱۴ نفره بوش سری ۸ مدل SMS8YCI01</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/daewoo-washing-machine-dwk-8540-8kg</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/washer.svg</image:loc>
-      <image:title>ماشین لباسشویی ۸ کیلویی دوو سری لایف مدل DWK-8540</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/lg-washing-machine-f4v5-8kg</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/washer.svg</image:loc>
-      <image:title>ماشین لباسشویی ۸ کیلویی ال‌جی مدل F4V5</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/bosch-washing-machine-waw32560-9kg</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/src/assets/images/hero_laundry_suite_1794039282738.jpg</image:loc>
-      <image:title>ماشین لباسشویی ۹ کیلویی بوش سری ۸ مدل WAW32560</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/snowa-side-by-side-sn8-2261</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/refrigerator.svg</image:loc>
-      <image:title>یخچال ساید بای ساید اسنوا سری هایپر مدل SN8-2261</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://nodehi.ir/product/lg-twin-refrigerator-gr-b404</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/refrigerator.svg</image:loc>
-      <image:title>یخچال فریزر دوقلو ال‌جی مدل GR-B404</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://nodehi.ir/product/samsung-side-by-side-rs68-30ft</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-08</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -329,33 +131,109 @@
     </image:image>
   </url>
   <url>
-    <loc>https://nodehi.ir/blog/dishwasher-zeolith-technology</loc>
+    <loc>https://nodehi.ir/product/lg-twin-refrigerator-gr-b404</loc>
     <lastmod>2026-11-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/images/products/dishwasher.svg</image:loc>
-      <image:title>فناوری خشک‌کن سنگ زئولیت (Zeolith) در ماشین ظرفشویی بوش چیست؟</image:title>
-    </image:image>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://nodehi.ir/blog/smart-tv-4k-oled-vs-qled</loc>
+    <loc>https://nodehi.ir/product/snowa-side-by-side-sn8-2261</loc>
     <lastmod>2026-11-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/src/assets/images/showcase_smart_tv_1794039283603.jpg</image:loc>
-      <image:title>مقایسه تلویزیون‌های 4K ۱۲۰ هرتز برای فیلم و کنسول‌های نسل نهم</image:title>
-    </image:image>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://nodehi.ir/blog/washing-machine-inverter-benefits</loc>
+    <loc>https://nodehi.ir/product/bosch-washing-machine-waw32560-9kg</loc>
     <lastmod>2026-11-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
     <image:image>
       <image:loc>https://nodehi.ir/src/assets/images/hero_laundry_suite_1794039282738.jpg</image:loc>
-      <image:title>تفاوت موتورهای Direct Drive و تسمه‌ای در ماشین لباسشویی</image:title>
+      <image:title>ماشین لباسشویی ۹ کیلویی بوش سری ۸ مدل WAW32560</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/lg-washing-machine-f4v5-8kg</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/daewoo-washing-machine-dwk-8540-8kg</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/bosch-dishwasher-sms8yci01-14place</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/lg-dishwasher-dfb512-14place</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/sony-smart-tv-65x85l-4k</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://nodehi.ir/src/assets/images/showcase_smart_tv_1794039283603.jpg</image:loc>
+      <image:title>تلویزیون هوشمند ۶۵ اینچ سونی مدل 65X85L 4K 120Hz</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/samsung-smart-tv-55cu8000-4k</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/lg-air-conditioner-artcool-24000</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/samsung-air-conditioner-windfree-18000</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/philips-vacuum-cleaner-fc9174</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/bosch-vacuum-cleaner-bgl8goldir</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/philips-airfryer-hd9270-xl</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://nodehi.ir/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg</image:loc>
+      <image:title>سرخ‌کن بدون روغن فیلیپس مدل HD9270 ظرفیت ۶.۲ لیتر</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/product/delonghi-espresso-machine-dedica-ec685</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://nodehi.ir/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg</image:loc>
+      <image:title>اسپرسوساز دلونگی مدل ددیکا EC685 پمپ ۱۵ بار</image:title>
     </image:image>
   </url>
   <url>
@@ -363,9 +241,23 @@
     <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://nodehi.ir/src/assets/images/hero_modern_kitchen_1794039281589.jpg</image:loc>
-      <image:title>راهنمای جامع خرید یخچال فریزر و ساید بای ساید در سال ۱۴۰۳</image:title>
-    </image:image>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/blog/washing-machine-inverter-benefits</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/blog/smart-tv-4k-oled-vs-qled</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nodehi.ir/blog/dishwasher-zeolith-technology</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
