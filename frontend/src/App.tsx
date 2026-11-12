@@ -101,8 +101,11 @@ export const App: React.FC = () => {
                   <Route path="/loyalty" element={<Loyalty />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
-                  <Route path="/terms" element={<Legal />} />
-                  <Route path="/privacy" element={<Legal />} />
+                  <Route path="/legal" element={<Navigate to="/legal/terms" replace />} />
+                  <Route path="/legal/:slug" element={<Legal />} />
+                  <Route path="/terms" element={<Navigate to="/legal/terms" replace />} />
+                  <Route path="/warranty" element={<Navigate to="/legal/warranty" replace />} />
+                  <Route path="/privacy" element={<Navigate to="/legal/privacy" replace />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Layout>

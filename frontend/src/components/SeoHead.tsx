@@ -103,8 +103,10 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
       storeName: branding.storeName,
       brandName: branding.brandName,
       phone: branding.supportPhone,
+      mobilePhone: branding.mobilePhone,
       email: branding.email,
       address: branding.address,
+      workingHours: branding.workingHours,
       logoUrl: branding.logoUrl,
     });
 

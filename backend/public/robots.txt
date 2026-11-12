@@ -1,6 +1,13 @@
 User-agent: *
 Allow: /
+Allow: /faq
+Allow: /guides
+Allow: /contact
+Allow: /legal/terms
+Allow: /legal/warranty
+Allow: /legal/privacy
 Disallow: /admin
 Disallow: /install
 Disallow: /api/
+Sitemap: https://noudalife.ir/sitemap.xml
 Sitemap: https://nodehi.ir/sitemap.xml

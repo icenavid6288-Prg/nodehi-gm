@@ -16,7 +16,7 @@ export interface BreadcrumbItem {
 }
 
 const DEFAULT_SITE_NAME = 'فروشگاه لوازم خانگی نودهی';
-const DEFAULT_BASE_URL = 'https://nodehi.ir';
+const DEFAULT_BASE_URL = 'https://noudalife.ir';
 
 export function getBaseUrl(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
@@ -40,7 +40,12 @@ export function buildCanonicalUrl(path?: string): string {
 export function formatSeoTitle(pageTitle: string, brandName = DEFAULT_SITE_NAME): string {
   const cleanTitle = pageTitle.trim();
   if (!cleanTitle) return `${brandName} | خرید آنلاین با ضمانت اصالت`;
-  if (cleanTitle.includes(brandName) || cleanTitle.includes('نودهی')) {
+  if (
+    cleanTitle.includes(brandName) ||
+    cleanTitle.includes('نودهی') ||
+    cleanTitle.includes('نودالایف') ||
+    cleanTitle.toLowerCase().includes('noudalife')
+  ) {
     return cleanTitle;
   }
   return `${cleanTitle} | ${brandName}`;
@@ -50,8 +55,10 @@ export function buildOrganizationSchema(settings?: {
   storeName?: string;
   brandName?: string;
   phone?: string;
+  mobilePhone?: string;
   email?: string;
   address?: string;
+  workingHours?: string;
   logoUrl?: string;
 }) {
   const base = getBaseUrl();
@@ -60,17 +67,21 @@ export function buildOrganizationSchema(settings?: {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': ['ElectronicsStore', 'HomeGoodsStore', 'Organization'],
+        '@type': ['OnlineStore', 'HomeGoodsStore', 'ElectronicsStore', 'LocalBusiness', 'Organization'],
         '@id': `${base}/#organization`,
         name,
-        alternateName: settings?.brandName ? `فروشگاه ${settings.brandName}` : 'نودهی استور',
+        alternateName: [
+          settings?.brandName ? `فروشگاه ${settings.brandName}` : 'فروشگاه نودالایف',
+          'Noudalife',
+          'فروشگاه اینترنتی لوازم خانگی نودالایف',
+        ],
         url: `${base}/`,
         logo: settings?.logoUrl || `${base}/icon.svg`,
         image: `${base}/src/assets/images/hero_modern_kitchen_1794039281589.jpg`,
         description:
           'مرجع تخصصی خرید آنلاین لوازم خانگی اصل (یخچال ساید بای ساید، لباسشویی، ظرفشویی، تلویزیون و کولر گازی) با ضمانت اصالت، ارسال سریع و خرید اقساطی بدون ضامن.',
         telephone: settings?.phone || '021-91000000',
-        email: settings?.email || 'info@nodehi.ir',
+        email: settings?.email || 'info@noudalife.ir',
         priceRange: '$$$',
         address: {
           '@type': 'PostalAddress',
@@ -80,6 +91,26 @@ export function buildOrganizationSchema(settings?: {
           postalCode: '1968765432',
           addressCountry: 'IR',
         },
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            telephone: settings?.phone || '021-91000000',
+            contactType: 'customer service',
+            areaServed: 'IR',
+            availableLanguage: ['Persian', 'fa'],
+          },
+          ...(settings?.mobilePhone
+            ? [
+                {
+                  '@type': 'ContactPoint',
+                  telephone: settings.mobilePhone,
+                  contactType: 'sales',
+                  areaServed: 'IR',
+                  availableLanguage: ['Persian', 'fa'],
+                },
+              ]
+            : []),
+        ],
         openingHoursSpecification: [
           {
             '@type': 'OpeningHoursSpecification',
@@ -108,6 +139,77 @@ export function buildOrganizationSchema(settings?: {
         },
       },
     ],
+  };
+}
+
+export function buildContactPageSchema(settings?: {
+  storeName?: string;
+  brandName?: string;
+  phone?: string;
+  mobilePhone?: string;
+  email?: string;
+  address?: string;
+  workingHours?: string;
+  logoUrl?: string;
+}) {
+  const base = getBaseUrl();
+  const name = settings?.storeName || DEFAULT_SITE_NAME;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    '@id': `${base}/contact#contactpage`,
+    url: `${base}/contact`,
+    name: `تماس با ${name}`,
+    inLanguage: 'fa-IR',
+    description: `اطلاعات تماس، آدرس، ایمیل، ساعات پاسخگویی و فرم ارتباط مستقیم با پشتیبانی و واحد فروش ${name}.`,
+    mainEntity: {
+      '@type': ['HomeGoodsStore', 'ElectronicsStore', 'LocalBusiness', 'Organization'],
+      '@id': `${base}/#localbusiness`,
+      name,
+      url: `${base}/`,
+      logo: settings?.logoUrl || `${base}/icon.svg`,
+      image: `${base}/src/assets/images/hero_modern_kitchen_1794039281589.jpg`,
+      telephone: settings?.phone || '021-91000000',
+      email: settings?.email || 'info@noudalife.ir',
+      priceRange: '$$$',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: settings?.address || 'تهران، خیابان امین‌حضور، مجتمع تجاری خلیج فارس، پلاک ۱۲۴',
+        addressLocality: 'تهران',
+        addressRegion: 'تهران',
+        addressCountry: 'IR',
+      },
+      contactPoint: [
+        {
+          '@type': 'ContactPoint',
+          telephone: settings?.phone || '021-91000000',
+          email: settings?.email || 'info@noudalife.ir',
+          contactType: 'customer support',
+          areaServed: 'IR',
+          availableLanguage: ['fa', 'Persian'],
+        },
+        ...(settings?.mobilePhone
+          ? [
+              {
+                '@type': 'ContactPoint',
+                telephone: settings.mobilePhone,
+                contactType: 'sales',
+                areaServed: 'IR',
+                availableLanguage: ['fa', 'Persian'],
+              },
+            ]
+          : []),
+      ],
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+          opens: '09:00',
+          closes: '21:00',
+          description: settings?.workingHours || 'شنبه تا پنجشنبه ۹ صبح تا ۲۱ شب',
+        },
+      ],
+    },
   };
 }
 
@@ -203,15 +305,18 @@ export function buildFaqSchema(
       flatFaqs.push(item);
     }
   }
+  const validFaqs = flatFaqs.filter(
+    (item) => Boolean((item.q || item.question)?.trim()) && Boolean((item.a || item.answer)?.trim())
+  );
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: flatFaqs.map((item) => ({
+    mainEntity: validFaqs.map((item) => ({
       '@type': 'Question',
-      name: item.q || item.question || '',
+      name: (item.q || item.question || '').trim(),
       acceptedAnswer: {
         '@type': 'Answer',
-        text: item.a || item.answer || '',
+        text: (item.a || item.answer || '').trim(),
       },
     })),
   };

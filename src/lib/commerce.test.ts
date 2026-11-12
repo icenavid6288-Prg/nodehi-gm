@@ -11,6 +11,7 @@ import {
   buildProductSchema,
   buildFaqSchema,
   buildBreadcrumbSchema,
+  buildContactPageSchema,
 } from './seo';
 
 test('calculateDiscountPercent computes accurate discount percentages', () => {
@@ -81,9 +82,27 @@ test('SEO title and Schema.org JSON-LD builders produce valid structured data', 
   assert.equal(prodSchema.offers.price, 89000000);
   assert.equal(prodSchema.offers.availability, 'https://schema.org/InStock');
 
-  const faqSchema = buildFaqSchema([{ q: 'سوال اول؟', a: 'پاسخ اول.' }]);
+  const faqSchema = buildFaqSchema([
+    {
+      faqs: [
+        { question: 'آیا کالاها اصل و دارای گارانتی هستند؟', answer: 'بله، دارای گارانتی معتبر شرکتی هستند.' },
+        { question: 'شرایط ارسال سفارش چیست؟', answer: 'ارسال همان‌روز در تهران و ۴۸ ساعته به شهرستان.' },
+      ],
+    },
+  ]);
   assert.equal(faqSchema['@type'], 'FAQPage');
-  assert.equal(faqSchema.mainEntity.length, 1);
+  assert.equal(faqSchema.mainEntity.length, 2);
+  assert.equal(faqSchema.mainEntity[0].name, 'آیا کالاها اصل و دارای گارانتی هستند؟');
+
+  const contactSchema = buildContactPageSchema({
+    storeName: 'فروشگاه اینترنتی لوازم خانگی نودالایف',
+    phone: '021-91000000',
+    mobilePhone: '09120000000',
+    email: 'info@noudalife.ir',
+    address: 'تهران، خیابان ولیعصر',
+  });
+  assert.equal(contactSchema['@type'], 'ContactPage');
+  assert.equal(contactSchema.mainEntity.telephone, '021-91000000');
 
   const bcSchema = buildBreadcrumbSchema([{ label: 'فروشگاه', to: '/shop' }]);
   assert.equal(bcSchema['@type'], 'BreadcrumbList');

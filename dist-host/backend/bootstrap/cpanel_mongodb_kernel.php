@@ -816,15 +816,36 @@ class Kernel
 
             // 15. Contact & Stock Alerts
             if ($method === 'POST' && $path === '/contact') {
+                $name = trim((string) ($body['name'] ?? ''));
+                $phone = preg_replace('/[^0-9]/', '', (string) ($body['phone'] ?? ''));
+                $subject = trim((string) ($body['subject'] ?? ''));
+                $message = trim((string) ($body['message'] ?? ''));
+
+                if (mb_strlen($name) < 3) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'نام و نام خانوادگی الزامی است.']], 422);
+                }
+                if (!preg_match('/^09[0-9]{9}$/', $phone)) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.']], 422);
+                }
+                if ($subject === '') {
+                    $this->json(['ok' => false, 'error' => ['message' => 'موضوع پیام الزامی است.']], 422);
+                }
+                if (mb_strlen($message) < 10) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'متن پیام باید حداقل ۱۰ کاراکتر باشد.']], 422);
+                }
+
                 $this->store->insertOne('contact_messages', [
-                    'name' => $body['name'] ?? '',
-                    'phone' => $body['phone'] ?? '',
-                    'email' => $body['email'] ?? '',
-                    'subject' => $body['subject'] ?? '',
-                    'message' => $body['message'] ?? '',
+                    'name' => $name,
+                    'phone' => $phone,
+                    'email' => trim((string) ($body['email'] ?? '')),
+                    'subject' => $subject,
+                    'message' => $message,
                     'status' => 'NEW',
                 ]);
-                $this->json(['ok' => true, 'message' => 'پیام شما با موفقیت ثبت شد.']);
+                $this->json([
+                    'ok' => true,
+                    'message' => 'پیام شما با موفقیت ثبت شد. کارشناسان ما در کوتاه‌ترین زمان با شما تماس خواهند گرفت.',
+                ]);
             }
 
             if ($method === 'POST' && $path === '/stock-alerts') {

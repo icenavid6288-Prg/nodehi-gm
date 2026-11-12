@@ -45,6 +45,11 @@ test('buildDynamicSitemapXml automatically reflects newly added products and blo
 
   assert.equal(firstBuild.stats.productsCount, 1);
   assert.equal(firstBuild.stats.articlesCount, 1);
+  assert.ok(firstBuild.xml.includes('<loc>https://nodehi.ir/faq</loc>'));
+  assert.ok(firstBuild.xml.includes('<loc>https://nodehi.ir/guides</loc>'));
+  assert.ok(firstBuild.xml.includes('<loc>https://nodehi.ir/contact</loc>'));
+  assert.ok(firstBuild.xml.includes('<loc>https://nodehi.ir/legal/terms</loc>'));
+  assert.ok(firstBuild.xml.includes('<loc>https://nodehi.ir/legal/warranty</loc>'));
   assert.ok(firstBuild.xml.includes('<loc>https://nodehi.ir/product/samsung-side-by-side-rs68</loc>'));
   assert.ok(firstBuild.xml.includes('<loc>https://nodehi.ir/blog/refrigerator-buying-guide</loc>'));
   assert.ok(firstBuild.xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));

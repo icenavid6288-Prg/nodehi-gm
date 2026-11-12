@@ -1,0 +1,29 @@
+# نمونه تنظیمات Nginx برای دامنه noudalife.ir (پشتیبانی از SPA و Laravel API)
+server {
+    listen 80;
+    server_name noudalife.ir www.noudalife.ir;
+    root /var/www/noudalife.ir/public_html;
+    index index.php index.html;
+
+    charset utf-8;
+
+    # هدایت درخواست‌های API به هسته PHP / Laravel
+    location ^~ /api/ {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # پشتیبانی از Refresh مستقیم صفحات SPA (/faq, /guides, /contact, /legal/terms, /legal/warranty و ...)
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}

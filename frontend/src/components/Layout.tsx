@@ -701,10 +701,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   { name: 'صفحه اصلی فروشگاه', path: '/', icon: HomeIcon, badge: null },
                   { name: 'کاتالوگ کامل محصولات', path: '/shop', icon: Store, badge: 'جدید' },
                   { name: 'پیگیری آنی سفارش و مرسوله', path: '/track', icon: PackageSearch, badge: null },
-                  { name: 'راهنمای جامع خرید جهیزیه', path: '/guides', icon: Award, badge: null },
+                  { name: 'راهنمای خرید لوازم خانگی', path: '/guides', icon: Award, badge: null },
                   { name: 'مجله تخصصی نودهی', path: '/blog', icon: BookOpen, badge: null },
-                  { name: 'سوالات متداول خریداران', path: '/faq', icon: HelpCircle, badge: null },
-                  { name: 'درباره ما و مجوزها', path: '/about', icon: ShieldCheck, badge: null },
+                  { name: 'سوالات متداول (FAQ)', path: '/faq', icon: HelpCircle, badge: null },
+                  { name: 'شرایط گارانتی و خدمات پس از فروش', path: '/legal/warranty', icon: ShieldCheck, badge: null },
+                  { name: 'قوانین و مقررات خرید', path: '/legal/terms', icon: CheckCircle2, badge: null },
                   { name: 'تماس با پشتیبانی', path: '/contact', icon: Headphones, badge: null },
                 ].map((item) => {
                   const ItemIcon = item.icon;
@@ -1274,36 +1275,41 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
 
             <div>
-              <h4 className="text-white font-bold text-sm mb-4">خدمات مشتریان</h4>
+              <h4 className="text-white font-bold text-sm mb-4">خدمات مشتریان و راهنما</h4>
               <ul className="space-y-2.5 text-xs">
+                <li>
+                  <Link to="/guides" className="hover:text-white transition-colors">
+                    راهنمای خرید لوازم خانگی
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/faq" className="hover:text-white transition-colors">
+                    سوالات متداول (FAQ)
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="hover:text-white transition-colors">
+                    تماس با ما و مشاوره تخصصی
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/legal/warranty" className="hover:text-white transition-colors">
+                    شرایط گارانتی و خدمات پس از فروش
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/legal/terms" className="hover:text-white transition-colors">
+                    قوانین و مقررات خرید
+                  </Link>
+                </li>
                 <li>
                   <Link to="/loyalty" className="hover:text-white transition-colors">
                     شرایط خرید اقساطی و باشگاه مشتریان
                   </Link>
                 </li>
                 <li>
-                  <Link to="/guides" className="hover:text-white transition-colors">
-                    راهنمای جامع خرید جهیزیه
-                  </Link>
-                </li>
-                <li>
                   <Link to="/track" className="hover:text-white transition-colors">
                     پیگیری وضعیت سفارش
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/faq" className="hover:text-white transition-colors">
-                    پرسش‌های متداول
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/legal/warranty" className="hover:text-white transition-colors">
-                    شرایط گارانتی و بازگشت وجه
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/legal/terms" className="hover:text-white transition-colors">
-                    قوانین و مقررات خرید
                   </Link>
                 </li>
               </ul>
@@ -1330,13 +1336,17 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   <span className="text-[10px] font-bold text-white">ضمانت اصالت</span>
                 </Link>
               </div>
-              <div className="flex items-center gap-3 text-[11px] text-slate-400">
+              <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-400">
                 <a href="/sitemap.xml" target="_blank" rel="noreferrer" className="hover:text-white">
                   نقشه سایت (Sitemap)
                 </a>
                 <span>·</span>
-                <Link to="/about" className="hover:text-white">
-                  درباره نودهی
+                <Link to="/legal/terms" className="hover:text-white">
+                  قوانین خرید
+                </Link>
+                <span>·</span>
+                <Link to="/legal/warranty" className="hover:text-white">
+                  گارانتی
                 </Link>
                 <span>·</span>
                 <Link to="/contact" className="hover:text-white">

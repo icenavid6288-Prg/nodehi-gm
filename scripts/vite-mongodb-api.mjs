@@ -842,8 +842,37 @@ export function viteMongoDbApiPlugin() {
         }
 
         if (method === 'POST' && path === '/contact') {
-          const msg = insertOne('contact_messages', { ...body, status: 'NEW' });
-          return sendJson(res, { ok: true, message: 'پیام شما با موفقیت ثبت شد.', contact: msg });
+          const name = String(body.name || '').trim();
+          const phone = String(body.phone || '').replace(/[^0-9]/g, '');
+          const subject = String(body.subject || '').trim();
+          const message = String(body.message || '').trim();
+
+          if (!name || name.length < 3) {
+            return sendJson(res, { ok: false, error: { message: 'نام و نام خانوادگی الزامی است.' } }, 422);
+          }
+          if (!/^09\d{9}$/.test(phone)) {
+            return sendJson(res, { ok: false, error: { message: 'شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.' } }, 422);
+          }
+          if (!subject) {
+            return sendJson(res, { ok: false, error: { message: 'موضوع پیام الزامی است.' } }, 422);
+          }
+          if (!message || message.length < 10) {
+            return sendJson(res, { ok: false, error: { message: 'متن پیام باید حداقل ۱۰ کاراکتر باشد.' } }, 422);
+          }
+
+          const msg = insertOne('contact_messages', {
+            name,
+            phone,
+            email: String(body.email || '').trim(),
+            subject,
+            message,
+            status: 'NEW',
+          });
+          return sendJson(res, {
+            ok: true,
+            message: 'پیام شما با موفقیت ثبت شد. کارشناسان ما در کوتاه‌ترین زمان با شما تماس خواهند گرفت.',
+            contact: msg,
+          });
         }
 
         if (method === 'POST' && path === '/stock-alerts') {
