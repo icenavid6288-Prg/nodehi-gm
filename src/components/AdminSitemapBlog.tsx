@@ -56,13 +56,13 @@ export const AdminSitemapBlogView: React.FC<AdminSitemapBlogProps> = ({
   const [newCategoryId, setNewCategoryId] = useState<number>(1);
   const [newAuthor, setNewAuthor] = useState('تحریریه تخصصی نودهی');
   const [newReadTime, setNewReadTime] = useState('۶ دقیقه');
-  const [newCoverImage, setNewCoverImage] = useState('/src/assets/images/hero_modern_kitchen_1794039281589.jpg');
+  const [newCoverImage, setNewCoverImage] = useState('/images/studio/kitchen-fridge.jpg');
   const [newExcerpt, setNewExcerpt] = useState('');
   const [newContent, setNewContent] = useState('');
   const [newTags, setNewTags] = useState('لوازم خانگی, راهنمای خرید, بهینه‌سازی مصرف انرژی');
   const [creatingArticle, setCreatingArticle] = useState(false);
 
-  const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://nodehi.ir';
+  const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://noudalife.ir';
 
   // Fallback to client-computed dynamic sitemap if not yet loaded from backend
   const computedSitemap = React.useMemo(() => {

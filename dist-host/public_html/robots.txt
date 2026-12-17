@@ -10,4 +10,3 @@ Disallow: /admin
 Disallow: /install
 Disallow: /api/
 Sitemap: https://noudalife.ir/sitemap.xml
-Sitemap: https://nodehi.ir/sitemap.xml

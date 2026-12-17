@@ -1,3 +1,6 @@
+import { SITE_CONTACT, STUDIO_MEDIA, normalizePublicMediaUrl } from './siteConfig';
+import { getCanonicalProductPath } from './productSlugs';
+
 export interface SeoMetadataInput {
   title: string;
   description: string;
@@ -15,8 +18,8 @@ export interface BreadcrumbItem {
   path?: string;
 }
 
-const DEFAULT_SITE_NAME = 'فروشگاه لوازم خانگی نودهی';
-const DEFAULT_BASE_URL = 'https://noudalife.ir';
+const DEFAULT_SITE_NAME = SITE_CONTACT.storeName;
+const DEFAULT_BASE_URL = SITE_CONTACT.siteBaseUrl;
 
 export function getBaseUrl(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
@@ -37,9 +40,9 @@ export function buildCanonicalUrl(path?: string): string {
   return `${base}${cleanPath}`;
 }
 
-export function formatSeoTitle(pageTitle: string, brandName = DEFAULT_SITE_NAME): string {
+export function formatSeoTitle(pageTitle: string, brandName: string = DEFAULT_SITE_NAME): string {
   const cleanTitle = pageTitle.trim();
-  if (!cleanTitle) return `${brandName} | خرید آنلاین با ضمانت اصالت`;
+  if (!cleanTitle) return `${brandName} | مرجع بررسی و مقایسه مشخصات لوازم خانگی`;
   if (
     cleanTitle.includes(brandName) ||
     cleanTitle.includes('نودهی') ||
@@ -63,6 +66,12 @@ export function buildOrganizationSchema(settings?: {
 }) {
   const base = getBaseUrl();
   const name = settings?.storeName || DEFAULT_SITE_NAME;
+  const phone = settings?.phone || SITE_CONTACT.phone;
+  const mobilePhone = settings?.mobilePhone || SITE_CONTACT.mobile;
+  const email = settings?.email || SITE_CONTACT.email;
+  const address = settings?.address || SITE_CONTACT.address;
+  const logoUrl = settings?.logoUrl ? normalizePublicMediaUrl(settings.logoUrl) : `${base}/icon.svg`;
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -76,34 +85,33 @@ export function buildOrganizationSchema(settings?: {
           'فروشگاه اینترنتی لوازم خانگی نودالایف',
         ],
         url: `${base}/`,
-        logo: settings?.logoUrl || `${base}/icon.svg`,
-        image: `${base}/src/assets/images/hero_modern_kitchen_1794039281589.jpg`,
+        logo: logoUrl.startsWith('http') || logoUrl.startsWith('data:') ? logoUrl : `${base}${logoUrl}`,
+        image: `${base}${STUDIO_MEDIA.kitchenFridge}`,
         description:
-          'مرجع تخصصی خرید آنلاین لوازم خانگی اصل (یخچال ساید بای ساید، لباسشویی، ظرفشویی، تلویزیون و کولر گازی) با ضمانت اصالت، ارسال سریع و خرید اقساطی بدون ضامن.',
-        telephone: settings?.phone || '021-91000000',
-        email: settings?.email || 'info@noudalife.ir',
+          'مرجع بررسی، مقایسه مشخصات فنی و خرید لوازم خانگی (یخچال ساید بای ساید، لباسشویی، ظرفشویی و تلویزیون) با کاتالوگ جامع و استعلام مستقیم پیش از سفارش.',
+        telephone: phone,
+        email,
         priceRange: '$$$',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: settings?.address || 'تهران، خیابان امین‌حضور، مجتمع تجاری خلیج فارس، پلاک ۱۲۴',
+          streetAddress: address,
           addressLocality: 'تهران',
           addressRegion: 'تهران',
-          postalCode: '1968765432',
           addressCountry: 'IR',
         },
         contactPoint: [
           {
             '@type': 'ContactPoint',
-            telephone: settings?.phone || '021-91000000',
+            telephone: phone,
             contactType: 'customer service',
             areaServed: 'IR',
             availableLanguage: ['Persian', 'fa'],
           },
-          ...(settings?.mobilePhone
+          ...(mobilePhone
             ? [
                 {
                   '@type': 'ContactPoint',
-                  telephone: settings.mobilePhone,
+                  telephone: mobilePhone,
                   contactType: 'sales',
                   areaServed: 'IR',
                   availableLanguage: ['Persian', 'fa'],
@@ -154,6 +162,13 @@ export function buildContactPageSchema(settings?: {
 }) {
   const base = getBaseUrl();
   const name = settings?.storeName || DEFAULT_SITE_NAME;
+  const phone = settings?.phone || SITE_CONTACT.phone;
+  const mobilePhone = settings?.mobilePhone || SITE_CONTACT.mobile;
+  const email = settings?.email || SITE_CONTACT.email;
+  const address = settings?.address || SITE_CONTACT.address;
+  const workingHours = settings?.workingHours || SITE_CONTACT.workingHours;
+  const logoUrl = settings?.logoUrl ? normalizePublicMediaUrl(settings.logoUrl) : `${base}/icon.svg`;
+
   return {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
@@ -161,20 +176,20 @@ export function buildContactPageSchema(settings?: {
     url: `${base}/contact`,
     name: `تماس با ${name}`,
     inLanguage: 'fa-IR',
-    description: `اطلاعات تماس، آدرس، ایمیل، ساعات پاسخگویی و فرم ارتباط مستقیم با پشتیبانی و واحد فروش ${name}.`,
+    description: `اطلاعات تماس، آدرس، ایمیل، ساعات پاسخ‌گویی و فرم ارتباط مستقیم جهت استعلام مشخصات فنی کالا در ${name}.`,
     mainEntity: {
       '@type': ['HomeGoodsStore', 'ElectronicsStore', 'LocalBusiness', 'Organization'],
       '@id': `${base}/#localbusiness`,
       name,
       url: `${base}/`,
-      logo: settings?.logoUrl || `${base}/icon.svg`,
-      image: `${base}/src/assets/images/hero_modern_kitchen_1794039281589.jpg`,
-      telephone: settings?.phone || '021-91000000',
-      email: settings?.email || 'info@noudalife.ir',
+      logo: logoUrl.startsWith('http') || logoUrl.startsWith('data:') ? logoUrl : `${base}${logoUrl}`,
+      image: `${base}${STUDIO_MEDIA.kitchenFridge}`,
+      telephone: phone,
+      email,
       priceRange: '$$$',
       address: {
         '@type': 'PostalAddress',
-        streetAddress: settings?.address || 'تهران، خیابان امین‌حضور، مجتمع تجاری خلیج فارس، پلاک ۱۲۴',
+        streetAddress: address,
         addressLocality: 'تهران',
         addressRegion: 'تهران',
         addressCountry: 'IR',
@@ -182,17 +197,17 @@ export function buildContactPageSchema(settings?: {
       contactPoint: [
         {
           '@type': 'ContactPoint',
-          telephone: settings?.phone || '021-91000000',
-          email: settings?.email || 'info@noudalife.ir',
+          telephone: phone,
+          email,
           contactType: 'customer support',
           areaServed: 'IR',
           availableLanguage: ['fa', 'Persian'],
         },
-        ...(settings?.mobilePhone
+        ...(mobilePhone
           ? [
               {
                 '@type': 'ContactPoint',
-                telephone: settings.mobilePhone,
+                telephone: mobilePhone,
                 contactType: 'sales',
                 areaServed: 'IR',
                 availableLanguage: ['fa', 'Persian'],
@@ -206,7 +221,7 @@ export function buildContactPageSchema(settings?: {
           dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
           opens: '09:00',
           closes: '21:00',
-          description: settings?.workingHours || 'شنبه تا پنجشنبه ۹ صبح تا ۲۱ شب',
+          description: workingHours,
         },
       ],
     },
@@ -235,17 +250,19 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[]) {
 
 export function buildProductSchema(product: any, reviews: any[] = []) {
   const base = getBaseUrl();
-  const imageUrl = product.thumbnail
-    ? product.thumbnail.startsWith('http')
-      ? product.thumbnail
-      : `${base}${product.thumbnail}`
+  const normalizedThumb = normalizePublicMediaUrl(product.thumbnail);
+  const imageUrl = normalizedThumb
+    ? normalizedThumb.startsWith('http')
+      ? normalizedThumb
+      : `${base}${normalizedThumb.startsWith('/') ? normalizedThumb : `/${normalizedThumb}`}`
     : `${base}/icon.svg`;
 
   const isAvailable = (product.stock ?? 1) > 0;
-  const ratingValue = Number(product.rating_cache || 4.8);
-  const reviewCount = Math.max(1, Number(product.reviews_count_cache || reviews.length || 12));
+  const ratingValue = product.rating_cache ? Number(product.rating_cache) : null;
+  const reviewCount = product.reviews_count_cache ? Number(product.reviews_count_cache) : (reviews?.length || 0);
+  const hasReviews = Array.isArray(reviews) && reviews.length > 0;
 
-  return {
+  const schema: Record<string, any> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
@@ -255,12 +272,12 @@ export function buildProductSchema(product: any, reviews: any[] = []) {
     image: [imageUrl],
     brand: {
       '@type': 'Brand',
-      name: product.brand?.name_fa || product.brand?.name || 'نودهی',
+      name: product.brand?.name_fa || product.brand?.name || SITE_CONTACT.brandName,
     },
     category: product.category?.name_fa || product.category?.name || 'لوازم خانگی',
     offers: {
       '@type': 'Offer',
-      url: `${base}/product/${product.slug}`,
+      url: `${base}${getCanonicalProductPath(product)}`,
       priceCurrency: 'IRT',
       price: Number(product.price || 0),
       priceValidUntil: '2027-12-31',
@@ -271,27 +288,35 @@ export function buildProductSchema(product: any, reviews: any[] = []) {
         name: DEFAULT_SITE_NAME,
       },
     },
-    aggregateRating: {
+  };
+
+  if (ratingValue && reviewCount > 0) {
+    schema.aggregateRating = {
       '@type': 'AggregateRating',
       ratingValue: ratingValue.toFixed(1),
       reviewCount,
       bestRating: '5',
       worstRating: '1',
-    },
-    review: reviews.slice(0, 5).map((r) => ({
+    };
+  }
+
+  if (hasReviews) {
+    schema.review = reviews.slice(0, 5).map((r) => ({
       '@type': 'Review',
       author: {
         '@type': 'Person',
-        name: r.author_name || 'خریدار نودهی',
+        name: r.author_name || 'کاربر',
       },
       reviewRating: {
         '@type': 'Rating',
         ratingValue: String(r.rating || 5),
         bestRating: '5',
       },
-      reviewBody: r.comment || r.title || 'کیفیت عالی و اصالت کالا',
-    })),
-  };
+      reviewBody: r.comment || r.title || '',
+    }));
+  }
+
+  return schema;
 }
 
 export function buildFaqSchema(
@@ -324,12 +349,12 @@ export function buildFaqSchema(
 
 export function buildArticleSchema(article: any) {
   const base = getBaseUrl();
-  const rawImg = article.image || article.cover_image;
+  const rawImg = normalizePublicMediaUrl(article.image || article.cover_image);
   const img = rawImg
     ? rawImg.startsWith('http')
       ? rawImg
-      : `${base}${rawImg}`
-    : `${base}/src/assets/images/hero_modern_kitchen_1794039281589.jpg`;
+      : `${base}${rawImg.startsWith('/') ? rawImg : `/${rawImg}`}`
+    : `${base}${STUDIO_MEDIA.kitchenFridge}`;
 
   return {
     '@context': 'https://schema.org',
@@ -366,7 +391,7 @@ export function buildItemListSchema(products: any[], listName = 'فهرست مح
     itemListElement: products.slice(0, 12).map((p, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      url: `${base}/product/${p.slug}`,
+      url: `${base}${getCanonicalProductPath(p)}`,
       name: p.name,
     })),
   };

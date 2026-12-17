@@ -11,6 +11,34 @@ import { seedMongoCollections, generateSitemapXml, buildSitemapPayload } from '.
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const mongoDir = join(root, 'backend', 'database', 'mongodb');
 
+const LEGACY_PRODUCT_SLUG_ALIASES = {
+  'lg-washer-f4v5': 'lg-washing-machine-f4v5-8kg',
+  'lg-f4v5': 'lg-washing-machine-f4v5-8kg',
+  'bosch-washer-waw32560': 'bosch-washing-machine-waw32560-9kg',
+  'bosch-waw32560': 'bosch-washing-machine-waw32560-9kg',
+  'daewoo-washer-dwk-8540': 'daewoo-washing-machine-dwk-8540-8kg',
+  'samsung-rs68': 'samsung-side-by-side-rs68-30ft',
+  'samsung-side-by-side-rs68': 'samsung-side-by-side-rs68-30ft',
+  'lg-gr-b404': 'lg-twin-refrigerator-gr-b404',
+  'snowa-sn8-2261': 'snowa-side-by-side-sn8-2261',
+  'bosch-sms8yci01': 'bosch-dishwasher-sms8yci01-14place',
+  'lg-dfb512': 'lg-dishwasher-dfb512-14place',
+  'sony-65x85l': 'sony-smart-tv-65x85l-4k',
+  'samsung-55cu8000': 'samsung-smart-tv-55cu8000-4k',
+  'lg-artcool-24000': 'lg-air-conditioner-artcool-24000',
+  'samsung-windfree-18000': 'samsung-air-conditioner-windfree-18000',
+  'philips-fc9174': 'philips-vacuum-cleaner-fc9174',
+  'bosch-bgl8goldir': 'bosch-vacuum-cleaner-bgl8goldir',
+  'philips-hd9270': 'philips-airfryer-hd9270-xl',
+  'delonghi-ec685': 'delonghi-espresso-machine-dedica-ec685',
+};
+
+function resolveCanonicalProductSlug(rawSlug) {
+  const clean = String(rawSlug || '').trim();
+  if (!clean) return '';
+  return LEGACY_PRODUCT_SLUG_ALIASES[clean.toLowerCase()] || clean;
+}
+
 function makeObjectId(seed = Date.now()) {
   const ts = Math.floor(Date.now() / 1000).toString(16).padStart(8, '0');
   const rand = Math.floor(Math.random() * 0xffffffffff).toString(16).padStart(10, '0');
@@ -137,7 +165,7 @@ function getAuthUser(req) {
   return users.find((u) => Number(u.id) === Number(session.user_id)) || null;
 }
 
-function syncSitemapFiles(baseUrl = 'https://nodehi.ir') {
+function syncSitemapFiles(baseUrl = 'https://noudalife.ir') {
   const products = readCollection('products');
   const categories = readCollection('categories');
   const articles = readCollection('articles');
@@ -171,28 +199,20 @@ function syncSitemapFiles(baseUrl = 'https://nodehi.ir') {
 
 export function viteMongoDbApiPlugin() {
   const attachMiddleware = (server) => {
-    // Ensure latest studio images and collections are seeded
     const prodFile = join(mongoDir, 'products.json');
-    let shouldReseed = !existsSync(prodFile);
-    if (!shouldReseed) {
-      try {
-        const raw = readFileSync(prodFile, 'utf8');
-        if (!raw.includes('hero_modern_kitchen_')) {
-          shouldReseed = true;
-        }
-      } catch {
-        shouldReseed = true;
-      }
+    const faqFile = join(mongoDir, 'faqs.json');
+    const legalFile = join(mongoDir, 'legal_pages.json');
+    if (!existsSync(prodFile) || !existsSync(faqFile) || !existsSync(legalFile)) {
+      seedMongoCollections({ forceReset: !existsSync(prodFile) });
+      syncSitemapFiles('https://noudalife.ir');
     }
-    seedMongoCollections({ forceReset: shouldReseed });
-    syncSitemapFiles('https://nodehi.ir');
 
     server.middlewares.use(async (req, res, next) => {
       const urlStr = req.url || '/';
 
       // Dynamic XML Sitemap for Search Engines (Always up-to-date with latest products & blog posts)
       if (urlStr.startsWith('/sitemap.xml') || urlStr.startsWith('/api/sitemap.xml')) {
-        const host = req.headers.host ? `http://${req.headers.host}` : 'https://nodehi.ir';
+        const host = req.headers.host ? `http://${req.headers.host}` : 'https://noudalife.ir';
         const payload = syncSitemapFiles(host);
         res.statusCode = 200;
         res.setHeader('Content-Type', 'application/xml; charset=utf-8');
@@ -203,7 +223,7 @@ export function viteMongoDbApiPlugin() {
       }
 
       if (urlStr === '/robots.txt') {
-        const host = req.headers.host ? `http://${req.headers.host}` : 'https://nodehi.ir';
+        const host = req.headers.host ? `http://${req.headers.host}` : 'https://noudalife.ir';
         res.statusCode = 200;
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /install\nDisallow: /api/\nSitemap: ${host}/sitemap.xml\n`);
@@ -319,7 +339,7 @@ export function viteMongoDbApiPlugin() {
               adminName: adminUser?.name || 'مدیر فروشگاه نودهی',
               storeName: settingsMap.store_name || 'فروشگاه لوازم خانگی نودهی',
               phone: settingsMap.phone || '021-91000000',
-              address: settingsMap.address || 'تهران، خیابان ولیعصر، پلاک ۱۲۳، طبقه سوم',
+              address: settingsMap.address || 'تهران، خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۱۲۳، طبقه سوم',
               mongodbUri: settingsMap.mongodb_uri || 'mongodb://127.0.0.1:27017/nodehi_store',
               catalogSize: products.length,
               categoriesCount: categories.length,
@@ -412,7 +432,7 @@ export function viteMongoDbApiPlugin() {
               favicon_url: map.favicon_url ?? '',
               announcement_text:
                 map.announcement_text ||
-                'ارسال رایگان و نصب تخصصی برای سفارش‌های بالای ۵ میلیون تومان در سراسر کشور',
+                'جهت استعلام موجودی کالا، مشخصات فنی و هماهنگی شرایط ارسال پیش از خرید با ما در تماس باشید.',
               announcement_enabled: map.announcement_enabled ?? 'true',
               primary_color: map.primary_color || '#0F2A43',
               secondary_color: map.secondary_color || '#12B5A5',
@@ -433,21 +453,23 @@ export function viteMongoDbApiPlugin() {
               mobile: map.mobile || '09120000000',
               email: map.email || 'info@nodehi.ir',
               address: map.address || 'تهران، خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۱۲۳، طبقه سوم',
-              free_shipping_threshold: Number(map.free_shipping_threshold || 5000000),
-              working_hours: map.working_hours || 'شنبه تا پنجشنبه، ۹ صبح تا ۹ شب',
-              seo_title: map.seo_title || 'فروشگاه لوازم خانگی نودهی | خرید آنلاین با ضمانت اصالت و اقساط',
+              free_shipping_threshold: Number(map.free_shipping_threshold || 0),
+              working_hours: map.working_hours || 'پاسخ‌گویی تلفنی و استعلام در روزهای کاری',
+              seo_title: map.seo_title || 'فروشگاه لوازم خانگی نودهی | مرجع بررسی و مقایسه مشخصات لوازم خانگی',
               seo_description:
                 map.seo_description ||
-                'فروشگاه اینترنتی لوازم خانگی نودهی؛ خرید آنلاین یخچال ساید بای ساید، ماشین لباسشویی، ظرفشویی، تلویزیون و کولر گازی با ضمانت اصالت، ارسال سریع و اقساط اسنپ‌پی.',
+                'مرجع بررسی و مقایسه مشخصات لوازم خانگی؛ کاتالوگ جامع یخچال، ماشین لباسشویی، ظرفشویی و تلویزیون با استعلام مستقیم پیش از خرید.',
               seo_keywords:
                 map.seo_keywords ||
-                'فروشگاه لوازم خانگی نودهی، خرید یخچال ساید بای ساید، ماشین لباسشویی بوش، ظرفشویی ال جی، خرید اقساطی لوازم خانگی',
+                'فروشگاه لوازم خانگی نودهی، بررسی مشخصات یخچال، لباسشویی، ظرفشویی، تلویزیون',
             },
           });
         }
 
         if (method === 'GET' && path === '/payments/methods') {
-          const methods = readCollection('payment_gateways').filter((m) => m.is_active !== false);
+          const methods = readCollection('payment_gateways').filter(
+            (m) => m.is_active !== false && (m.code || m.name) !== 'snappay' && m.driver !== 'snappay'
+          );
           return sendJson(res, { ok: true, methods, gateways: methods });
         }
 
@@ -504,7 +526,6 @@ export function viteMongoDbApiPlugin() {
           if (query.minPrice) list = list.filter((p) => Number(p.price) >= Number(query.minPrice));
           if (query.maxPrice) list = list.filter((p) => Number(p.price) <= Number(query.maxPrice));
           if (query.inverter === '1') list = list.filter((p) => Boolean(p.is_inverter));
-          if (query.installment === '1') list = list.filter((p) => Boolean(p.has_installment));
           if (query.ready === '1') list = list.filter((p) => Boolean(p.is_ready_to_ship));
           if (query.instock === '1') list = list.filter((p) => Number(p.stock || 0) > 0);
           if (query.discounted === '1') {
@@ -534,7 +555,7 @@ export function viteMongoDbApiPlugin() {
         }
 
         if (method === 'POST' && /^\/products\/[^/]+\/reviews$/.test(path)) {
-          const slug = decodeURIComponent(path.split('/')[2]);
+          const slug = resolveCanonicalProductSlug(decodeURIComponent(path.split('/')[2]));
           const prod = readCollection('products').find((p) => p.slug === slug);
           if (!prod) return sendJson(res, { ok: false, error: { message: 'محصول یافت نشد' } }, 404);
           const ratingNum = Math.max(1, Math.min(5, Number(body.rating || 5)));
@@ -565,9 +586,10 @@ export function viteMongoDbApiPlugin() {
         }
 
         if (method === 'GET' && path.startsWith('/products/')) {
-          const slug = decodeURIComponent(path.slice('/products/'.length));
+          const rawSlug = decodeURIComponent(path.slice('/products/'.length));
+          const slug = resolveCanonicalProductSlug(rawSlug);
           const all = enrichProducts();
-          const product = all.find((p) => p.slug === slug || String(p.id) === slug);
+          const product = all.find((p) => p.slug === slug || p.slug === rawSlug || String(p.id) === rawSlug);
           if (!product) return sendJson(res, { ok: false, error: { message: 'محصول یافت نشد' } }, 404);
           const related = all
             .filter((p) => p.id !== product.id && p.category_id === product.category_id)
@@ -665,8 +687,8 @@ export function viteMongoDbApiPlugin() {
 
           const settingsRows = readCollection('settings');
           const thresholdRow = settingsRows.find((r) => r.key === 'free_shipping_threshold');
-          const freeThreshold = Number(thresholdRow?.value || 5000000);
-          const shipping_cost = subtotal >= freeThreshold ? 0 : 150000;
+          const freeThreshold = Number(thresholdRow?.value || 0);
+          const shipping_cost = 0;
           const discount = Number(body.discount || 0);
           const total = Math.max(0, subtotal - discount + shipping_cost);
           const order_number = `ORD-1403-${Math.floor(10000 + Math.random() * 90000)}`;
@@ -686,9 +708,9 @@ export function viteMongoDbApiPlugin() {
             discount,
             shipping_cost,
             total,
-            status: 'PROCESSING',
-            payment_status: 'PAID',
-            payment_method: body.payment_method || 'zarinpal',
+            status: 'PENDING',
+            payment_status: 'TO_BE_CONFIRMED',
+            payment_method: body.payment_method || 'inquiry',
             items: orderItems,
           });
           return sendJson(res, {
@@ -958,18 +980,18 @@ export function viteMongoDbApiPlugin() {
             stock: Number(body.stock ?? 10),
             images: [thumb],
             thumbnail: thumb,
-            short_description: body.short_description || 'کالای اصیل با ضمانت و گارانتی معتبر شرکتی',
+            short_description: body.short_description || 'بررسی و مقایسه مشخصات فنی',
             description: body.description || body.short_description || '',
-            specs: body.specs || { 'گارانتی': '۲۴ ماه شرکتی', 'رده انرژی': body.energy_grade || 'A+++' },
+            specs: body.specs || { 'وضعیت گارانتی': 'نامشخص / پیش از خرید استعلام شود', 'رده انرژی': body.energy_grade || 'A+++' },
             colors: ['نقره‌ای', 'سفید'],
             energy_grade: body.energy_grade || 'A+++',
-            warranty: body.warranty || '۲۴ ماه گارانتی معتبر شرکتی',
+            warranty: body.warranty || 'وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود',
             is_inverter: Boolean(body.is_inverter ?? true),
-            has_installment: Boolean(body.has_installment ?? true),
+            has_installment: false,
             is_ready_to_ship: Boolean(body.is_ready_to_ship ?? true),
             is_active: true,
-            rating_cache: 4.9,
-            reviews_count_cache: 1,
+            rating_cache: null,
+            reviews_count_cache: 0,
           });
           const host = req.headers.host ? `http://${req.headers.host}` : 'https://nodehi.ir';
           const sitemapPayload = syncSitemapFiles(host);
@@ -1052,7 +1074,7 @@ export function viteMongoDbApiPlugin() {
             date: String(body.date || '۱۴۰۳/۰۸/۱۸').trim(),
             excerpt: String(body.excerpt || title).trim(),
             content: String(body.content || body.excerpt || title).trim(),
-            cover_image: String(body.cover_image || '/images/slides/slide-kitchen.svg').trim(),
+            cover_image: String(body.cover_image || '/images/studio/kitchen-fridge.jpg').trim(),
             tags: Array.isArray(body.tags)
               ? body.tags
               : String(body.tags || 'لوازم خانگی, راهنمای خرید')
@@ -1169,7 +1191,7 @@ export function viteMongoDbApiPlugin() {
               page_url: `${host}/product/${encodeURIComponent(p.slug)}`,
               short_desc: p.short_description || '',
               spec: p.specs || {},
-              guarantee: settingsMap.torob_guarantee_override || p.warranty || '۲۴ ماه گارانتی معتبر شرکتی',
+              guarantee: settingsMap.torob_guarantee_override || p.warranty || 'وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود',
             };
           });
 

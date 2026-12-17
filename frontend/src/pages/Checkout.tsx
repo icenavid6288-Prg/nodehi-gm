@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { CheckCircle2, CreditCard, MapPin, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
+import { CheckCircle2, CreditCard, MapPin, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { formatPrice } from '../lib/format';
-import { calculateSnappPayInstallments } from '../lib/integrations';
 import { SeoHead } from '../components/SeoHead';
 
 export const Checkout: React.FC = () => {
@@ -20,24 +19,14 @@ export const Checkout: React.FC = () => {
   const [address, setAddress] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [notes, setNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('snappay');
+  const [paymentMethod, setPaymentMethod] = useState('inquiry');
 
   const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
   const [gateways, setGateways] = useState<any[]>([
     {
-      code: 'snappay',
-      title: 'پرداخت اقساطی اسنپ‌پی (۴ قسط ماهانه بدون کارمزد و ضامن)',
-      description: 'پرداخت ۲۵٪ در لحظه خرید و ۳ قسط مساوی ماهانه از طریق سرویس اعتباری اسنپ‌پی',
-    },
-    {
-      code: 'zarinpal',
-      title: 'درگاه پرداخت امن زرین‌پال (کلیه کارت‌های عضو شتاب)',
-      description: 'اتصال مستقیم و امن به شاپرک با صدور آنی کد رهگیری و فاکتور رسمی',
-    },
-    {
-      code: 'mellat',
-      title: 'درگاه مستقیم بانک ملت (بهپرداخت ملت)',
-      description: 'پرداخت مستقیم اینترنتی از طریق ترمینال شاپرکی بانک ملت',
+      code: 'inquiry',
+      title: 'هماهنگی و استعلام پرداخت پیش از ثبت نهایی',
+      description: 'روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود',
     },
   ]);
 
@@ -50,11 +39,18 @@ export const Checkout: React.FC = () => {
       .getPaymentMethods()
       .then((res) => {
         if (res.ok && Array.isArray(res.gateways) && res.gateways.length > 0) {
-          const normalized = res.gateways.map((g: any) => ({
-            ...g,
-            code: g.code || g.name || 'zarinpal',
-          }));
-          setGateways(normalized);
+          const normalized = res.gateways
+            .filter((g: any) => g.is_active !== false && !String(g.title || '').includes('اقساط'))
+            .map((g: any) => ({
+              code: g.code || 'inquiry',
+              title: g.title || 'هماهنگی و استعلام پرداخت پیش از ثبت نهایی',
+              description:
+                g.description || 'روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود',
+            }));
+          if (normalized.length > 0) {
+            setGateways(normalized);
+            setPaymentMethod(normalized[0].code);
+          }
         }
       })
       .catch(() => {});
@@ -105,9 +101,9 @@ export const Checkout: React.FC = () => {
           <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-10 h-10" />
           </div>
-          <h1 className="text-2xl font-black text-slate-900">سفارش شما با موفقیت ثبت شد!</h1>
-          <p className="text-sm text-slate-600">
-            کارشناسان لجستیک نودهی به زودی جهت هماهنگی زمان دقیق ارسال و نصب با شما تماس می‌گیرند.
+          <h1 className="text-2xl font-black text-slate-900">سفارش شما با موفقیت ثبت اولیه شد!</h1>
+          <p className="text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
+            روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود. همکاران ما برای تایید مشخصات کالا، وضعیت گارانتی و نهایی‌سازی روش پرداخت و شرایط ارسال با شما تماس خواهند گرفت.
           </p>
           <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-2 text-xs">
             <div className="flex justify-between">
@@ -117,9 +113,13 @@ export const Checkout: React.FC = () => {
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">مبلغ کل سفارش:</span>
+              <span className="text-slate-500">وضعیت پرداخت:</span>
+              <span className="font-bold text-amber-700">در انتظار استعلام و تایید</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">مبلغ کل کالاها:</span>
               <span className="font-bold text-slate-800 tabular-nums">
-                {formatPrice(completedOrder.total)} تومان
+                {formatPrice(completedOrder.total || total)} تومان
               </span>
             </div>
           </div>
@@ -322,75 +322,22 @@ export const Checkout: React.FC = () => {
           </div>
 
           {/* Payment Method */}
+          {/* Payment Method */}
           <div className="bg-white rounded-3xl border border-slate-200/80 p-6 space-y-4">
             <h2 className="font-black text-base text-slate-800 flex items-center gap-2 pb-3 border-b border-slate-100">
               <CreditCard className="w-5 h-5 text-secondary" />
-              <span>انتخاب روش پرداخت</span>
+              <span>روش پرداخت</span>
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {gateways.map((gw) => (
-                <label
-                  key={gw.code}
-                  className={`flex items-center gap-3 p-4 rounded-2xl border cursor-pointer transition-all ${
-                    paymentMethod === gw.code
-                      ? 'border-secondary bg-secondary/5 font-bold'
-                      : 'border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    checked={paymentMethod === gw.code}
-                    onChange={() => setPaymentMethod(gw.code)}
-                    className="accent-secondary"
-                  />
-                  <div>
-                    <span className="text-xs text-slate-800 block">{gw.title}</span>
-                    {gw.description && (
-                      <span className="text-[11px] text-slate-400 font-normal mt-0.5 block">
-                        {gw.description}
-                      </span>
-                    )}
-                  </div>
-                </label>
-              ))}
+            <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
+                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود</span>
+              </div>
+              <p className="text-xs text-amber-800 leading-relaxed">
+                پس از ثبت اولیه سفارش، جهت تایید مشخصات کالا، قیمت روز و نهایی‌سازی شیوه پرداخت و شرایط ارسال، با شماره تماس شما هماهنگی انجام خواهد شد.
+              </p>
             </div>
-
-            {paymentMethod === 'snappay' && (() => {
-              const snapp = calculateSnappPayInstallments(total);
-              return (
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-black text-primary">
-                      <Sparkles className="w-4 h-4 text-secondary" />
-                      <span>{snapp.titleMessage}</span>
-                    </div>
-                    <span className="text-[11px] text-slate-500 font-mono tabular-nums">
-                      مبلغ ارسالی به وب‌سرویس اسنپ‌پی: {formatPrice(snapp.totalRial)} ریال
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                    {[
-                      { step: 'قسط اول (هم‌اکنون)', amount: snapp.upfrontToman },
-                      { step: 'قسط دوم (۱ ماه بعد)', amount: snapp.perMonthToman },
-                      { step: 'قسط سوم (۲ ماه بعد)', amount: snapp.perMonthToman },
-                      { step: 'قسط چهارم (۳ ماه بعد)', amount: snapp.perMonthToman },
-                    ].map((inst, idx) => (
-                      <div
-                        key={idx}
-                        className="p-2.5 rounded-xl bg-white border border-slate-200 text-center space-y-1"
-                      >
-                        <div className="text-[11px] text-slate-500">{inst.step}</div>
-                        <div className="font-black text-slate-900 tabular-nums">
-                          {formatPrice(inst.amount)} ت
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
           </div>
         </div>
 
@@ -427,12 +374,10 @@ export const Checkout: React.FC = () => {
               )}
               <div className="flex justify-between text-slate-600">
                 <span>هزینه ارسال</span>
-                <span className="font-bold tabular-nums">
-                  {shippingCost === 0 ? 'رایگان' : `${formatPrice(shippingCost)} تومان`}
-                </span>
+                <span className="font-bold text-xs text-slate-700">اعلام پیش از نهایی‌سازی</span>
               </div>
               <div className="flex justify-between text-sm font-black text-slate-900 pt-3 border-t border-slate-100">
-                <span>مبلغ قابل پرداخت</span>
+                <span>مبلغ کالاها</span>
                 <span className="text-lg text-primary tabular-nums">{formatPrice(total)} تومان</span>
               </div>
             </div>
@@ -448,12 +393,12 @@ export const Checkout: React.FC = () => {
               disabled={submitting}
               className="w-full bg-accent hover:bg-accent-dark text-white font-black py-3.5 rounded-xl text-sm shadow-md transition-all"
             >
-              {submitting ? 'در حال ثبت سفارش...' : 'ثبت نهایی و پرداخت سفارش'}
+              {submitting ? 'در حال ثبت اولیه سفارش...' : 'ثبت اولیه سفارش و هماهنگی'}
             </button>
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 pt-1">
               <ShieldCheck className="w-4 h-4 text-secondary" />
-              <span>پرداخت امن با پروتکل SSL بانکی</span>
+              <span>ثبت اولیه بدون کسر وجه بانکی انجام می‌شود</span>
             </div>
           </div>
         </div>

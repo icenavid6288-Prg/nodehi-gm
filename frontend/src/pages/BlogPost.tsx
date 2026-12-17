@@ -2,11 +2,13 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Calendar, Clock, ArrowRight } from 'lucide-react';
 import { api } from '../lib/api';
-import { formatDate } from '../lib/format';
+import { formatDate, estimatePersianReadTime } from '../lib/format';
 import { ProductCard } from '../components/ProductCard';
 import { ArticleCard } from '../components/ArticleCard';
 import { SeoHead } from '../components/SeoHead';
 import { buildArticleSchema, buildBreadcrumbSchema } from '../lib/seo';
+import { STUDIO_MEDIA, normalizePublicMediaUrl } from '../lib/siteConfig';
+import { FALLBACK_ARTICLES, FALLBACK_PRODUCTS } from '../lib/fallbackCatalog';
 
 export const BlogPost: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -19,9 +21,35 @@ export const BlogPost: React.FC = () => {
     api
       .getArticle(slug)
       .then((res) => {
-        if (res.ok) setData(res);
+        if (res && res.ok && res.article) {
+          setData(res);
+        } else {
+          const fb = FALLBACK_ARTICLES.find((a) => a.slug === slug);
+          if (fb) {
+            setData({
+              ok: true,
+              article: fb,
+              relatedArticles: FALLBACK_ARTICLES.filter((a) => a.slug !== slug).slice(0, 2),
+              relatedProducts: FALLBACK_PRODUCTS.slice(0, 4),
+            });
+          } else {
+            setData(null);
+          }
+        }
       })
-      .catch(console.error)
+      .catch(() => {
+        const fb = FALLBACK_ARTICLES.find((a) => a.slug === slug);
+        if (fb) {
+          setData({
+            ok: true,
+            article: fb,
+            relatedArticles: FALLBACK_ARTICLES.filter((a) => a.slug !== slug).slice(0, 2),
+            relatedProducts: FALLBACK_PRODUCTS.slice(0, 4),
+          });
+        } else {
+          setData(null);
+        }
+      })
       .finally(() => setLoading(false));
   }, [slug]);
 
@@ -50,14 +78,22 @@ export const BlogPost: React.FC = () => {
 
   if (!article) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-xl font-black text-slate-800 mb-4">مقاله مورد نظر یافت نشد</h1>
-        <Link to="/blog" className="bg-primary text-white px-6 py-3 rounded-xl text-xs font-bold">
-          بازگشت به مجله
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
+        <SeoHead
+          title="مقاله مورد نظر یافت نشد"
+          description="مقاله درخواستی در بخش مقالات لوازم خانگی نودهی یافت نشد."
+          noindex
+        />
+        <h1 className="text-xl font-black text-slate-800">مقاله مورد نظر یافت نشد</h1>
+        <Link to="/blog" className="inline-block bg-primary text-white px-6 py-3 rounded-xl text-xs font-bold">
+          بازگشت به مقالات
         </Link>
       </div>
     );
   }
+
+  const coverImg = normalizePublicMediaUrl(article.image || article.cover_image) || STUDIO_MEDIA.kitchenFridge;
+  const readTimeLabel = estimatePersianReadTime(article.body || article.content || article.excerpt, 1);
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10 space-y-12">
@@ -65,7 +101,7 @@ export const BlogPost: React.FC = () => {
         title={article.title}
         description={article.excerpt}
         canonicalPath={`/blog/${article.slug}`}
-        ogImage={article.image}
+        ogImage={coverImg}
         ogType="article"
         schemas={seoSchemas}
       />
@@ -79,18 +115,19 @@ export const BlogPost: React.FC = () => {
       </Link>
 
       <article className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs">
-        {(article.image || article.cover_image) && (
-          <div className="aspect-[21/9] bg-slate-100 overflow-hidden">
-            <img
-              src={article.image || article.cover_image}
-              alt={article.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
+        <div className="aspect-[21/9] bg-slate-100 overflow-hidden">
+          <img
+            src={coverImg}
+            alt={article.title}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = STUDIO_MEDIA.kitchenFridge;
+            }}
+            className="w-full h-full object-cover"
+          />
+        </div>
 
         <div className="p-6 sm:p-10 space-y-6">
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
             {article.category && (
               <span className="bg-secondary/10 text-secondary-dark font-bold px-3 py-1 rounded-full">
                 {article.category.name}
@@ -102,7 +139,7 @@ export const BlogPost: React.FC = () => {
             </span>
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
-              {article.read_time || `${article.reading_time || 5} دقیقه`} مطالعه
+              {readTimeLabel}
             </span>
           </div>
 

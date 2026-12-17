@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ShoppingBag,
   ShieldCheck,
@@ -10,29 +10,36 @@ import {
   MessageSquare,
   Heart,
   ArrowLeftRight,
-  Calculator,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { formatPrice, formatDate } from '../lib/format';
 import { useCart } from '../context/CartContext';
 import { ProductCard } from '../components/ProductCard';
+import { ProductImage } from '../components/ProductImage';
 import { SeoHead } from '../components/SeoHead';
 import { buildProductSchema, buildBreadcrumbSchema } from '../lib/seo';
-import { calculateDiscountPercent, calculateInstallmentPlan } from '../lib/commerce';
+import { calculateDiscountPercent } from '../lib/commerce';
+import {
+  getCanonicalProductPath,
+  isLegacyProductSlug,
+  resolveCanonicalProductSlug,
+} from '../lib/productSlugs';
+import { STUDIO_MEDIA, isRealProductPhoto, normalizePublicMediaUrl } from '../lib/siteConfig';
+import { getFallbackProductBySlug } from '../lib/fallbackCatalog';
 
 export const Product: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [usingFallback, setUsingFallback] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'specs' | 'desc' | 'installment' | 'reviews'>('specs');
+  const [activeTab, setActiveTab] = useState<'specs' | 'desc' | 'reviews'>('specs');
   const [addedMessage, setAddedMessage] = useState(false);
-
-  // Installment Calculator State
-  const [installmentMonths, setInstallmentMonths] = useState<number>(12);
-  const [downPaymentPercent, setDownPaymentPercent] = useState<number>(30);
 
   // Review Form State
   const [reviewName, setReviewName] = useState('');
@@ -53,24 +60,62 @@ export const Product: React.FC = () => {
     isInCompare,
   } = useCart();
 
-  useEffect(() => {
+  const applyProductPayload = useCallback(
+    (payload: any, rawSlug: string) => {
+      if (payload?.product?.slug && payload.product.slug !== rawSlug) {
+        navigate(getCanonicalProductPath(payload.product), { replace: true });
+      }
+      setData(payload);
+      const colors = payload.product.colors || [];
+      setSelectedColor(colors.length > 0 ? colors[0] : '');
+      const initialImg = normalizePublicMediaUrl(
+        payload.product.thumbnail || (payload.product.images && payload.product.images[0]) || ''
+      );
+      setSelectedImage(initialImg);
+    },
+    [navigate]
+  );
+
+  const loadProduct = useCallback(async () => {
     if (!slug) return;
+    // Redirect legacy/alias slugs immediately to canonical product URL
+    if (isLegacyProductSlug(slug)) {
+      navigate(getCanonicalProductPath(slug), { replace: true });
+      return;
+    }
+
+    const canonicalSlug = resolveCanonicalProductSlug(slug);
     setLoading(true);
-    api
-      .getProduct(slug)
-      .then((res) => {
-        if (res.ok && res.product) {
-          setData(res);
-          const colors = res.product.colors || [];
-          if (colors.length > 0) setSelectedColor(colors[0]);
-          setSelectedImage(
-            res.product.thumbnail || (res.product.images && res.product.images[0]) || '/images/products/refrigerator.svg'
-          );
+    setUsingFallback(false);
+    try {
+      const res = await api.getProduct(canonicalSlug);
+      if (res && res.ok && res.product) {
+        applyProductPayload(res, slug);
+      } else {
+        const fb = getFallbackProductBySlug(canonicalSlug);
+        if (fb) {
+          applyProductPayload(fb, slug);
+          setUsingFallback(true);
+        } else {
+          setData(null);
         }
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [slug]);
+      }
+    } catch {
+      const fb = getFallbackProductBySlug(canonicalSlug);
+      if (fb) {
+        applyProductPayload(fb, slug);
+        setUsingFallback(true);
+      } else {
+        setData(null);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [slug, navigate, applyProductPayload]);
+
+  useEffect(() => {
+    void loadProduct();
+  }, [loadProduct]);
 
   const product = data?.product;
   const reviews = data?.reviews || [];
@@ -88,7 +133,7 @@ export const Product: React.FC = () => {
         path: `/shop?category=${product.category.slug}`,
       });
     }
-    crumbs.push({ name: product.name, path: `/product/${product.slug}` });
+    crumbs.push({ name: product.name, path: getCanonicalProductPath(product) });
 
     return [
       buildProductSchema(product, reviews),
@@ -107,24 +152,35 @@ export const Product: React.FC = () => {
 
   if (!product) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-2xl font-black text-slate-800 mb-3">محصول مورد نظر یافت نشد</h1>
-        <Link
-          to="/shop"
-          className="inline-block bg-primary text-white px-6 py-3 rounded-xl text-sm font-bold"
-        >
-          بازگشت به فروشگاه
-        </Link>
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
+        <SeoHead
+          title="محصول مورد نظر یافت نشد"
+          description="محصول درخواستی در کاتالوگ فروشگاه اینترنتی لوازم خانگی نودهی یافت نشد."
+          noindex
+        />
+        <h1 className="text-2xl font-black text-slate-800">محصول مورد نظر یافت نشد</h1>
+        <p className="text-xs sm:text-sm text-slate-500">
+          ممکن است نشانی محصول تغییر کرده باشد یا این مدل از کاتالوگ خارج شده باشد.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            to="/shop"
+            className="inline-block bg-primary text-white px-6 py-3 rounded-xl text-sm font-bold"
+          >
+            بازگشت به فروشگاه
+          </Link>
+          <Link
+            to="/"
+            className="inline-block bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-3 rounded-xl text-sm font-bold"
+          >
+            صفحه اصلی
+          </Link>
+        </div>
       </div>
     );
   }
 
   const discountPercent = calculateDiscountPercent(product.price, product.compare_price);
-  const installmentPlan = calculateInstallmentPlan(
-    product.price,
-    installmentMonths,
-    downPaymentPercent
-  );
   const wished = isInWishlist(product.id);
   const compared = isInCompare(product.id);
 
@@ -136,9 +192,9 @@ export const Product: React.FC = () => {
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!slug) return;
+    if (!product?.slug) return;
     try {
-      const res = await api.submitReview(slug, {
+      const res = await api.submitReview(product.slug, {
         author_name: reviewName,
         rating: reviewRating,
         title: reviewTitle,
@@ -171,9 +227,15 @@ export const Product: React.FC = () => {
     }
   };
 
-  const galleryImages = Array.from(
-    new Set([product.thumbnail, ...(product.images || [])].filter(Boolean))
+  const realGalleryImages = Array.from(
+    new Set(
+      [product.thumbnail, ...(product.images || [])]
+        .map((u) => normalizePublicMediaUrl(u))
+        .filter((u) => isRealProductPhoto(u))
+    )
   );
+  const canonicalPath = getCanonicalProductPath(product);
+  const ogImage = realGalleryImages[0] || STUDIO_MEDIA.kitchenFridge;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
@@ -181,13 +243,33 @@ export const Product: React.FC = () => {
         title={`خرید و قیمت ${product.name}`}
         description={
           product.short_description ||
-          `خرید آنلاین ${product.name} با گارانتی ${product.warranty || 'معتبر'}، ارسال سریع و شرایط اقساطی در فروشگاه نودهی.`
+          `بررسی مشخصات فنی و استعلام خرید ${product.name} در فروشگاه لوازم خانگی نودهی.`
         }
-        canonicalPath={`/product/${product.slug}`}
-        ogImage={product.thumbnail}
+        canonicalPath={canonicalPath}
+        ogImage={ogImage}
         ogType="product"
         schemas={seoSchemas}
       />
+
+      {usingFallback && (
+        <div
+          role="status"
+          className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs text-amber-900"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>اطلاعات این محصول از کاتالوگ محلی نمایش داده شده است.</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadProduct()}
+            className="inline-flex items-center gap-1.5 font-bold bg-white border border-amber-300 px-3 py-1.5 rounded-xl hover:bg-amber-100 shrink-0"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>تلاش مجدد</span>
+          </button>
+        </div>
+      )}
 
       {/* Breadcrumbs */}
       <nav aria-label="مسیر صفحه" className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
@@ -214,36 +296,36 @@ export const Product: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 shadow-xs">
         {/* Image Gallery */}
         <div className="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
-          <div className="aspect-square bg-slate-50 rounded-2xl p-4 sm:p-8 flex items-center justify-center relative border border-slate-100">
+          <div className="aspect-square bg-slate-50 rounded-2xl p-4 sm:p-6 flex items-center justify-center relative border border-slate-100 overflow-hidden">
             {discountPercent > 0 && (
-              <span className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-rose-600 text-white text-[11px] sm:text-xs font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl shadow-xs tabular-nums">
+              <span className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 bg-rose-600 text-white text-[11px] sm:text-xs font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl shadow-xs tabular-nums">
                 {discountPercent}٪ تخفیف ویژه
               </span>
             )}
-            <img
-              src={selectedImage || product.thumbnail || '/images/products/refrigerator.svg'}
+            <ProductImage
+              src={selectedImage || product.thumbnail}
               alt={product.name}
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = '/images/products/refrigerator.svg';
-              }}
-              className="w-full h-full object-contain max-h-64 sm:max-h-80"
+              brandName={product.brand?.name_fa}
+              categorySlug={product.category?.slug}
+              categoryName={product.category?.name_fa}
+              className="w-full h-full object-cover rounded-xl"
             />
           </div>
 
-          {galleryImages.length > 1 && (
+          {realGalleryImages.length > 1 && (
             <div className="flex items-center gap-3 overflow-x-auto pb-1">
-              {galleryImages.map((imgUrl: string, idx: number) => (
+              {realGalleryImages.map((imgUrl: string, idx: number) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setSelectedImage(imgUrl)}
-                  className={`w-16 h-16 rounded-xl bg-slate-50 p-2 border transition-all shrink-0 ${
+                  className={`w-16 h-16 rounded-xl bg-slate-50 p-1.5 border transition-all shrink-0 overflow-hidden ${
                     selectedImage === imgUrl
                       ? 'border-secondary ring-2 ring-secondary/20'
                       : 'border-slate-200 opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={imgUrl} alt="" className="w-full h-full object-contain" />
+                  <img src={imgUrl} alt="" className="w-full h-full object-cover rounded-lg" />
                 </button>
               ))}
             </div>
@@ -265,11 +347,6 @@ export const Product: React.FC = () => {
                 )}
                 <span>·</span>
                 <span className="font-mono">SKU: {product.sku}</span>
-                <span>·</span>
-                <span className="inline-flex items-center gap-1 text-amber-600 font-bold tabular-nums">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  {product.rating_cache || 4.8} ({reviews.length || product.reviews_count_cache || 1} دیدگاه)
-                </span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -360,15 +437,11 @@ export const Product: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700 pb-4 border-b border-slate-200/70">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-secondary shrink-0" />
-                <span>{product.warranty || '۲۴ ماه گارانتی شرکتی معتبر'}</span>
+                <span>{product.warranty || 'وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود'}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Truck className="w-4 h-4 text-primary shrink-0" />
-                <span>
-                  {product.is_ready_to_ship
-                    ? 'موجود در انبار · آماده ارسال فوری'
-                    : 'ارسال ظرف ۲ تا ۴ روز کاری'}
-                </span>
+                <span>شرایط و هزینه ارسال پیش از ثبت نهایی سفارش اعلام و هماهنگ می‌شود</span>
               </div>
             </div>
 
@@ -386,18 +459,6 @@ export const Product: React.FC = () => {
                     </span>
                     <span className="text-xs font-bold text-slate-600">تومان</span>
                   </div>
-                  {product.has_installment && (
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('installment')}
-                      className="text-[11px] font-bold text-secondary-dark hover:underline mt-1 flex items-center gap-1 tabular-nums"
-                    >
-                      <Calculator className="w-3.5 h-3.5" />
-                      <span>
-                        امکان خرید اقساطی از ماهیانه {formatPrice(installmentPlan.monthlyPayment)} تومان
-                      </span>
-                    </button>
-                  )}
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -459,13 +520,12 @@ export const Product: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs: Specs, Description, Installment Calculator, Reviews */}
+      {/* Tabs: Specs, Description, Reviews */}
       <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-8">
-        <div className="flex items-center gap-3 sm:gap-6 border-b border-slate-200 pb-3 sm:pb-4 mb-5 sm:mb-6 text-xs sm:text-sm font-bold overflow-x-auto no-scrollbar">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-6 border-b border-slate-200 pb-3 sm:pb-4 mb-5 sm:mb-6 text-xs sm:text-sm font-bold">
           {[
             { id: 'specs', label: 'مشخصات فنی' },
             { id: 'desc', label: 'نقد و بررسی تخصصی' },
-            { id: 'installment', label: 'محاسبه‌گر اقساط' },
             { id: 'reviews', label: `دیدگاه خریداران (${reviews.length})` },
           ].map((t) => (
             <button
@@ -475,7 +535,7 @@ export const Product: React.FC = () => {
               className={`pb-2 whitespace-nowrap transition-colors shrink-0 ${
                 activeTab === t.id
                   ? 'text-primary border-b-2 border-secondary font-black'
-                  : 'text-slate-400 hover:text-slate-700'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               {t.label}
@@ -501,98 +561,6 @@ export const Product: React.FC = () => {
         {activeTab === 'desc' && (
           <div className="text-sm text-slate-700 leading-loose space-y-4">
             <p>{product.description || product.short_description}</p>
-          </div>
-        )}
-
-        {activeTab === 'installment' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-6 space-y-5">
-              <h3 className="text-base font-black text-slate-900">
-                محاسبه‌گر آنلاین خرید اقساطی {product.name}
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                با انتخاب درصد پیش‌پرداخت و تعداد ماه‌های بازپرداخت، مبلغ دقیق هر قسط را مشاهده کنید.
-              </p>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-2">
-                  درصد پیش‌پرداخت: <span className="text-primary tabular-nums">{downPaymentPercent}٪</span>
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[20, 30, 40, 50].map((pct) => (
-                    <button
-                      key={pct}
-                      type="button"
-                      onClick={() => setDownPaymentPercent(pct)}
-                      className={`py-2.5 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
-                        downPaymentPercent === pct
-                          ? 'bg-primary text-white border-primary'
-                          : 'bg-slate-50 border-slate-200 text-slate-700'
-                      }`}
-                    >
-                      {pct}٪ پیش‌پرداخت
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-2">
-                  مدت بازپرداخت: <span className="text-primary tabular-nums">{installmentMonths} ماه</span>
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[6, 12, 18, 24].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setInstallmentMonths(m)}
-                      className={`py-2.5 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
-                        installmentMonths === m
-                          ? 'bg-secondary text-white border-secondary'
-                          : 'bg-slate-50 border-slate-200 text-slate-700'
-                      }`}
-                    >
-                      {m} ماهه
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-3 text-xs">
-              <div className="flex justify-between py-2 border-b border-slate-200/70">
-                <span className="text-slate-500">قیمت نقدی کالا:</span>
-                <span className="font-bold text-slate-800 tabular-nums">
-                  {formatPrice(product.price)} تومان
-                </span>
-              </div>
-              <div className="flex justify-between py-2 border-b border-slate-200/70">
-                <span className="text-slate-500">مبلغ پیش‌پرداخت ({downPaymentPercent}٪):</span>
-                <span className="font-bold text-primary tabular-nums">
-                  {formatPrice(installmentPlan.downPayment)} تومان
-                </span>
-              </div>
-              <div className="flex justify-between py-2 border-b border-slate-200/70">
-                <span className="text-slate-500">مبلغ هر قسط ({installmentMonths} ماه):</span>
-                <span className="text-base font-black text-secondary-dark tabular-nums">
-                  {formatPrice(installmentPlan.monthlyPayment)} تومان
-                </span>
-              </div>
-              <div className="flex justify-between py-2">
-                <span className="text-slate-500">مجموع کل بازپرداخت:</span>
-                <span className="font-bold text-slate-700 tabular-nums">
-                  {formatPrice(installmentPlan.totalPayable)} تومان
-                </span>
-              </div>
-              <div className="pt-2">
-                <Link
-                  to="/loyalty"
-                  className="block w-full text-center bg-primary hover:bg-primary-light text-white font-bold py-3 rounded-xl transition-colors"
-                >
-                  مشاهده مدارک و ثبت درخواست خرید اقساطی
-                </Link>
-              </div>
-            </div>
           </div>
         )}
 

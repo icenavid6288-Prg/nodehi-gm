@@ -35,6 +35,23 @@ export function formatDate(dateInput?: string | Date | null): string {
   }
 }
 
+export function estimateReadTimeMinutes(text?: string | null, fallbackMinutes = 1): number {
+  if (!text || typeof text !== 'string') return Math.max(1, Math.round(fallbackMinutes));
+  const plain = text
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[#*_`>\-\[\]()]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!plain) return Math.max(1, Math.round(fallbackMinutes));
+  const words = plain.split(' ').filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 180));
+}
+
+export function estimatePersianReadTime(text?: string | null, fallbackMinutes = 1): string {
+  const minutes = estimateReadTimeMinutes(text, fallbackMinutes);
+  return `${toPersianDigits(minutes)} دقیقه مطالعه`;
+}
+
 export function getOrderStatusLabel(status?: string): { label: string; color: string } {
   switch ((status || '').toUpperCase()) {
     case 'PENDING':
@@ -42,11 +59,11 @@ export function getOrderStatusLabel(status?: string): { label: string; color: st
     case 'PROCESSING':
       return { label: 'در حال پردازش و آماده‌سازی', color: 'bg-blue-100 text-blue-800' };
     case 'SHIPPED':
-      return { label: 'تحویل به باربری / ارسال شده', color: 'bg-purple-100 text-purple-800' };
+      return { label: 'تحویل به باربری / ارسال‌شده', color: 'bg-purple-100 text-purple-800' };
     case 'DELIVERED':
-      return { label: 'تحویل شده به مشتری', color: 'bg-emerald-100 text-emerald-800' };
+      return { label: 'تحویل‌شده به مشتری', color: 'bg-emerald-100 text-emerald-800' };
     case 'CANCELLED':
-      return { label: 'لغو شده', color: 'bg-rose-100 text-rose-800' };
+      return { label: 'لغوشده', color: 'bg-rose-100 text-rose-800' };
     default:
       return { label: status || 'در حال بررسی', color: 'bg-slate-100 text-slate-700' };
   }

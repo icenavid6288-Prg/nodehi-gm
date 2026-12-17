@@ -28,14 +28,14 @@ const CATEGORY_ICONS = {
 };
 
 const CATEGORY_SVG_CONFIG = {
-  refrigerator: { title: 'یخچال و ساید بای ساید', subtitle: 'Twin Cooling Inverter', color1: '#0F2A43', color2: '#12B5A5' },
-  washer: { title: 'ماشین لباسشویی هوشمند', subtitle: 'EcoSilence Direct Drive', color1: '#1E293B', color2: '#0EA5E9' },
-  dishwasher: { title: 'ماشین ظرفشویی ۱۴ نفره', subtitle: 'Zeolith Crystal Dry', color1: '#0F172A', color2: '#3B82F6' },
-  tv: { title: 'تلویزیون هوشمند 4K OLED', subtitle: '120Hz Cinema Display', color1: '#111827', color2: '#6366F1' },
+  refrigerator: { title: 'یخچال و ساید بای ساید', subtitle: 'Inverter Cooling Appliances', color1: '#0F2A43', color2: '#12B5A5' },
+  washer: { title: 'ماشین لباسشویی هوشمند', subtitle: 'Front-Load Inverter Series', color1: '#1E293B', color2: '#0EA5E9' },
+  dishwasher: { title: 'ماشین ظرفشویی ۱۴ نفره', subtitle: 'Multi-Rack Efficient Wash', color1: '#0F172A', color2: '#3B82F6' },
+  tv: { title: 'تلویزیون هوشمند 4K', subtitle: '120Hz Smart Cinema Display', color1: '#111827', color2: '#6366F1' },
   'air-conditioner': { title: 'کولر گازی دوال اینورتر', subtitle: 'Ultra Quiet Cooling', color1: '#064E3B', color2: '#10B981' },
   vacuum: { title: 'جاروبرقی فوق‌کم‌صدا', subtitle: 'HEPA 13 Pro Filtration', color1: '#31102F', color2: '#E11D48' },
-  oven: { title: 'فر توکار و اجاق صفحه‌ای', subtitle: 'Chef Convection Series', color1: '#431407', color2: '#EA580C' },
-  'small-appliance': { title: 'اسپرسوساز و هواپز دیجیتال', subtitle: 'Barista Pro Series', color1: '#1C1917', color2: '#D97706' },
+  oven: { title: 'فر توکار و اجاق صفحه‌ای', subtitle: 'Kitchen Built-In Series', color1: '#431407', color2: '#EA580C' },
+  'small-appliance': { title: 'اسپرسوساز و هواپز دیجیتال', subtitle: 'Countertop Kitchen Series', color1: '#1C1917', color2: '#D97706' },
 };
 
 function generateCategoryIllustration(slug) {
@@ -123,7 +123,7 @@ function generateCategoryIllustration(slug) {
 function generateCategorySvg(slug) {
   const cfg = CATEGORY_SVG_CONFIG[slug] || {
     title: 'لوازم خانگی نودهی',
-    subtitle: 'Original Home Appliances',
+    subtitle: 'Home Appliances Catalog',
     color1: '#0F2A43',
     color2: '#12B5A5',
   };
@@ -149,7 +149,7 @@ function generateCategorySvg(slug) {
 }
 
 const EMBEDDED_CATEGORIES = [
-  { slug: 'refrigerator', name: 'یخچال و ساید بای ساید', nameEn: 'Refrigerator', description: 'انواع یخچال و ساید بای ساید اینورتر با گارانتی معتبر' },
+  { slug: 'refrigerator', name: 'یخچال و ساید بای ساید', nameEn: 'Refrigerator', description: 'انواع یخچال و ساید بای ساید اینورتر با مشخصات کاتالوگ' },
   { slug: 'washer', name: 'ماشین لباسشویی', nameEn: 'Washing Machine', description: 'ماشین‌های لباسشویی اتوماتیک درب از جلو کم‌مصرف و بی‌صدا' },
   { slug: 'dishwasher', name: 'ماشین ظرفشویی', nameEn: 'Dishwasher', description: 'ماشین ظرفشویی مبله و رومیزی با رده انرژی A+++' },
   { slug: 'tv', name: 'تلویزیون و صوتی', nameEn: 'TV & Audio', description: 'تلویزیون‌های هوشمند 4K و سیستم‌های صوتی خانگی' },
@@ -168,6 +168,7 @@ const EMBEDDED_BRANDS = [
   { slug: 'philips', name: 'فیلیپس', nameEn: 'Philips', origin: 'هلند', description: 'تخصص برتر در لوازم خرد آشپزخانه و نظافت' },
   { slug: 'panasonic', name: 'پاناسونیک', nameEn: 'Panasonic', origin: 'ژاپن', description: 'دقت ژاپنی و کیفیت ماندگار' },
   { slug: 'sony', name: 'سونی', nameEn: 'Sony', origin: 'ژاپن', description: 'استاندارد مرجع کیفیت تصویر و سیستم‌های تصویری' },
+  { slug: 'delonghi', name: 'دلونگی', nameEn: "De'Longhi", origin: 'ایتالیا', description: 'تخصص ایتالیایی در اسپرسوساز و لوازم خرد آشپزخانه' },
 ];
 
 const EMBEDDED_PRODUCTS = [
@@ -179,10 +180,10 @@ const EMBEDDED_PRODUCTS = [
     price: 89000000,
     compareAtPrice: 94000000,
     stock: 12,
-    thumbnail: '/src/assets/images/hero_modern_kitchen_1794039281589.jpg',
+    thumbnail: '/images/studio/kitchen-fridge.jpg',
     shortDescription: 'یخچال ساید بای ساید ۳۰ فوت با کمپرسور اینورتر دیجیتال و سیستم سرمایش دوگانه Twin Cooling',
     description: 'یخچال ساید بای ساید سامسونگ مدل RS68 با گنجایش ۶۶۸ لیتر، قابلیت اتصال به آب شهری، یخ‌ساز اتوماتیک باریک و فناوری SpaceMax برای حداکثر فضای داخلی.',
-    attributes: { color: 'استیل دودی', energyRating: 'A++', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 24 },
+    attributes: { color: 'استیل دودی', energyRating: 'A++', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 24 },
     specs: [{ label: 'ظرفیت', value: '۳۰ فوت (۶۶۸ لیتر)' }, { label: 'نوع کمپرسور', value: 'اینورتر دیجیتال' }, { label: 'یخ‌ساز و آبریز', value: 'اتوماتیک متصل به آب شهری' }],
     highlights: ['سیستم خنک‌کننده دوقلو Twin Cooling Plus', 'فناوری SpaceMax', 'گارانتی ۱۰ ساله کمپرسور'],
     rating: 4.9,
@@ -198,7 +199,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 8,
     shortDescription: 'یخچال و فریزر دوقلو ال‌جی با موتور اینورتر خطی، بدون برفک و کشوی حفظ رطوبت Moist Balance Crisper',
     description: 'دوقلوی محبوب ال‌جی با ۴۰ فوت فضای خالص ذخیره‌سازی، جریان هوای چندگانه Multi Air Flow و فیلتر بهداشتی هوای داخل کابین.',
-    attributes: { color: 'نقره‌ای پلاتینیوم', energyRating: 'A+++', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 24 },
+    attributes: { color: 'نقره‌ای پلاتینیوم', energyRating: 'A+++', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 24 },
     specs: [{ label: 'ظرفیت کل', value: '۴۰ فوت (۷۵۰ لیتر)' }, { label: 'موتور', value: 'Smart Inverter' }, { label: 'سیستم تهویه', value: 'Multi Air Flow' }],
     highlights: ['بدون برفک نوفراست', 'کمپرسور کم‌صدا', 'روشنایی یکنواخت LED'],
     rating: 4.8,
@@ -214,7 +215,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 15,
     shortDescription: 'ساید بای ساید با طراحی مدرن درب سوم Food Show Case و کمپرسور نسل جدید پربازده اینورتر دیجیتال',
     description: 'مجهز به فیلتر تصفیه هوای نانو سیلور، سیستم کنترل سرمایش هوشمند Smart Cooling و سامانه گردش هوای سه‌بعدی.',
-    attributes: { color: 'سفید متالیک', energyRating: 'A+', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 24 },
+    attributes: { color: 'سفید متالیک', energyRating: 'A+', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 24 },
     specs: [{ label: 'ظرفیت', value: '۲۷ فوت' }, { label: 'بار خانگی', value: 'دارد (درب سوم)' }, { label: 'فیلتر بوگیر', value: 'نانو کربن دوگانه' }],
     highlights: ['سامانه سرمایش سریع Super Cool', 'گارانتی ۱۲۴ ماهه کمپرسور', 'طراحی ارگونومیک ایرانی'],
     rating: 4.7,
@@ -228,10 +229,10 @@ const EMBEDDED_PRODUCTS = [
     price: 49500000,
     compareAtPrice: 53000000,
     stock: 10,
-    thumbnail: '/src/assets/images/hero_laundry_suite_1794039282738.jpg',
+    thumbnail: '/images/studio/laundry-washer.jpg',
     shortDescription: 'لباسشویی ۹ کیلویی بوش ساخت آلمان با موتور EcoSilence Drive و فناوری ضدلرزش AntiVibration',
     description: 'لباسشویی فوق‌کم‌صدا با چرخش ۱۶۰۰ دور در دقیقه، سنسور هوشمند تشخیص وزن ActiveWater Plus و برنامه شستشوی آلرژی‌پلاس.',
-    attributes: { color: 'سفید', energyRating: 'A+++', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 36 },
+    attributes: { color: 'سفید', energyRating: 'A+++', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 36 },
     specs: [{ label: 'ظرفیت دیگ', value: '۹ کیلوگرم' }, { label: 'سرعت چرخش', value: '۱۶۰۰ دور در دقیقه' }, { label: 'کشور سازنده', value: 'آلمان' }],
     highlights: ['موتور بی‌صدا EcoSilence Drive', 'فناوری VarioDrum مراقبت از الیاف', 'برنامه ضدچروک'],
     rating: 5.0,
@@ -247,7 +248,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 14,
     shortDescription: 'لباسشویی ۸ کیلویی ال‌جی با هوش مصنوعی AI DD و فناوری بخارشوی ضدآلرژی Steam',
     description: 'موتور دایرکت درایو بدون تسمه با ۱۴ برنامه شستشو، قابلیت اضافه کردن لباس حین کار Add Item و اتصال Wi-Fi از طریق ThinQ.',
-    attributes: { color: 'نقره‌ای', energyRating: 'A+++', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 24 },
+    attributes: { color: 'نقره‌ای', energyRating: 'A+++', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 24 },
     specs: [{ label: 'ظرفیت', value: '۸ کیلوگرم' }, { label: 'سرعت چرخش', value: '۱۴۰۰ دور در دقیقه' }, { label: 'فناوری هوش مصنوعی', value: 'AI DD' }],
     highlights: ['فناوری بخارشوی Steam', 'موتور بدون تسمه Direct Drive', 'سیستم عیب‌یابی هوشمند'],
     rating: 4.8,
@@ -263,7 +264,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 18,
     shortDescription: 'لباسشویی اینورتر دایرکت درایو دوو با دیگ الماسه نسل جدید و سیستم حباب‌ساز نانو ایربابل',
     description: 'لباسشویی اقتصادی و باکیفیت دوو با محفظه شستشوی زمردی، سیستم چرخش آب ۱۴۰۰ دور و هیتر سرامیکی مقاوم در برابر رسوب.',
-    attributes: { color: 'سفید', energyRating: 'A+++', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 24 },
+    attributes: { color: 'سفید', energyRating: 'A+++', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 24 },
     specs: [{ label: 'ظرفیت', value: '۸ کیلوگرم' }, { label: 'موتور', value: 'دایرکت درایو ۱۴۰۰ دور' }, { label: 'حباب‌ساز', value: 'Air Bubble' }],
     highlights: ['۱۴ برنامه متنوع شستشو', 'شستشوی سریع ۱۹ دقیقه‌ای', 'موتور ۱۰ سال ضمانت'],
     rating: 4.7,
@@ -279,7 +280,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 6,
     shortDescription: 'ماشین ظرفشویی ۳ سبده بوش آلمان با خشک‌کن زئولیت Zeolith و بازوی شستشوی چندجهته',
     description: 'برترین مدل ظرفشویی بوش با مصرف آب تنها ۹.۵ لیتر در هر چرخه، سیستم فوق‌کم‌صدا ۴۳ دسی‌بل و سبدهای قابل تنظیم VarioFlex Pro.',
-    attributes: { color: 'استیل ضدلک', energyRating: 'A+++', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 36 },
+    attributes: { color: 'استیل ضدلک', energyRating: 'A+++', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 36 },
     specs: [{ label: 'ظرفیت', value: '۱۴ نفره (۳ سبد)' }, { label: 'فناوری خشک‌کن', value: 'سنگ زئولیت طبیعی' }, { label: 'میزان صدا', value: '۴۳ دسی‌بل' }],
     highlights: ['خشک‌کن زئولیت با درخشش کریستال‌ها', 'سبد قاشق و چنگال مجزا', 'ساخت کشور آلمان'],
     rating: 5.0,
@@ -295,7 +296,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 9,
     shortDescription: 'ظرفشویی توربو اینورتر ال‌جی با فناوری QuadWash و اسپری آب از چهار زاویه مختلف',
     description: 'مجهز به موتور Inverter Direct Drive، سیستم شستشوی دو منطقه‌ای Dual Zone برای شستشوی همزمان ظروف حساس و قابلمه‌ها.',
-    attributes: { color: 'نقره‌ای تیتانیوم', energyRating: 'A+++', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 24 },
+    attributes: { color: 'نقره‌ای تیتانیوم', energyRating: 'A+++', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 24 },
     specs: [{ label: 'ظرفیت', value: '۱۴ نفره' }, { label: 'فناوری شستشو', value: 'QuadWash چهار بازویی' }, { label: 'موتور', value: 'Inverter Direct Drive' }],
     highlights: ['بازوی چهارگانه شستشوی کامل', 'سیستم کم‌صدا ۴۶ دسی‌بل', 'قابلیت دانلود برنامه‌های جدید'],
     rating: 4.8,
@@ -309,10 +310,10 @@ const EMBEDDED_PRODUCTS = [
     price: 76000000,
     compareAtPrice: 81000000,
     stock: 7,
-    thumbnail: '/src/assets/images/showcase_smart_tv_1794039283603.jpg',
+    thumbnail: '/images/studio/living-smart-tv.jpg',
     shortDescription: 'تلویزیون ۶۵ اینچ سونی با پنل Full Array LED، پردازنده X1 4K HDR و رفرش‌ریت ۱۲۰ هرتز مخصوص بازی و فیلم',
     description: 'مجهز به سیستم صوتی دالبی اتموس، سیستم‌عامل گوگل تی‌وی Google TV و سازگاری کامل با کنسول‌های بازی پلی‌استیشن ۵.',
-    attributes: { color: 'مشکی کرومی', energyRating: 'A', inverter: false, installmentAvailable: true, readyToShip: true, warrantyMonths: 18 },
+    attributes: { color: 'مشکی کرومی', energyRating: 'A', inverter: false, installmentAvailable: false, readyToShip: true, warrantyMonths: 18 },
     specs: [{ label: 'اندازه صفحه', value: '۶۵ اینچ 4K' }, { label: 'نرخ نوسازی', value: '۱۲۰ هرتز واقعی' }, { label: 'سیستم‌عامل', value: 'Google TV' }],
     highlights: ['نور پس‌زمینه Full Array LED', 'پورت HDMI 2.1 با VRR و ALLM', 'کیفیت تصویر سینمایی سونی'],
     rating: 4.9,
@@ -328,7 +329,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 16,
     shortDescription: 'تلویزیون کریستال ۵۵ اینچ سامسونگ با طراحی باریک AirSlim، کیفیت رنگ Dynamic Crystal Color و سیستم تایزن',
     description: 'وضوح تصویر 4K UHD، ریموت کنترل خورشیدی شارژی SolarCell، پشتیبانی از دستیار صوتی و امکان اتصال آسان به گوشی‌های هوشمند.',
-    attributes: { color: 'مشکی باریک', energyRating: 'A+', inverter: false, installmentAvailable: true, readyToShip: true, warrantyMonths: 18 },
+    attributes: { color: 'مشکی باریک', energyRating: 'A+', inverter: false, installmentAvailable: false, readyToShip: true, warrantyMonths: 18 },
     specs: [{ label: 'اندازه', value: '۵۵ اینچ' }, { label: 'پردازنده', value: 'Crystal Processor 4K' }, { label: 'طراحی', value: 'AirSlim فوق‌باریک' }],
     highlights: ['رنگ‌های زنده Dynamic Crystal', 'ریموت خورشیدی سازگار با محیط‌زیست', 'سیستم‌عامل تایزن هوشمند'],
     rating: 4.7,
@@ -344,7 +345,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 5,
     shortDescription: 'اسپلیت ۲۴۰۰۰ سرد و گرم ال‌جی با پنل شیشه‌ای مشکی آینه‌ای، کمپرسور دوال اینورتر و فیلتر یونایزر پلاسماستر',
     description: 'کاهش مصرف برق تا ۷۰٪ و خنک‌کنندگی ۴۰٪ سریع‌تر با تکنولوژی Dual Inverter و کنترل از راه دور از طریق Wi-Fi و اپلیکیشن ThinQ.',
-    attributes: { color: 'مشکی آینه‌ای', energyRating: 'A+++', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 60 },
+    attributes: { color: 'مشکی آینه‌ای', energyRating: 'A+++', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 60 },
     specs: [{ label: 'ظرفیت', value: '۲۴۰۰۰ BTU/h' }, { label: 'نوع عملکرد', value: 'سرمایش و گرمایش' }, { label: 'نوع گاز', value: 'R410a دوستدار محیط‌زیست' }],
     highlights: ['پنل شیشه‌ای لوکس آرت‌کول', 'کمپرسور دوال اینورتر با ۱۰ سال گارانتی', 'فیلتر پلاسمایی استریل هوا'],
     rating: 4.9,
@@ -360,7 +361,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 8,
     shortDescription: 'کولر گازی ۱۸۰۰۰ سامسونگ با فناوری خنک‌کنندگی بدون باد مستقیم WindFree از طریق ۲۳۰۰۰ میکرو حفره',
     description: 'جلوگیری از احساس ناخوشایند باد سرد مستقیم، سیستم فیلتر بهداشتی Tri-Care و کمپرسور دیجیتال اینورتر بیست و سه هزار میکرو هول.',
-    attributes: { color: 'سفید مات', energyRating: 'A++', inverter: true, installmentAvailable: true, readyToShip: true, warrantyMonths: 60 },
+    attributes: { color: 'سفید مات', energyRating: 'A++', inverter: true, installmentAvailable: false, readyToShip: true, warrantyMonths: 60 },
     specs: [{ label: 'ظرفیت', value: '۱۸۰۰۰ BTU/h' }, { label: 'فناوری منحصربه‌فرد', value: 'WindFree بدون باد مستقیم' }, { label: 'کمپرسور', value: 'Digital Inverter Boost' }],
     highlights: ['هوای خنک بدون باد آزاردهنده', 'مصرف انرژی تا ۷۷٪ کمتر در حالت ویندفری', 'فیلتر تصفیه ذرات معلق'],
     rating: 4.8,
@@ -376,7 +377,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 25,
     shortDescription: 'پرفروش‌ترین جاروبرقی فیلیپس با قدرت مکش ۵۰۰ وات واقعی، فیلتر بهداشتی HEPA 13 و پارویی توربو براش',
     description: 'مجهز به لوله تلسکوپی آلومینیومی، کیسه ۴ لیتری s-bag با دوام طولانی و سیم‌جمع‌کن خودکار با شعاع عملکرد ۱۰ متر.',
-    attributes: { color: 'زرشکی متالیک', energyRating: 'A', inverter: false, installmentAvailable: true, readyToShip: true, warrantyMonths: 24 },
+    attributes: { color: 'زرشکی متالیک', energyRating: 'A', inverter: false, installmentAvailable: false, readyToShip: true, warrantyMonths: 24 },
     specs: [{ label: 'توان موتور', value: '۲۲۰۰ وات' }, { label: 'قدرت مکش', value: '۵۰۰ وات' }, { label: 'نوع فیلتر', value: 'HEPA 13 ضدآلرژی' }],
     highlights: ['پارویی ویژه TriActive و توربو برای فرش و موی حیوانات', 'کیسه با گنجایش ۴ لیتر', 'فیلتراسیون ۹۹.۹۵٪ گرد و غبار'],
     rating: 4.9,
@@ -392,7 +393,7 @@ const EMBEDDED_PRODUCTS = [
     stock: 20,
     shortDescription: 'جاروبرقی ۲۲۰۰ وات بوش ساخت آلمان با کیسه ۵ لیتری XXL و فناوری QuattroPower برای حداکثر مکش با کمترین مصرف',
     description: 'بدنه مشکی طلایی مات با پوشش ضدخش، سیم بلند ۱۵ متری با شعاع عمل گسترده و فیلتر بهداشتی قابل شستشوی اولترا هپا.',
-    attributes: { color: 'مشکی طلایی', energyRating: 'A', inverter: false, installmentAvailable: true, readyToShip: true, warrantyMonths: 36 },
+    attributes: { color: 'مشکی طلایی', energyRating: 'A', inverter: false, installmentAvailable: false, readyToShip: true, warrantyMonths: 36 },
     specs: [{ label: 'توان', value: '۲۲۰۰ وات' }, { label: 'شعاع کارکرد', value: '۱۵ متر' }, { label: 'کشور سازنده', value: 'آلمان' }],
     highlights: ['کیسه فوق‌العاده جادار ۵ لیتری', 'سیستم PowerProtect با مکش پایدار در کیسه پر', 'ساخت کشور آلمان'],
     rating: 4.9,
@@ -406,10 +407,10 @@ const EMBEDDED_PRODUCTS = [
     price: 8900000,
     compareAtPrice: 9700000,
     stock: 30,
-    thumbnail: '/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg',
+    thumbnail: '/images/studio/kitchen-airfryer.jpg',
     shortDescription: 'هواپز و سرخ‌کن بدون روغن فیلیپس سایز XL با تکنولوژی Rapid Air و صفحه نمایش لمسی با ۷ برنامه پخت آماده',
     description: 'کاهش ۹۰ درصدی مصرف روغن با پخت یکنواخت و ترد. سبد نچسب قابل شستشو در ماشین ظرفشویی و قابلیت گرم‌نگه‌دارنده خودکار.',
-    attributes: { color: 'مشکی براق', energyRating: 'A', inverter: false, installmentAvailable: true, readyToShip: true, warrantyMonths: 24 },
+    attributes: { color: 'مشکی براق', energyRating: 'A', inverter: false, installmentAvailable: false, readyToShip: true, warrantyMonths: 24 },
     specs: [{ label: 'ظرفیت سبد', value: '۶.۲ لیتر (۱.۲ کیلوگرم سیب‌زمینی)' }, { label: 'توان مصرفی', value: '۲۰۰۰ وات' }, { label: 'تعداد برنامه‌های پیش‌فرض', value: '۷ برنامه لمسی' }],
     highlights: ['فناوری گردش هوای داغ Rapid Air', 'پخت سریع مرغ کامل و سبزیجات', 'شستشوی آسان قطعات'],
     rating: 4.9,
@@ -419,14 +420,14 @@ const EMBEDDED_PRODUCTS = [
     name: 'اسپرسوساز دلونگی مدل ددیکا EC685 پمپ ۱۵ بار',
     slug: 'delonghi-espresso-machine-dedica-ec685',
     category: 'small-appliance',
-    brand: 'philips',
+    brand: 'delonghi',
     price: 10400000,
     compareAtPrice: 11200000,
     stock: 22,
-    thumbnail: '/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg',
+    thumbnail: '',
     shortDescription: 'اسپرسوساز نیمه‌صنعتی باریک دلونگی با پمپ ۱۵ بار ایتالیایی، نازل بخار حرفه‌ای کاپوچینو و سیستم حرارتی ترموبلاک',
     description: 'بدنه استیل ضدزنگ با عرض کم ۱۵ سانتی‌متر برای هر نوع آشپزخانه، امکان تهیه اسپرسو تک و دبل، لاته و کاپوچینوی خامه‌ای.',
-    attributes: { color: 'استیل مات', energyRating: 'A', inverter: false, installmentAvailable: true, readyToShip: true, warrantyMonths: 24 },
+    attributes: { color: 'استیل مات', energyRating: 'A', inverter: false, installmentAvailable: false, readyToShip: true, warrantyMonths: 24 },
     specs: [{ label: 'فشار بخار', value: '۱۵ بار ایتالیایی' }, { label: 'سیستم گرمایشی', value: 'Thermblock سریع ۴۰ ثانیه‌ای' }, { label: 'عرض دستگاه', value: '۱۵ سانتی‌متر فوق‌باریک' }],
     highlights: ['نازل بخار قابل تنظیم برای فوم شیر غلیظ', 'قابلیت استفاده از پودر قهوه و پد ESE', 'سینی دو طبقه برای ماگ بلند'],
     rating: 4.8,
@@ -453,14 +454,53 @@ function normalizeSitemapDate(input, fallback) {
   return fallback;
 }
 
-export function buildSitemapPayload(products = [], categories = [], articles = [], baseUrl = 'https://nodehi.ir', brands = []) {
-  const cleanBase = (baseUrl || 'https://nodehi.ir').replace(/\/+$/, '');
+const LEGACY_STUDIO_MAP = {
+  '/src/assets/images/hero_modern_kitchen_1794039281589.jpg': '/images/studio/kitchen-fridge.jpg',
+  '/src/assets/images/hero_laundry_suite_1794039282738.jpg': '/images/studio/laundry-washer.jpg',
+  '/src/assets/images/showcase_smart_tv_1794039283603.jpg': '/images/studio/living-smart-tv.jpg',
+  '/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg': '/images/studio/kitchen-airfryer.jpg',
+};
+
+function normalizePublicMediaPath(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  if (LEGACY_STUDIO_MAP[val]) return LEGACY_STUDIO_MAP[val];
+  if (val.includes('/src/assets/images/')) return '';
+  return val;
+}
+
+function isRealStudioPhoto(raw) {
+  const val = normalizePublicMediaPath(raw);
+  if (!val) return false;
+  if (val.startsWith('/images/products/') && val.endsWith('.svg')) return false;
+  if (val === '/icon.svg' || val === '/og-default.svg') return false;
+  return true;
+}
+
+export function buildSitemapPayload(products = [], categories = [], articles = [], baseUrl = 'https://noudalife.ir', brands = []) {
+  const cleanBase = (baseUrl || 'https://noudalife.ir').replace(/\/+$/, '');
   const today = new Date().toISOString().slice(0, 10);
 
   const activeProducts = (products || []).filter((p) => p && p.slug && p.is_active !== false);
   const publishedArticles = (articles || []).filter((a) => a && a.slug && a.is_published !== false);
-  const validCategories = (categories || []).filter((c) => c && c.slug);
-  const validBrands = (brands || []).filter((b) => b && b.slug);
+
+  const productCategorySlugs = new Set(
+    activeProducts.map((p) => p.category_slug || p.category?.slug || p.category).filter(Boolean)
+  );
+  const productBrandSlugs = new Set(
+    activeProducts.map((p) => p.brand_slug || p.brand?.slug || p.brand).filter(Boolean)
+  );
+
+  const validCategories = (categories || []).filter((c) => {
+    if (!c || !c.slug) return false;
+    if (typeof c.products_count === 'number') return c.products_count > 0;
+    return activeProducts.length === 0 || productCategorySlugs.has(c.slug);
+  });
+  const validBrands = (brands || []).filter((b) => {
+    if (!b || !b.slug) return false;
+    if (typeof b.products_count === 'number') return b.products_count > 0;
+    return activeProducts.length === 0 || productBrandSlugs.has(b.slug);
+  });
 
   const allDates = [
     today,
@@ -474,7 +514,7 @@ export function buildSitemapPayload(products = [], categories = [], articles = [
     { loc: '/shop', priority: '0.9', changefreq: 'daily', title: 'فروشگاه محصولات' },
     { loc: '/blog', priority: '0.8', changefreq: 'daily', title: 'مجله تخصصی نودهی' },
     { loc: '/guides', priority: '0.8', changefreq: 'weekly', title: 'راهنمای خرید هوشمند' },
-    { loc: '/loyalty', priority: '0.8', changefreq: 'weekly', title: 'خرید اقساطی و باشگاه مشتریان' },
+    { loc: '/loyalty', priority: '0.5', changefreq: 'monthly', title: 'خرید اقساطی (به‌زودی)' },
     { loc: '/faq', priority: '0.7', changefreq: 'monthly', title: 'سوالات متداول' },
     { loc: '/track', priority: '0.6', changefreq: 'monthly', title: 'پیگیری سفارش' },
     { loc: '/about', priority: '0.6', changefreq: 'monthly', title: 'درباره نودهی' },
@@ -519,14 +559,21 @@ export function buildSitemapPayload(products = [], categories = [], articles = [
     });
   }
 
+  const usedProductImages = new Set();
   const sortedProducts = [...activeProducts].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
   for (const p of sortedProducts) {
     const rawImg = p.thumbnail || (Array.isArray(p.images) && p.images[0]) || '';
-    const imgLoc = rawImg
-      ? /^https?:\/\//i.test(rawImg)
-        ? rawImg
-        : `${cleanBase}${rawImg.startsWith('/') ? '' : '/'}${rawImg}`
-      : '';
+    const normalizedImg = normalizePublicMediaPath(rawImg);
+    let imgLoc = '';
+    if (isRealStudioPhoto(normalizedImg)) {
+      const candidate = /^https?:\/\//i.test(normalizedImg)
+        ? normalizedImg
+        : `${cleanBase}${normalizedImg.startsWith('/') ? '' : '/'}${normalizedImg}`;
+      if (!usedProductImages.has(candidate)) {
+        usedProductImages.add(candidate);
+        imgLoc = candidate;
+      }
+    }
     items.push({
       loc: `${cleanBase}/product/${encodeURIComponent(p.slug)}`,
       lastmod: normalizeSitemapDate(p.updated_at || p.created_at, today),
@@ -541,8 +588,8 @@ export function buildSitemapPayload(products = [], categories = [], articles = [
 
   const sortedArticles = [...publishedArticles].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
   for (const a of sortedArticles) {
-    const rawImg = a.cover_image || '';
-    const imgLoc = rawImg
+    const rawImg = normalizePublicMediaPath(a.cover_image || '');
+    const imgLoc = isRealStudioPhoto(rawImg)
       ? /^https?:\/\//i.test(rawImg)
         ? rawImg
         : `${cleanBase}${rawImg.startsWith('/') ? '' : '/'}${rawImg}`
@@ -584,7 +631,7 @@ export function buildSitemapPayload(products = [], categories = [], articles = [
   };
 }
 
-export function generateSitemapXml(products, categories, articles, baseUrl = 'https://nodehi.ir', brands = []) {
+export function generateSitemapXml(products, categories, articles, baseUrl = 'https://noudalife.ir', brands = []) {
   return buildSitemapPayload(products, categories, articles, baseUrl, brands).xml;
 }
 
@@ -612,16 +659,15 @@ export function seedMongoCollections({ forceReset = false } = {}) {
     }
   }
 
-  // Copy generated studio photography into public/src/assets/images so both dev and production serve them
-  const studioSrc = join(root, 'src', 'assets', 'images');
-  if (existsSync(studioSrc)) {
+  // Copy studio photography into public/images/studio so both dev and production serve clean public paths
+  const studioPublicSrc = join(root, 'public', 'images', 'studio');
+  if (existsSync(studioPublicSrc)) {
     for (const targetStudio of [
-      join(root, 'public', 'src', 'assets', 'images'),
-      join(root, 'backend', 'public', 'src', 'assets', 'images'),
-      join(root, 'frontend', 'public', 'src', 'assets', 'images'),
+      join(root, 'backend', 'public', 'images', 'studio'),
+      join(root, 'frontend', 'public', 'images', 'studio'),
     ]) {
       mkdirSync(targetStudio, { recursive: true });
-      cpSync(studioSrc, targetStudio, { recursive: true });
+      cpSync(studioPublicSrc, targetStudio, { recursive: true });
     }
   }
 
@@ -650,17 +696,16 @@ export function seedMongoCollections({ forceReset = false } = {}) {
     'Disallow: /install',
     'Disallow: /api/',
     'Sitemap: https://noudalife.ir/sitemap.xml',
-    'Sitemap: https://nodehi.ir/sitemap.xml',
     '',
   ].join('\n');
   const sitemapXml = generateSitemapXml(
     EMBEDDED_PRODUCTS,
     EMBEDDED_CATEGORIES,
     [
-      { slug: 'refrigerator-buying-guide' },
-      { slug: 'washing-machine-inverter-benefits' },
-      { slug: 'smart-tv-4k-oled-vs-qled' },
-      { slug: 'dishwasher-zeolith-technology' },
+      { slug: 'refrigerator-buying-guide', cover_image: '/images/studio/kitchen-fridge.jpg' },
+      { slug: 'washing-machine-inverter-benefits', cover_image: '/images/studio/laundry-washer.jpg' },
+      { slug: 'smart-tv-4k-oled-vs-qled', cover_image: '/images/studio/living-smart-tv.jpg' },
+      { slug: 'dishwasher-zeolith-technology', cover_image: '' },
     ],
     'https://noudalife.ir',
     EMBEDDED_BRANDS
@@ -677,12 +722,12 @@ export function seedMongoCollections({ forceReset = false } = {}) {
     writeFileSync(join(mongoDir, `${name}.json`), JSON.stringify(docs, null, 2), 'utf8');
   };
 
-  // Always keep FAQ & Legal collections updated with the complete production content
+  // Always keep FAQ & Legal collections updated with the audited corroborated content
   writeCol('faq_categories', [
     { _id: makeObjectId(821), id: 1, name: 'اصالت کالا، گارانتی و نصب', slug: 'warranty', icon: 'shield-check', order: 1 },
     { _id: makeObjectId(822), id: 2, name: 'ارسال، تحویل و پیگیری سفارش', slug: 'shipping', icon: 'truck', order: 2 },
-    { _id: makeObjectId(823), id: 3, name: 'خرید اقساطی و روش‌های پرداخت', slug: 'installment', icon: 'credit-card', order: 3 },
-    { _id: makeObjectId(824), id: 4, name: 'تعویض، مرجوعی و انتخاب محصول', slug: 'returns', icon: 'rotate-ccw', order: 4 },
+    { _id: makeObjectId(823), id: 3, name: 'روش‌های پرداخت و خرید اقساطی', slug: 'payment-methods', icon: 'credit-card', order: 3 },
+    { _id: makeObjectId(824), id: 4, name: 'پیگیری مغایرت، گارانتی و انتخاب محصول', slug: 'returns', icon: 'rotate-ccw', order: 4 },
   ]);
 
   writeCol('faqs', [
@@ -692,7 +737,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 1,
       question: 'آیا کالاها اصل و دارای گارانتی هستند؟',
       answer:
-        'بله، تمامی لوازم خانگی عرضه‌شده در فروشگاه صددرصد اصل، آکبند و دارای کد رهگیری سامانه جامع تجارت (شناسه اصالت کالا) هستند. کلیه محصولات بزرگ و کوچک با گارانتی معتبر شرکتی ۱۸ تا ۳۶ ماهه و ضمانت ۱۰ ساله موتور یا کمپرسور به همراه فاکتور رسمی ممهور ارائه می‌شوند.',
+        'بله، تمامی لوازم خانگی عرضه‌شده در فروشگاه صددرصد اصل، آکبند و دارای گارانتی معتبر شرکتی هستند. مدت گارانتی عمومی (معمولاً ۱۸ تا ۳۶ ماه) و ضمانت بلندمدت موتور یا کمپرسور در مدل‌های اینورتر، مطابق مشخصات هر محصول و کارت گارانتی همراه آن ارائه می‌شود.',
       order: 1,
     },
     {
@@ -701,8 +746,17 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 1,
       question: 'نصب و خدمات پس از فروش چگونه انجام می‌شود؟',
       answer:
-        'پس از تحویل کالا، شما با شماره مرکز خدمات مجاز درج‌شده روی کارت گارانتی یا از طریق پشتیبانی فروشگاه تماس می‌گیرید تا تکنسین رسمی شرکت در محل حاضر شود. بازگشایی کارتن پلمپ، تراز دستگاه، تست اولیه و مهر کردن برگ ضمانت‌نامه منحصراً توسط نماینده مجاز شرکت گارانتی‌کننده انجام می‌شود تا گارانتی دستگاه فعال گردد.',
+        'پس از تحویل کالا، با شماره مرکز خدمات مجاز درج‌شده روی کارت گارانتی یا از طریق پشتیبانی فروشگاه تماس می‌گیرید تا تکنسین رسمی شرکت در محل حاضر شود. بازگشایی کارتن پلمپ لوازم بزرگ، تراز دستگاه، تست اولیه و فعال‌سازی برگ ضمانت‌نامه توسط نماینده مجاز شرکت گارانتی‌کننده انجام می‌شود.',
       order: 2,
+    },
+    {
+      _id: makeObjectId(839),
+      id: 103,
+      category_id: 1,
+      question: 'آیا برای سفارش‌ها فاکتور خرید ارائه می‌شود؟',
+      answer:
+        'بله، برای تمامی سفارش‌ها فاکتور فروشگاهی معتبر همراه با مشخصات کالا و کد سفارش صادر شده و در حساب کاربری نیز قابل مشاهده است.',
+      order: 3,
     },
     {
       _id: makeObjectId(833),
@@ -710,7 +764,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 2,
       question: 'شرایط ارسال سفارش چیست؟',
       answer:
-        'سفارش‌های ثبت‌شده در تهران و البرز در صورت ثبت تا ساعت ۱۴، در همان روز توسط ناوگان حمل تخصصی لوازم خانگی تحویل می‌شوند. برای سایر شهرها و استان‌ها، ارسال از طریق باربری‌های مجاز و پست ویژه به همراه بیمه کامل سلامت فیزیکی مرسوله طی ۴۸ تا ۷۲ ساعت کاری انجام می‌گیرد. همچنین سفارش‌های بالای سقف تعیین‌شده در سایت شامل ارسال رایگان هستند.',
+        'سفارش‌های آماده ارسال در تهران و کرج توسط ناوگان حمل تخصصی لوازم خانگی و برای سایر شهرها از طریق باربری‌های مجاز ویژه لوازم خانگی همراه با بیمه کامل سلامت فیزیکی مرسوله ارسال می‌شوند. سفارش‌های بالای ۵ میلیون تومان شامل ارسال رایگان هستند.',
       order: 1,
     },
     {
@@ -719,8 +773,17 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 2,
       question: 'چگونه سفارش را پیگیری کنم؟',
       answer:
-        'بلافاصله پس از ثبت سفارش، یک کد رهگیری اختصاصی (مانند ORD-1403-XXXXX) از طریق پیامک برای شما ارسال می‌شود. با مراجعه به صفحه «پیگیری سفارش» در منوی بالای سایت و وارد کردن کد سفارش و شماره موبایل، می‌توانید وضعیت لحظه‌ای پردازش، بسته‌بندی، تحویل به باربری و کد مرسوله را مشاهده کنید.',
+        'پس از ثبت سفارش، کد رهگیری اختصاصی برای شما نمایش داده و پیامک می‌شود. با مراجعه به صفحه «پیگیری سفارش» در منوی بالای سایت و وارد کردن کد سفارش و شماره موبایل، می‌توانید وضعیت پردازش و ارسال سفارش خود را مشاهده کنید.',
       order: 2,
+    },
+    {
+      _id: makeObjectId(840),
+      id: 203,
+      category_id: 2,
+      question: 'آیا در زمان تحویل کالا، سلامت ظاهری دستگاه بررسی می‌شود؟',
+      answer:
+        'بله، کلیه مرسولات پیش از خروج از انبار کنترل کیفی می‌شوند و تا لحظه تحویل به خریدار تحت پوشش بیمه حوادث حمل‌ونقل هستند. هنگام تحویل گرفتن بسته از مامور ارسال، سلامت ظاهری کارتن و پلمپ شرکتی بررسی و تایید می‌گردد.',
+      order: 3,
     },
     {
       _id: makeObjectId(835),
@@ -728,7 +791,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 3,
       question: 'امکان خرید اقساطی وجود دارد؟',
       answer:
-        'بله، دو روش خرید اقساطی فعال است: ۱) خرید اقساطی ۴ ماهه از طریق سرویس اعتباری اسنپ‌پی بدون نیاز به چک، ضامن یا سفته و بدون یک ریال کارمزد (پرداخت ۲۵٪ در لحظه خرید و ۳ قسط ماهانه مساوی). ۲) طرح اقساطی بلندمدت ۶ تا ۲۴ ماهه ویژه خرید جهیزیه و لوازم خانگی بزرگ با چک صیادی بنفش و تحویل فوری کالا.',
+        'در حال حاضر خرید اقساطی در فروشگاه فعال نیست و تمامی سفارش‌ها به‌صورت پرداخت نقدی و آنلاین با کارت‌های بانکی عضو شبکه شتاب ثبت می‌شوند. امکان خرید اقساطی تنها پس از اتصال رسمی فروشگاه به سرویس‌های اسنپ‌پی یا دیجی‌پی فعال خواهد شد و پس از راه‌اندازی در صفحه «خرید اقساطی (به‌زودی)» اطلاع‌رسانی می‌گردد.',
       order: 1,
     },
     {
@@ -737,16 +800,16 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 3,
       question: 'روش‌های پرداخت چیست؟',
       answer:
-        'شما می‌توانید وجه سفارش را به یکی از روش‌های زیر پرداخت نمایید: ۱) پرداخت اینترنتی امن با کلیه کارت‌های بانکی عضو شبکه شتاب از طریق درگاه‌های شاپرک (زرین‌پال و بهپرداخت ملت)، ۲) پرداخت اعتباری ۴ قسطه اسنپ‌پی، و ۳) تسویه حساب از طریق حواله بانکی پایا یا ساتنا ویژه سفارش‌های سازمانی و مبالغ بالای سقف تراکنش روزانه کارت.',
+        'در حال حاضر تسویه سفارش‌ها صرفاً به‌صورت پرداخت نقدی و آنلاین از طریق درگاه‌های امن بانکی عضو شبکه شتاب (شاپرک) با کلیه کارت‌های بانکی انجام می‌شود.',
       order: 2,
     },
     {
       _id: makeObjectId(837),
       id: 401,
       category_id: 4,
-      question: 'شرایط تعویض یا مرجوعی چیست؟',
+      question: 'در صورت مغایرت کالا یا نقص فنی در زمان نصب چه باید کرد؟',
       answer:
-        'تمامی کالاها دارای ضمانت ۷ روزه بازگشت و تعویض هستند. در صورتی که کالای تحویل‌شده با مشخصات فنی درج‌شده در فاکتور مغایرت داشته باشد، یا در زمان نصب اولیه توسط تکنسین مجاز شرکت دارای نقص فنی ذاتی تشخیص داده شود، کالا بدون هیچ هزینه‌ای با دستگاه نو تعویض شده یا کل مبلغ پرداختی به حساب خریدار مسترد می‌گردد. لازم است کارتن اصلی و اقلام همراه کالا تا پایان مهلت تست حفظ شوند.',
+        'در صورتی که کالای تحویل‌شده با مشخصات ثبت‌شده در سفارش مغایرت داشته باشد، یا هنگام بازگشایی و نصب اولیه توسط تکنسین مجاز شرکت گارانتی‌کننده نقص فنی مشاهده شود، بلافاصله با واحد پشتیبانی فروشگاه تماس بگیرید تا طبق ضوابط گارانتی شرکتی و با حفظ کارتن و اقلام همراه، پیگیری لازم برای رفع مشکل یا تعویض انجام شود.',
       order: 1,
     },
     {
@@ -755,7 +818,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 4,
       question: 'چگونه محصول مناسب انتخاب کنم؟',
       answer:
-        'برای انتخاب دقیق، ابتدا ابعاد محل نصب و عرض درب‌های ورودی را اندازه‌گیری کنید. سپس بر اساس جمعیت خانواده (مثلاً یخچال ۲۸ تا ۳۴ فوت و لباسشویی ۸ یا ۹ کیلویی برای خانواده ۳ تا ۵ نفره)، رده مصرف انرژی A+++ و نوع موتور اینورتر، مدل‌ها را در صفحه فروشگاه فیلتر و با ابزار «مقایسه تخصصی» کنار هم بررسی نمایید. همچنین صفحه «راهنمای خرید لوازم خانگی» و مشاوران تلفنی فروشگاه به صورت رایگان آماده راهنمایی شما هستند.',
+        'برای انتخاب دقیق، ابتدا ابعاد محل نصب و عرض درب‌های ورودی را اندازه‌گیری کنید. سپس بر اساس جمعیت خانواده (مثلاً یخچال ۲۸ تا ۳۴ فوت و لباسشویی ۸ یا ۹ کیلویی برای خانواده ۳ تا ۵ نفره)، رده مصرف انرژی A+++ و نوع موتور اینورتر، مدل‌ها را در صفحه فروشگاه فیلتر و با ابزار «مقایسه تخصصی» کنار هم بررسی نمایید. همچنین صفحه «راهنمای خرید لوازم خانگی» و مشاوران تلفنی فروشگاه به‌صورت رایگان آماده راهنمایی شما هستند.',
       order: 2,
     },
   ]);
@@ -766,76 +829,74 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       id: 1,
       slug: 'terms',
       title: 'قوانین و مقررات خرید از فروشگاه اینترنتی',
-      effective_date: '۱۴۰۳/۰۸/۱۵',
+      effective_date: '۱۴۰۴/۰۱/۱۵',
       summary:
-        'ورود کاربران به وب‌سایت و ثبت سفارش در فروشگاه به منزله آگاهی کامل و پذیرش کلیه ضوابط زیر، منطبق با قانون تجارت الکترونیک جمهوری اسلامی ایران و قانون حمایت از حقوق مصرف‌کنندگان است.',
+        'ثبت سفارش در فروشگاه به منزله آگاهی از ضوابط زیر است. تعهدات فروشگاه شامل ضمانت اصالت کالا، ارائه گارانتی معتبر شرکتی، ارسال بیمه‌شده و هماهنگی نصب توسط نماینده مجاز شرکت گارانتی‌کننده است.',
       sections: [
         {
           id: 'purchase-rules',
           title: '۱. قوانین خرید و ثبت سفارش',
-          body: 'تمامی کالاهای ارائه‌شده در وب‌سایت، آکبند، اورجینال و دارای شناسه رسمی اصالت کالا هستند. ثبت سفارش در سایت در تمامی ساعات شبانه‌روز (۲۴/۷) امکان‌پذیر است و پردازش سفارش‌ها در روزهای کاری شنبه تا پنج‌شنبه انجام می‌گیرد.',
+          body: 'تمامی کالاهای عرضه‌شده در وب‌سایت، آکبند و دارای ضمانت اصالت کالا و گارانتی معتبر شرکتی هستند. ثبت سفارش آنلاین در تمام ساعات شبانه‌روز امکان‌پذیر بوده و پردازش و هماهنگی ارسال در ساعات کاری فروشگاه انجام می‌گیرد.',
           bullets: [
-            'درج صحیح مشخصات خریدار شامل نام کامل، کد ملی (جهت صدور فاکتور رسمی و ثبت گارانتی)، شماره تلفن همراه فعال و کد پستی ۱۰ رقمی الزامی است.',
-            'پس از تکمیل فرآیند خرید، کد رهگیری سفارش از طریق پیامک برای خریدار ارسال شده و پیش‌فاکتور یا فاکتور در حساب کاربری قابل مشاهده است.',
-            'قیمت‌های درج‌شده در سایت به تومان بوده و نهایی شدن سفارش منوط به تکمیل پرداخت اینترنتی یا تایید اعتبار اقساطی است.',
+            'درج دقیق مشخصات خریدار شامل نام کامل، شماره تلفن همراه فعال و نشانی کامل پستی برای صدور فاکتور، ارسال و هماهنگی گارانتی الزامی است.',
+            'پس از تکمیل فرآیند خرید، کد رهگیری سفارش نمایش داده شده و از بخش «پیگیری سفارش» در سایت قابل مشاهده است.',
+            'قیمت‌های درج‌شده در سایت به تومان بوده و نهایی شدن سفارش منوط به تکمیل پرداخت اینترنتی با کارت بانکی عضو شبکه شتاب است.',
           ],
         },
         {
           id: 'payment-terms',
-          title: '۲. شرایط پرداخت (نقدی، اقساطی و حواله بانکی)',
-          body: 'تسویه‌حساب سفارش‌ها از طریق درگاه‌های امن بانکی عضو شبکه شتاب (متصل به شاپرک)، سرویس پرداخت اعتباری اقساطی یا حواله بانکی رسمی انجام می‌شود.',
+          title: '۲. شرایط پرداخت (نقدی و با کارت بانکی)',
+          body: 'در حال حاضر تسویه‌حساب سفارش‌ها تنها به‌صورت نقدی و آنلاین از طریق درگاه پرداخت اینترنتی امن عضو شبکه شتاب انجام می‌شود.',
           bullets: [
-            'پرداخت اینترنتی با کلیه کارت‌های عضو شتاب و با رمز دوم پویا بدون هیچ‌گونه کارمزد اضافی انجام می‌گیرد.',
-            'در خرید اقساطی ۴ ماهه (اسنپ‌پی)، قسط اول در لحظه خرید پرداخت شده و ۳ قسط بعدی به صورت ماهانه و بدون سود تسویه می‌شود.',
-            'برای سفارش‌های با مبالغ بالاتر از سقف روزانه کارت بانکی یا خریدهای سازمانی، امکان پرداخت از طریق حواله پایا/ساتنا با هماهنگی واحد مالی فراهم است.',
+            'پرداخت آنلاین سفارش با کلیه کارت‌های بانکی عضو شبکه شتاب از طریق درگاه‌های امن متصل به شاپرک انجام می‌گیرد.',
+            'امکان خرید اقساطی در حال حاضر فعال نیست و صرفاً در صورت اتصال رسمی فروشگاه به سرویس‌های اسنپ‌پی یا دیجی‌پی در آینده راه‌اندازی و اطلاع‌رسانی خواهد شد.',
           ],
         },
         {
           id: 'shipping-delivery',
           title: '۳. شرایط ارسال و تحویل کالا',
-          body: 'کلیه مرسولات پیش از خروج از انبار از نظر سلامت فیزیکی بسته‌بندی کنترل شده و با بیمه کامل حوادث حمل‌ونقل ارسال می‌شوند.',
+          body: 'کلیه مرسولات پیش از خروج از انبار از نظر سلامت فیزیکی بسته‌بندی بررسی شده و همراه با بیمه کامل حوادث حمل‌ونقل ارسال می‌شوند.',
           bullets: [
-            'ارسال در تهران و البرز برای سفارش‌های ثبت‌شده تا ساعت ۱۴ در همان روز و از طریق ناوگان اختصاصی انجام می‌شود.',
-            'ارسال به سایر شهرها و مراکز استان‌ها از طریق باربری‌های مجاز و ویژه لوازم خانگی طی ۴۸ تا ۷۲ ساعت کاری صورت می‌گیرد.',
-            'تحویل لوازم خانگی بزرگ درب ورودی ساختمان انجام شده و خریدار موظف است هنگام تحویل، سلامت ظاهری کارتن و پلمپ را بررسی و رسید تحویل را امضا نماید.',
+            'برای سفارش‌های بالای ۵ میلیون تومان، ارسال رایگان مطابق شرایط اعلام‌شده در فروشگاه اعمال می‌گردد.',
+            'ارسال در تهران و کرج برای کالاهای آماده ارسال با ناوگان اختصاصی انجام می‌شود و برای سایر شهرها از طریق باربری‌های مجاز ویژه لوازم خانگی و با هماهنگی زمان تحویل صورت می‌گیرد.',
+            'خریدار هنگام تحویل کالا سلامت ظاهری کارتن و پلمپ شرکتی را بررسی کرده و تحویل سالم بسته را تایید می‌نماید.',
           ],
         },
         {
           id: 'order-cancellation',
-          title: '۴. شرایط لغو سفارش',
-          body: 'مشتریان می‌توانند پیش از خروج مرسوله از انبار و تحویل به واحد باربری، درخواست لغو سفارش خود را ثبت نمایند.',
+          title: '۴. هماهنگی تغییر یا لغو سفارش',
+          body: 'در صورت نیاز به تغییر مشخصات تحویل یا درخواست لغو سفارش پیش از ارسال، مشتری می‌تواند با واحد پشتیبانی فروشگاه تماس گرفته و کد سفارش خود را اعلام نماید.',
           bullets: [
-            'برای لغو سفارش پیش از ارسال، کافی است با شماره پشتیبانی فروشگاه تماس گرفته و کد سفارش خود را اعلام فرمایید.',
-            'در صورت لغو سفارش پیش از ارسال، ۱۰۰٪ مبلغ پرداختی بدون کسر هیچ‌گونه جریمه‌ای ظرف حداکثر ۲۴ الی ۴۸ ساعت کاری به شماره شبای حساب واریزکننده مسترد می‌شود.',
-            'چنانچه سفارش تحویل باربری شده باشد، لغو سفارش منوط به بازگشت سالم بسته به انبار مرکزی و کسر هزینه حمل رفت‌وبرگشت خواهد بود.',
+            'درخواست لغو سفارش پیش از خروج کالا از انبار از طریق پشتیبانی تلفنی یا فرم تماس بررسی و هماهنگ می‌شود.',
+            'چنانچه مرسوله تحویل باربری شده باشد، شرایط بازگرداندن بسته و نحوه تسویه با هماهنگی واحد پشتیبانی و بر اساس وضعیت مرسوله اطلاع‌رسانی می‌گردد.',
           ],
         },
         {
           id: 'returns-exchange',
-          title: '۵. شرایط مرجوعی و تعویض ۷ روزه کالا',
-          body: 'به منظور تضمین رضایت کامل مشتریان، کلیه محصولات دارای ۷ روز ضمانت بازگشت و تعویض از تاریخ تحویل فیزیکی هستند.',
+          title: '۵. بررسی سلامت کالا، مغایرت و پیگیری نقص فنی',
+          body: 'در صورت مشاهده هرگونه مغایرت مشخصات کالا با سفارش ثبت‌شده یا بروز مشکل فنی در زمان نصب اولیه توسط تکنسین مجاز شرکت گارانتی‌کننده، موضوع از طریق واحد پشتیبانی فروشگاه و شبکه خدمات پس از فروش شرکت مربوطه پیگیری می‌شود.',
           bullets: [
-            'در صورت وجود هرگونه مغایرت مشخصات کالا با اطلاعات درج‌شده در فاکتور و سایت، کالا بدون باز شدن پلمپ و بدون هیچ هزینه‌ای تعویض می‌گردد.',
-            'چنانچه در زمان نصب اولیه توسط تکنسین مجاز شرکت گارانتی‌کننده، نقص فنی ذاتی در دستگاه مشاهده و در برگه گزارش سرویس‌کار قید شود، دستگاه مشمول تعویض رایگان یا استرداد کامل وجه خواهد بود.',
-            'نگهداری کارتن اصلی، فوم‌های محافظ و کلیه اقلام همراه کالا تا پایان مهلت ۷ روزه تست الزامی است.',
+            'برای لوازم خانگی بزرگ (یخچال، لباسشویی، ظرفشویی، تلویزیون و کولر گازی)، بازگشایی کارتن پلمپ باید صرفاً توسط نصاب مجاز شرکت گارانتی‌کننده انجام شود تا پوشش گارانتی معتبر باقی بماند.',
+            'نگهداری کارتن اصلی، اقلام همراه و فاکتور خرید تا پایان فرآیند نصب و تایید سلامت دستگاه ضروری است.',
+            'ضوابط دقیق تعویض یا بازگشت کالا در موارد خاص پیش از اقدام توسط کارشناسان پشتیبانی و مطابق شرایط شرکت گارانتی‌کننده اعلام می‌شود.',
           ],
         },
         {
           id: 'responsibilities',
           title: '۶. مسئولیت خریدار و فروشگاه',
-          body: 'شفافیت وظایف متقابل خریدار و فروشگاه ضامن حفظ اعتبار گارانتی و تجربه خرید ایمن است.',
+          body: 'شفافیت وظایف متقابل خریدار و فروشگاه ضامن حفظ اعتبار گارانتی شرکتی و تجربه خرید ایمن است.',
           bullets: [
-            'مسئولیت فروشگاه: تامین کالای ۱۰۰٪ اصل و آکبند، بسته‌بندی ایمن، ارسال در زمان مقرر، ارائه گارانتی معتبر شرکتی و پشتیبانی کامل تا مرحله نصب.',
-            'مسئولیت خریدار: اندازه‌گیری دقیق ابعاد محل نصب و مسیر عبور پیش از خرید، عدم بازگشایی کارتن پلمپ لوازم بزرگ پیش از حضور نصاب مجاز، و استفاده از محافظ برق استاندارد.',
+            'مسئولیت فروشگاه: تامین کالای ۱۰۰٪ اصل و آکبند، کنترل سلامت ظاهری پیش از ارسال، ارسال بیمه‌شده، ارائه گارانتی معتبر شرکتی و پشتیبانی قبل و بعد از خرید.',
+            'مسئولیت خریدار: اندازه‌گیری دقیق ابعاد محل نصب و مسیر عبور پیش از خرید، خودداری از بازگشایی کارتن پلمپ لوازم بزرگ پیش از حضور نصاب مجاز، و استفاده از محافظ برق استاندارد.',
           ],
         },
         {
           id: 'privacy-policy',
           title: '۷. حریم خصوصی و امنیت اطلاعات کاربران',
-          body: 'فروشگاه متعهد به حفاظت کامل از حریم خصوصی و اطلاعات شخصی ثبت‌شده توسط کاربران است.',
+          body: 'فروشگاه متعهد به حفاظت از اطلاعات شخصی ثبت‌شده توسط کاربران است.',
           bullets: [
-            'اطلاعات تماس، کد ملی و آدرس مشتریان صرفاً جهت صدور فاکتور، ارسال مرسوله و ثبت گارانتی استفاده شده و تحت هیچ شرایطی در اختیار اشخاص ثالث قرار نمی‌گیرد.',
-            'تراکنش‌های مالی مستقیماً در درگاه شاپرک انجام شده و فروشگاه هیچ‌گونه دسترسی به اطلاعات کارت بانکی یا رمز دوم کاربران ندارد.',
+            'اطلاعات تماس و نشانی مشتریان صرفاً برای پردازش سفارش، ارسال مرسوله و هماهنگی خدمات گارانتی استفاده می‌شود.',
+            'پرداخت‌های آنلاین از طریق درگاه‌های بانکی عضو شاپرک انجام شده و اطلاعات کارت بانکی در سرورهای فروشگاه ذخیره نمی‌شود.',
           ],
         },
       ],
@@ -845,60 +906,60 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       id: 2,
       slug: 'warranty',
       title: 'شرایط گارانتی اصالت و خدمات پس از فروش',
-      effective_date: '۱۴۰۳/۰۸/۱۵',
+      effective_date: '۱۴۰۴/۰۱/۱۵',
       summary:
-        'تمامی لوازم خانگی عرضه‌شده در فروشگاه دارای ضمانت اصالت ۱۰۰٪، شناسه رهگیری سامانه جامع تجارت و گارانتی معتبر شرکتی (۱۸ تا ۳۶ ماه گارانتی قطعات و تا ۱۰ سال ضمانت موتور/کمپرسور) هستند.',
+        'تمامی لوازم خانگی عرضه‌شده در فروشگاه دارای ضمانت ۱۰۰٪ اصالت کالا و گارانتی معتبر شرکتی هستند. مدت گارانتی عمومی و ضمانت کمپرسور یا موتور برای هر محصول در صفحه مشخصات همان کالا و روی کارت گارانتی درج شده است.',
       sections: [
         {
           id: 'warranty-conditions',
-          title: '۱. شرایط گارانتی اصالت و سلامت فیزیکی',
-          body: 'ضمانت‌نامه شرکتی همراه هر دستگاه، تضمین‌کننده سلامت فنی، اصالت قطعات و پشتیبانی رسمی شرکت واردکننده یا تولیدکننده در سراسر کشور است.',
+          title: '۱. شرایط گارانتی اصالت و ضمانت‌نامه شرکتی',
+          body: 'کلیه کالاها به‌صورت آکبند همراه با کارت گارانتی شرکتی عرضه می‌شوند و خدمات فنی در چارچوب ضوابط شرکت گارانتی‌کننده ارائه می‌گردد.',
           bullets: [
-            'شروع دوره گارانتی از تاریخ نصب اولیه توسط نماینده مجاز شرکت گارانتی‌کننده یا تاریخ درج‌شده در فاکتور رسمی محاسبه می‌گردد.',
-            'در طول دوره ضمانت، تعمیر یا تعویض قطعات معیوب ناشی از ایراد ذاتی کارخانه، طبق ضوابط برگ گارانتی بدون دریافت هزینه قطعه انجام می‌شود.',
-            'کلیه کمپرسورهای اینورتر یخچال‌ها و موتورهای دایرکت درایو لباسشویی‌ها علاوه بر گارانتی عمومی، دارای ضمانت بلندمدت شرکتی (تا ۱۲۰ ماه) هستند.',
+            'مدت پوشش گارانتی (به‌طور معمول ۱۸ تا ۳۶ ماه گارانتی شرکتی و در مدل‌های اینورتر منتخب، ضمانت بلندمدت کمپرسور یا موتور تا ۱۰ سال) مطابق مشخصات درج‌شده در صفحه محصول و کارت ضمانت هر کالا است.',
+            'شروع اعتبار گارانتی بر اساس تاریخ نصب اولیه توسط نماینده مجاز شرکت گارانتی‌کننده یا تاریخ فاکتور خرید محاسبه می‌شود.',
+            'بهره‌مندی از خدمات گارانتی در دوره اعتبار، مطابق مفاد و شرایط مندرج در برگ ضمانت‌نامه رسمی هر شرکت انجام می‌گیرد.',
           ],
         },
         {
           id: 'after-sales-services',
           title: '۲. خدمات پس از فروش و نصب تخصصی در محل',
-          body: 'شبکه گسترده خدمات پس از فروش در تمامی مراکز استان‌ها و شهرهای کشور، وظیفه نصب، آموزش کاربری، تامین قطعات اصلی و تعمیرات تخصصی را بر عهده دارد.',
+          body: 'نصب و راه‌اندازی لوازم خانگی بزرگ و ارائه خدمات فنی پس از فروش بر عهده شبکه نمایندگی‌های مجاز شرکت گارانتی‌کننده بوده و واحد پشتیبانی فروشگاه نیز در هماهنگی آن همراه خریداران است.',
           bullets: [
-            'نصب، تراز کردن دستگاه، اتصال به لوله‌کشی آب و آموزش نحوه استفاده از برنامه‌ها در محل خریدار توسط تکنسین رسمی انجام می‌شود.',
-            'تامین قطعات یدکی اورجینال و پشتیبانی فنی تا ۱۰ سال پس از تاریخ خرید تضمین شده است.',
-            'در صورت بروز هرگونه خطای فنی در دوره گارانتی، کارشناس مجاز در کوتاه‌ترین زمان به نشانی مشتری اعزام می‌گردد.',
+            'نصب، تراز کردن دستگاه، اتصال اولیه و آموزش نحوه استفاده در محل خریدار توسط تکنسین مجاز شرکت گارانتی‌کننده انجام می‌شود.',
+            'پشتیبانی فروشگاه پیش و پس از خرید، خریداران را در هماهنگی با مرکز خدمات رسمی و پیگیری درخواست‌ها راهنمایی می‌کند.',
+            'تامین قطعات و تعمیرات تخصصی در دوره ضمانت و پس از آن مطابق ضوابط شبکه خدمات پس از فروش شرکت گارانتی‌کننده صورت می‌گیرد.',
           ],
         },
         {
           id: 'warranty-exclusions',
           title: '۳. موارد خارج از پوشش گارانتی',
-          body: 'موارد زیر طبق استانداردهای سراسری شرکت‌های گارانتی‌کننده، خارج از تعهد ضمانت‌نامه محسوب می‌شوند:',
+          body: 'مطابق ضوابط رایج شرکت‌های گارانتی‌کننده لوازم خانگی، موارد زیر معمولاً خارج از پوشش ضمانت‌نامه محسوب می‌شوند:',
           bullets: [
-            'بازگشایی کارتن پلمپ و نصب یا راه‌اندازی دستگاه‌های بزرگ (یخچال، لباسشویی، ظرفشویی، تلویزیون و کولر گازی) توسط افراد غیرمجاز و خارج از شبکه نمایندگی رسمی.',
-            'آسیب‌های ناشی از نوسانات شدید برق شهری در صورت عدم استفاده از محافظ برق استاندارد و پریز ارت‌دار.',
-            'صدمات فیزیکی، ضربه‌خوردگی، شکستگی پنل یا شیشه، ریختن مایعات روی برد الکترونیکی و استفاده غیرخانگی (صنعتی یا تجاری) از دستگاه.',
-            'مخدوش بودن یا کنده شدن برچسب شماره سریال بدنه دستگاه یا دستکاری و تعمیر توسط تعمیرکاران غیرمجاز.',
+            'بازگشایی کارتن پلمپ و نصب یا راه‌اندازی دستگاه‌های بزرگ (یخچال، لباسشویی، ظرفشویی، تلویزیون و کولر گازی) توسط افراد غیرمجاز خارج از شبکه نمایندگی رسمی.',
+            'آسیب‌های ناشی از نوسانات برق شهری در صورت عدم استفاده از محافظ برق استاندارد.',
+            'صدمات فیزیکی، ضربه‌خوردگی، شکستگی پنل یا شیشه، نفوذ مایعات به برد الکترونیکی و استفاده غیرخانگی از دستگاه.',
+            'مخدوش شدن یا کنده شدن برچسب شماره سریال بدنه یا دستکاری و تعمیر توسط افراد غیرمجاز.',
           ],
         },
         {
           id: 'warranty-documents',
           title: '۴. مدارک لازم برای استفاده از گارانتی',
-          body: 'هنگام مراجعه تکنسین مجاز جهت نصب اولیه یا ارائه خدمات گارانتی، همراه داشتن مدارک زیر ضروری است:',
+          body: 'هنگام مراجعه تکنسین مجاز برای نصب اولیه یا دریافت خدمات پس از فروش، همراه داشتن مدارک زیر لازم است:',
           bullets: [
-            'اصل کارت یا برگه ضمانت‌نامه هولوگرام‌دار موجود در داخل کارتن محصول.',
-            'فاکتور خرید ممهور یا نسخه چاپی/دیجیتال فاکتور صادرشده در حساب کاربری فروشگاه حاوی کد سفارش.',
-            'برچسب سالم بارکد و شماره سریال (S/N) ثبت‌شده روی بدنه پشتی یا داخلی دستگاه.',
+            'اصل کارت یا برگه ضمانت‌نامه شرکتی موجود در بسته‌بندی محصول.',
+            'فاکتور خرید فروشگاه یا کد سفارش ثبت‌شده در حساب کاربری.',
+            'برچسب سالم شماره سریال (S/N) ثبت‌شده روی بدنه دستگاه.',
           ],
         },
         {
           id: 'service-request-steps',
-          title: '۵. روش ثبت درخواست خدمات و نصب',
-          body: 'برای هماهنگی نصب اولیه یا ثبت درخواست خدمات پس از فروش، مراحل ساده زیر را دنبال نمایید:',
+          title: '۵. روش ثبت درخواست نصب و خدمات پس از فروش',
+          body: 'برای هماهنگی نصب اولیه یا استفاده از خدمات پس از فروش، مراحل زیر را انجام دهید:',
           bullets: [
-            'گام اول: پس از تحویل گرفتن کارتن پلمپ در منزل، از باز کردن چسب و بسته‌بندی کارتن خودداری فرمایید.',
-            'گام دوم: با شماره مرکز تماس شرکت گارانتی‌کننده (درج‌شده روی جعبه و کارت ضمانت) یا شماره پشتیبانی فروشگاه تماس بگیرید.',
-            'گام سوم: مدل دستگاه، شماره سریال و نشانی دقیق خود را اعلام کنید تا نزدیک‌ترین تکنسین مجاز در زمان هماهنگ‌شده به محل شما اعزام شود.',
-            'گام چهارم: پس از نصب و تست کامل دستگاه توسط تکنسین، برگه گارانتی را مهر و امضا شده تحویل بگیرید.',
+            'گام اول: پس از تحویل کارتن پلمپ لوازم بزرگ در محل، پیش از حضور نصاب مجاز از باز کردن بسته‌بندی خودداری فرمایید.',
+            'گام دوم: با شماره مرکز خدمات درج‌شده روی کارتن و کارت گارانتی (یا واحد پشتیبانی فروشگاه برای راهنمایی) تماس بگیرید.',
+            'گام سوم: مدل دستگاه، شماره سریال و نشانی دقیق محل نصب را اعلام کنید تا زمان حضور تکنسین مجاز هماهنگ شود.',
+            'گام چهارم: پس از نصب و تست اولیه دستگاه، کارت گارانتی تاییدشده توسط تکنسین را نزد خود نگهداری کنید.',
           ],
         },
       ],
@@ -908,28 +969,32 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       id: 3,
       slug: 'privacy',
       title: 'سیاست حفظ حریم خصوصی و امنیت اطلاعات کاربران',
-      effective_date: '۱۴۰۳/۰۸/۱۵',
+      effective_date: '۱۴۰۴/۰۱/۱۵',
       summary:
-        'حفاظت از اطلاعات شخصی، نشانی و حریم خصوصی خریداران یکی از اصول بنیادین فروشگاه است و تمامی داده‌ها تحت پروتکل‌های امن نگهداری می‌شوند.',
+        'حفاظت از اطلاعات شخصی، نشانی و حریم خصوصی خریداران یکی از اصول بنیادین فروشگاه است و داده‌های ثبت‌شده صرفاً برای پردازش سفارش و پشتیبانی مشتریان به کار می‌رود.',
       sections: [
         {
           id: 'data-protection',
-          title: '۱. حفاظت از اطلاعات شخصی و نشانی مشتریان',
-          body: 'فروشگاه اینترنتی متعهد می‌شود که اطلاعات ثبت‌شده کاربران (شامل نام، شماره تلفن همراه، کد پستی و نشانی محل تحویل) را با پروتکل‌های امنیتی محافظت نموده و صرفاً جهت پردازش و ارسال سفارش استفاده نماید.',
+          title: '۱. جمع‌آوری و حفاظت از اطلاعات شخصی',
+          body: 'اطلاعاتی که کاربر هنگام ورود یا ثبت سفارش وارد می‌کند (شامل نام، شماره تلفن همراه، نشانی پستی و ایمیل) صرفاً برای پردازش سفارش، صدور فاکتور و هماهنگی ارسال و نصب استفاده می‌شود.',
         },
         {
           id: 'payment-security',
-          title: '۲. امنیت تراکنش‌های بانکی و اقساطی',
-          body: 'کلیه پرداخت‌های آنلاین در بستر شاپرک و درگاه‌های رسمی بانکی انجام شده و فروشگاه هیچ‌گونه دسترسی به اطلاعات کارت بانکی یا رمز دوم مشتریان ندارد.',
+          title: '۲. امنیت درگاه‌های پرداخت و تراکنش‌های بانکی',
+          body: 'تمامی پرداخت‌های آنلاین از طریق درگاه‌های بانکی عضو شاپرک انجام می‌پذیرد و هیچ‌گونه اطلاعات محرمانه کارت بانکی در سرورهای فروشگاه ذخیره نمی‌شود.',
         },
         {
           id: 'sms-notifications',
-          title: '۳. ارتباطات پیامکی و اطلاع‌رسانی سفارش',
-          body: 'کدهای یکبارمصرف ورود (OTP) و وضعیت مرحله‌به‌مرحله پردازش و ارسال سفارش تنها از طریق سرشماره خدماتی رسمی فروشگاه به شماره همراه ثبت‌شده مشتری ارسال می‌گردد.',
+          title: '۳. ارتباطات پیامکی و کدهای تایید (OTP)',
+          body: 'ارسال کد یک‌بارمصرف ورود و پیامک‌های اطلاع‌رسانی وضعیت سفارش تنها برای احراز هویت و پیگیری سفارش‌های مشتری استفاده می‌شود.',
         },
       ],
     },
   ]);
+
+  writeCol('loyalty_tiers', []);
+  writeCol('loyalty_installments', []);
+  writeCol('loyalty_steps', []);
 
   // If products.json already exists and not forceReset, return existing
   if (!forceReset && existsSync(join(mongoDir, 'products.json')) && existsSync(join(mongoDir, 'settings.json'))) {
@@ -1042,9 +1107,8 @@ export function seedMongoCollections({ forceReset = false } = {}) {
     const colors = attrs.color
       ? Array.from(new Set([attrs.color, 'سفید', 'نقره‌ای']))
       : ['نقره‌ای', 'سفید'];
-    const svgThumb = `/images/products/${p.category}.svg`;
-    const thumb = p.thumbnail || svgThumb;
-    const imagesList = p.thumbnail ? [p.thumbnail, svgThumb] : [svgThumb];
+    const thumb = normalizePublicMediaPath(p.thumbnail || '');
+    const imagesList = thumb ? [thumb] : [];
     const warrantyMonths = attrs.warrantyMonths || 24;
 
     reviews.push({
@@ -1092,7 +1156,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       energy_grade: attrs.energyRating || 'A++',
       warranty: `${warrantyMonths} ماه گارانتی معتبر شرکتی`,
       is_inverter: Boolean(attrs.inverter),
-      has_installment: attrs.installmentAvailable !== false,
+      has_installment: false,
       is_ready_to_ship: attrs.readyToShip !== false,
       is_active: true,
       views_count: 40 + idx * 7,
@@ -1158,7 +1222,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
           product_id: 1,
           product_name: 'یخچال ساید بای ساید ۳۰ فوت سامسونگ مدل RS68',
           product_slug: 'samsung-side-by-side-rs68-30ft',
-          thumbnail: '/src/assets/images/hero_modern_kitchen_1794039281589.jpg',
+          thumbnail: '/images/studio/kitchen-fridge.jpg',
           price: 89000000,
           quantity: 1,
           total: 89000000,
@@ -1174,44 +1238,44 @@ export function seedMongoCollections({ forceReset = false } = {}) {
   const defaultHeroSlides = [
     {
       id: 'side-by-side',
-      eyebrow: 'کلکسیون ویژه آشپزخانه مدرن',
-      title: 'یخچال‌های ساید بای ساید اینورتر با گارانتی ۱۰ ساله',
+      eyebrow: 'کلکسیون آشپزخانه',
+      title: 'بررسی و انتخاب یخچال و ساید بای ساید اینورتر',
       description:
-        'ترکیب مهندسی روز و طراحی مینیمال؛ ارسال اکسپرس همان‌روز در تهران و کرج به همراه نصب رایگان توسط تکنسین رسمی.',
+        'بررسی مشخصات فنی، گنجایش، ابعاد و رده مصرف انرژی انواع ساید بای ساید با استعلام پیش از خرید.',
       primary: { href: '/shop?category=refrigerator', label: 'مشاهده یخچال‌ها' },
-      secondary: { href: '/loyalty', label: 'خرید اقساطی ۴ ماهه' },
+      secondary: { href: '/guides', label: 'راهنمای انتخاب کالا' },
       icon: 'refrigerator',
       background: 'from-primary via-primary-light to-primary-dark',
-      bullets: ['ارسال همان‌روز', 'نصب رایگان شرکتی', 'گارانتی ۱۰ ساله کمپرسور'],
-      image: '/src/assets/images/hero_modern_kitchen_1794039281589.jpg',
+      bullets: ['کمپرسور اینورتر', 'سیستم سرمایش دوگانه', 'فناوری نوفراست'],
+      image: '/images/studio/kitchen-fridge.jpg',
       imageMode: 'split',
     },
     {
       id: 'washer',
-      eyebrow: 'فناوری شستشوی فوق‌کم‌صدا',
-      title: 'ماشین لباسشویی دایرکت درایو با اقساط بدون ضامن',
+      eyebrow: 'فناوری شستشوی مدرن',
+      title: 'ماشین لباسشویی دایرکت درایو با رده انرژی A+++',
       description:
-        'ظرفیت‌های ۸ و ۹ کیلوگرمی با رده انرژی A+++، موتور بدون تسمه و سیستم بخارشوی ضدآلرژی با تسویه ۴ قسط اسنپ‌پی.',
+        'بررسی ظرفیت ۸ تا ۱۰ کیلوگرمی با موتور کم‌صدا، شستشوی بخار و برنامه‌های متنوع شستشو.',
       primary: { href: '/shop?category=washer', label: 'مشاهده لباسشویی‌ها' },
-      secondary: { href: '/loyalty', label: 'محاسبه اقساط آنلاین' },
+      secondary: { href: '/guides', label: 'راهنمای خرید لباسشویی' },
       icon: 'washer',
-      background: 'from-secondary-dark via-secondary to-secondary-light',
-      bullets: ['اقساط بدون چک و ضامن', 'رده انرژی A+++', 'بخارشوی ضدحساسیت'],
-      image: '/src/assets/images/hero_laundry_suite_1794039282738.jpg',
+      background: 'from-primary-dark via-secondary-dark to-secondary',
+      bullets: ['موتور دایرکت درایو', 'رده انرژی A+++', 'برنامه‌های متنوع شستشو'],
+      image: '/images/studio/laundry-washer.jpg',
       imageMode: 'split',
     },
     {
-      id: 'ready',
-      eyebrow: 'سینمای خانگی و صوتی',
-      title: 'تلویزیون‌های هوشمند 4K 120Hz آماده ارسال فوری',
+      id: 'smart-tv',
+      eyebrow: 'صوتی و تصویری',
+      title: 'تلویزیون‌های هوشمند 4K QLED',
       description:
-        'تجربه تصویر سینمایی با پنل‌های نسل جدید سونی و سامسونگ؛ تضمین سلامت فیزیکی کالا و پرداخت امن.',
+        'بررسی کیفیت تصویر سینمایی با پنل‌های بدون فریم و سیستم‌عامل هوشمند با امکان استعلام مشخصات.',
       primary: { href: '/shop?category=tv', label: 'مشاهده تلویزیون‌ها' },
-      secondary: { href: '/shop?ready=1', label: 'کالاهای آماده ارسال' },
+      secondary: { href: '/shop', label: 'کاتالوگ محصولات' },
       icon: 'tv',
-      background: 'from-slate-900 via-primary to-primary-dark',
-      bullets: ['نرخ نوسازی ۱۲۰ هرتز', 'گارانتی معتبر شرکتی', 'تحویل اکسپرس'],
-      image: '/src/assets/images/showcase_smart_tv_1794039283603.jpg',
+      background: 'from-primary-dark via-accent-dark to-accent',
+      bullets: ['پنل 4K UHD', 'سیستم‌عامل هوشمند', 'پورت‌های متنوع'],
+      image: '/images/studio/living-smart-tv.jpg',
       imageMode: 'split',
     },
   ];
@@ -1219,7 +1283,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
   const rawSettings = [
     ['store_name', 'فروشگاه لوازم خانگی نودهی', 'general'],
     ['brand_name', 'نودهی', 'general'],
-    ['tagline', 'مرجع تخصصی لوازم خانگی اصیل', 'general'],
+    ['tagline', 'مرجع بررسی و مقایسه مشخصات لوازم خانگی', 'general'],
     ['logo_url', '', 'general'],
     ['primary_color', '#0F2A43', 'general'],
     ['secondary_color', '#12B5A5', 'general'],
@@ -1229,17 +1293,19 @@ export function seedMongoCollections({ forceReset = false } = {}) {
     ['mobile', '09120000000', 'general'],
     ['email', 'info@nodehi.ir', 'general'],
     ['address', 'تهران، خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۱۲۳، طبقه سوم', 'general'],
-    ['free_shipping_threshold', '5000000', 'shipping'],
-    ['working_hours', 'شنبه تا پنجشنبه، ۹ صبح تا ۹ شب', 'general'],
-    ['seo_title', 'فروشگاه لوازم خانگی نودهی | خرید آنلاین با ضمانت اصالت و اقساط', 'seo'],
+    ['free_shipping_threshold', '0', 'shipping'],
+    ['working_hours', 'استعلام تلفنی پیش از ثبت سفارش', 'general'],
+    ['hero_stats', JSON.stringify([{ value: '۸', label: 'دسته‌بندی اصلی' }, { value: '۱۶', label: 'مدل کاتالوگ' }, { value: '۹', label: 'برند کاتالوگ' }]), 'pages'],
+    ['trust_items', JSON.stringify([{ title: 'مشخصات فنی کالا', subtitle: 'بررسی دقیق ابعاد و مصرف انرژی' }, { title: 'استعلام پیش از خرید', subtitle: 'تایید موجودی و شرایط ارسال' }, { title: 'انتخاب آگاهانه', subtitle: 'مقایسه مستقیم برندها و مدل‌ها' }, { title: 'استعلام و هماهنگی', subtitle: 'ارتباط جهت استعلام مشخصات و شرایط' }]), 'pages'],
+    ['seo_title', 'فروشگاه لوازم خانگی نودهی | مرجع بررسی و مقایسه مشخصات لوازم خانگی', 'seo'],
     [
       'seo_description',
-      'فروشگاه اینترنتی لوازم خانگی نودهی؛ خرید آنلاین یخچال ساید بای ساید، ماشین لباسشویی، ظرفشویی، تلویزیون و کولر گازی با ضمانت اصالت، ارسال سریع و اقساط اسنپ‌پی.',
+      'مرجع بررسی و مقایسه مشخصات لوازم خانگی؛ کاتالوگ جامع یخچال، ماشین لباسشویی، ظرفشویی و تلویزیون با استعلام مستقیم پیش از خرید.',
       'seo',
     ],
     [
       'seo_keywords',
-      'فروشگاه لوازم خانگی نودهی، خرید یخچال ساید بای ساید، ماشین لباسشویی بوش، ظرفشویی ال جی، خرید اقساطی لوازم خانگی',
+      'فروشگاه لوازم خانگی نودهی، بررسی مشخصات یخچال، لباسشویی، ظرفشویی، تلویزیون',
       'seo',
     ],
   ];
@@ -1262,59 +1328,26 @@ export function seedMongoCollections({ forceReset = false } = {}) {
     {
       _id: makeObjectId(701),
       id: 1,
-      code: 'snappay',
-      name: 'snappay',
-      title: 'پرداخت اقساطی اسنپ‌پی (۴ قسط ماهانه بدون کارمزد و ضامن)',
-      description: 'پرداخت ۲۵٪ در لحظه خرید و ۳ قسط مساوی ماهانه از طریق سرویس اعتباری اسنپ‌پی',
-      driver: 'snappay',
-      merchant_id: 'SNAPP-MERCHANT-NODEHI',
-      base_url: 'https://api.snapppay.ir',
-      client_id: 'nodehi_snappay_client',
-      client_secret: 'snapp_sec_98a76b54c321',
-      username: 'nodehi_merchant',
-      min_amount: 1000000,
-      max_amount: 100000000,
-      installments_count: 4,
+      code: 'inquiry',
+      name: 'inquiry',
+      title: 'هماهنگی و استعلام پرداخت پیش از ثبت نهایی',
+      description: 'روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود',
+      driver: 'offline',
+      merchant_id: '',
       is_active: true,
       order: 1,
     },
     {
       _id: makeObjectId(702),
       id: 2,
-      code: 'zarinpal',
-      name: 'zarinpal',
-      title: 'درگاه پرداخت امن زرین‌پال (کلیه کارت‌های عضو شتاب)',
-      description: 'اتصال مستقیم و امن به شاپرک با صدور آنی کد رهگیری و فاکتور رسمی',
-      driver: 'zarinpal',
-      merchant_id: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
-      base_url: 'https://api.zarinpal.com/pg/v4/payment',
-      is_active: true,
+      code: 'snappay',
+      name: 'snappay',
+      title: 'اسنپ‌پی (به‌زودی)',
+      description: 'امکان خرید اقساطی پس از اتصال رسمی به اسنپ‌پی یا دیجی‌پی فعال خواهد شد',
+      driver: 'snappay',
+      merchant_id: '',
+      is_active: false,
       order: 2,
-    },
-    {
-      _id: makeObjectId(703),
-      id: 3,
-      code: 'mellat',
-      name: 'mellat',
-      title: 'درگاه مستقیم بانک ملت (بهپرداخت ملت)',
-      description: 'پرداخت مستقیم اینترنتی از طریق ترمینال شاپرکی بانک ملت',
-      driver: 'behpardakht',
-      merchant_id: '7845129',
-      base_url: 'https://bpm.shaparak.ir/pgwchannel/services/pgw',
-      is_active: true,
-      order: 3,
-    },
-    {
-      _id: makeObjectId(704),
-      id: 4,
-      code: 'card_to_card',
-      name: 'card_to_card',
-      title: 'تسویه حساب پایا / ساتنا (ویژه سفارش‌های سازمانی و مبالغ بالا)',
-      description: 'ثبت سفارش و هماهنگی با واحد مالی جهت صدور پیش‌فاکتور رسمی',
-      driver: 'offline',
-      merchant_id: 'IR820120000000009876543210',
-      is_active: true,
-      order: 4,
     },
   ]);
 
@@ -1362,12 +1395,12 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 1,
       category: { id: 1, name: 'راهنمای خرید', slug: 'buying-guides' },
       author: 'مهندس کاوه نودهی',
-      read_time: '۸ دقیقه',
+      read_time: '۱ دقیقه',
       date: '۱۴۰۳/۰۸/۱۲',
       excerpt: 'بررسی نکات کلیدی پیش از خرید یخچال: ظرفیت متناسب با خانواده، موتور اینورتر خطی، فناوری Twin Cooling و استاندارد مصرف انرژی.',
       content:
         'انتخاب یخچال مناسب تأثیر مستقیمی بر مصرف برق خانه و ماندگاری مواد غذایی دارد.\n\n۱. گنجایش و ابعاد استاندارد:\nپیش از هر چیز عرض و عمق محل قرارگیری یخچال و چارچوب درب‌های ورودی منزل را اندازه‌گیری کنید. برای خانواده‌های ۳ تا ۵ نفره، مدل‌های ساید بای ساید ۲۸ تا ۳۲ فوت بهترین توازن فضای یخچال و فریزر را فراهم می‌کنند.\n\n۲. کمپرسور اینورتر دیجیتال و خطی:\nبرخلاف موتورهای قدیمی که مدام خاموش و روشن می‌شدند، کمپرسورهای اینورتر دور موتور را متناسب با دمای محیط تنظیم کرده و تا ۴۰٪ مصرف انرژی و استهلاک را کاهش می‌دهند.\n\n۳. سیستم سرمایش دوگانه (Twin Cooling):\nاین فناوری رطوبت محفظه یخچال را تا ۷۰ درصد حفظ کرده و مانع از انتقال بوی مواد منجمد فریزر به داخل یخچال می‌شود.',
-      cover_image: '/src/assets/images/hero_modern_kitchen_1794039281589.jpg',
+      cover_image: '/images/studio/kitchen-fridge.jpg',
       tags: ['یخچال', 'راهنمای خرید', 'ساید بای ساید', 'اینورتر'],
       is_published: true,
       views_count: 340,
@@ -1380,12 +1413,12 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 2,
       category: { id: 2, name: 'بررسی فناوری', slug: 'tech-reviews' },
       author: 'تیم فنی نودهی',
-      read_time: '۶ دقیقه',
+      read_time: '۱ دقیقه',
       date: '۱۴۰۳/۰۸/۰۵',
       excerpt: 'چرا لباسشویی‌های نسل جدید بدون تسمه صدای بسیار کمتری دارند و چگونه فناوری هوش مصنوعی AI DD از بافت لباس‌ها محافظت می‌کند؟',
       content:
         'در ماشین‌های لباسشویی نسل جدید، تسمه و پولی حذف شده و موتور مستقیماً به مرکز دیگ شستشو متصل است.\n\nمزایای کلیدی موتور دایرکت درایو:\n• حذف کامل لرزش‌های عرضی در دورهای بالای ۱۴۰۰ و ۱۶۰۰ دور در دقیقه\n• کاهش چشمگیر صدای دستگاه به زیر ۴۸ دسی‌بل (مناسب آپارتمان)\n• کاهش قطعات متحرک و افزایش طول عمر مفید موتور به بیش از ۱۰ سال\n• برنامه‌های حرکتی ۶ گانه (6 Motion) برای شستشوی مشابه دست و حفظ تار و پود پارچه‌های حساس.',
-      cover_image: '/src/assets/images/hero_laundry_suite_1794039282738.jpg',
+      cover_image: '/images/studio/laundry-washer.jpg',
       tags: ['ماشین لباسشویی', 'اینورتر', 'مصرف انرژی'],
       is_published: true,
       views_count: 215,
@@ -1398,12 +1431,12 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 1,
       category: { id: 1, name: 'راهنمای خرید', slug: 'buying-guides' },
       author: 'تحریریه تخصصی تصویر',
-      read_time: '۷ دقیقه',
+      read_time: '۱ دقیقه',
       date: '۱۴۰۳/۰۷/۲۸',
       excerpt: 'بررسی تفاوت پنل‌های Full Array LED، QLED و OLED، اهمیت درگاه HDMI 2.1 و انتخاب سایز مناسب بر اساس فاصله نشیمن.',
       content:
         'برای تماشای سینمایی فیلم‌ها و تجربه روان بازی‌های پلی‌استیشن ۵ و ایکس‌باکس سری ایکس، نرخ نوسازی تصویر ۱۲۰ هرتز واقعی و درگاه HDMI 2.1 اهمیت کلیدی دارند.\n\nچگونه سایز مناسب تلویزیون را انتخاب کنیم؟\n• فاصله ۲ تا ۲.۵ متر: تلویزیون ۵۵ اینچ\n• فاصله ۲.۵ تا ۳.۵ متر: تلویزیون ۶۵ اینچ\n• فاصله بالای ۳.۵ متر: تلویزیون ۷۵ اینچ و بالاتر.',
-      cover_image: '/src/assets/images/showcase_smart_tv_1794039283603.jpg',
+      cover_image: '/images/studio/living-smart-tv.jpg',
       tags: ['تلویزیون', '4K', 'سونی', 'سامسونگ'],
       is_published: true,
       views_count: 189,
@@ -1416,7 +1449,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       category_id: 3,
       category: { id: 3, name: 'نگهداری و بهینه‌سازی', slug: 'maintenance' },
       author: 'تیم فنی نودهی',
-      read_time: '۵ دقیقه',
+      read_time: '۱ دقیقه',
       date: '۱۴۰۳/۰۷/۱۸',
       excerpt: 'نحوه عملکرد کانی طبیعی زئولیت در جذب رطوبت و تولید گرمای خشک بدون مصرف برق اضافی در ظرفشویی‌های سری ۸ بوش.',
       content:
@@ -1428,154 +1461,11 @@ export function seedMongoCollections({ forceReset = false } = {}) {
     },
   ]);
 
-  writeCol('faq_categories', [
-    { _id: makeObjectId(821), id: 1, name: 'گارانتی و اصالت', slug: 'warranty', icon: 'shield-check', order: 1 },
-    { _id: makeObjectId(822), id: 2, name: 'ارسال و تحویل', slug: 'shipping', icon: 'truck', order: 2 },
-    { _id: makeObjectId(823), id: 3, name: 'خرید اقساطی و پرداخت', slug: 'installment', icon: 'credit-card', order: 3 },
-  ]);
+  writeCol('loyalty_tiers', []);
 
-  writeCol('faqs', [
-    {
-      _id: makeObjectId(831),
-      id: 1,
-      category_id: 1,
-      question: 'آیا کالاهای نودهی دارای ضمانت اصالت و گارانتی معتبر شرکتی هستند؟',
-      answer: 'بله، تمامی محصولات عرضه شده در فروشگاه اینترنتی نودهی دارای شناسه رسمی اصالت کالا (کد رهگیری سامانه جامع تجارت) و گارانتی ۱۸ تا ۳۶ ماهه شرکتی به همراه ۱۰ سال ضمانت کمپرسور هستند.',
-      order: 1,
-    },
-    {
-      _id: makeObjectId(832),
-      id: 2,
-      category_id: 2,
-      question: 'ارسال سفارش‌ها به چه صورت و در چه بازه زمانی انجام می‌شود؟',
-      answer: 'در شهر تهران و البرز سفارش‌های ثبت‌شده تا ساعت ۱۴ در همان روز توسط ناوگان اختصاصی نودهی ارسال و تحویل می‌گردند. برای سایر استان‌ها ارسال از طریق باربری بیمه شده ظرف ۴۸ الی ۷۲ ساعت کاری انجام می‌شود.',
-      order: 1,
-    },
-    {
-      _id: makeObjectId(833),
-      id: 3,
-      category_id: 3,
-      question: 'شرایط خرید اقساطی بدون چک و ضامن اسنپ‌پی چگونه است؟',
-      answer: 'شما می‌توانید بدون نیاز به چک صیادی یا ضامن، مبلغ سبد خرید را در ۴ قسط مساوی ماهانه و بدون ۱ ریال کارمزد یا بهره پرداخت کنید. ۲۵٪ مبلغ در لحظه ثبت سفارش و مابقی طی ۳ ماه متوالی تسویه می‌شود.',
-      order: 1,
-    },
-    {
-      _id: makeObjectId(834),
-      id: 4,
-      category_id: 1,
-      question: 'شرایط ضمانت ۷ روزه بازگشت کالا به چه صورت است؟',
-      answer: 'در صورت مشاهده هرگونه مغایرت فنی با مشخصات درج‌شده در سایت یا ایراد ظاهری در زمان تحویل اولیه توسط تکنسین، کالا تا ۷ روز بدون قید و شرط تعویض شده یا کل وجه عودت داده می‌شود.',
-      order: 2,
-    },
-  ]);
+  writeCol('loyalty_installments', []);
 
-  writeCol('legal_pages', [
-    {
-      _id: makeObjectId(841),
-      id: 1,
-      slug: 'terms',
-      title: 'قوانین و شرایط استفاده از خدمات نودهی',
-      effective_date: '۱۴۰۳/۰۸/۰۱',
-      sections: [
-        { title: 'ماده ۱: شرایط عمومی و تعاریف قانونی', body: 'ورود کاربران به وب‌سایت فروشگاه لوازم خانگی نودهی و ثبت سفارش به منزله آگاهی کامل و پذیرش ضوابط قانون تجارت الکترونیک جمهوری اسلامی ایران و قانون حمایت از حقوق مصرف‌کنندگان است.' },
-        { title: 'ماده ۲: ثبت، پردازش و تحویل اکسپرس سفارش', body: 'روزهای کاری شنبه تا پنج‌شنبه هر هفته به استثنای تعطیلات رسمی است. کلیه سفارش‌های ثبت‌شده دارای کد رهگیری اختصاصی بوده و تا لحظه تحویل فیزیکی به خریدار تحت پوشش بیمه کامل حمل قرار دارند.' },
-        { title: 'ماده ۳: نصب اولیه توسط سرویس‌کار مجاز', body: 'برای حفظ اعتبار برگ گارانتی لوازم خانگی بزرگ (یخچال، لباسشویی، ظرفشویی، تلویزیون و کولر گازی)، بازگشایی کارتن پلمپ و نصب اولیه باید منحصراً توسط نماینده مجاز شرکت گارانتی‌کننده انجام پذیرد.' },
-        { title: 'ماده ۴: ضمانت ۷ روزه تعویض و بازگشت', body: 'چنانچه کالای ارسالی دارای مغایرت مشخصات با فاکتور صادرشده یا نقص فنی اولیه باشد، مشتری تا ۷ روز پس از تحویل حق درخواست تعویض رایگان یا استرداد کامل وجه را خواهد داشت.' },
-      ],
-    },
-    {
-      _id: makeObjectId(842),
-      id: 2,
-      slug: 'privacy',
-      title: 'سیاست حریم خصوصی و امنیت اطلاعات کاربران',
-      effective_date: '۱۴۰۳/۰۸/۰۱',
-      sections: [
-        { title: '۱. حفاظت از اطلاعات شخصی و نشانی مشتریان', body: 'فروشگاه اینترنتی نودهی متعهد می‌شود که اطلاعات ثبت‌شده کاربران (شامل نام، شماره تلفن همراه، کد پستی و نشانی محل تحویل) را با پروتکل‌های امنیتی محافظت نموده و صرفاً جهت پردازش و ارسال سفارش استفاده نماید.' },
-        { title: '۲. امنیت تراکنش‌های بانکی و اقساطی', body: 'کلیه پرداخت‌های آنلاین در بستر شاپرک و درگاه‌های رسمی بانکی انجام شده و فروشگاه نودهی هیچ‌گونه دسترسی به اطلاعات کارت بانکی یا رمز دوم مشتریان ندارد.' },
-        { title: '۳. ارتباطات پیامکی و اطلاع‌رسانی سفارش', body: 'کدهای یکبارمصرف ورود (OTP) و وضعیت مرحله‌به‌مرحله پردازش و ارسال سفارش تنها از طریق سرشماره خدماتی رسمی فروشگاه نودهی به شماره همراه ثبت‌شده مشتری ارسال می‌گردد.' },
-      ],
-    },
-  ]);
-
-  writeCol('loyalty_tiers', [
-    {
-      _id: makeObjectId(851),
-      id: 1,
-      name: 'سطح برنزی',
-      points: '۰ تا ۵۰۰ امتیاز',
-      min_points: 0,
-      cashback_percent: 1,
-      cashback: '۱٪ بازگشت نقدی خرید',
-      free_shipping: false,
-      exclusive_discounts: false,
-      priority_support: false,
-      color: 'from-amber-700 to-amber-900',
-      perks: ['بازگشت ۱٪ مبلغ فاکتور به کیف پول', 'پشتیبانی تخصصی آنلاین و تلفنی', 'اطلاع‌رسانی زودهنگام جشنواره‌ها'],
-    },
-    {
-      _id: makeObjectId(852),
-      id: 2,
-      name: 'سطح نقره‌ای',
-      points: '۵۰۰ تا ۲۰۰۰ امتیاز',
-      min_points: 500,
-      cashback_percent: 2,
-      cashback: '۲٪ بازگشت نقدی خرید',
-      free_shipping: true,
-      exclusive_discounts: false,
-      priority_support: true,
-      color: 'from-slate-600 to-slate-800',
-      perks: ['بازگشت ۲٪ مبلغ فاکتور به کیف پول', 'ارسال رایگان کلیه سفارش‌ها بدون سقف خرید', 'اولویت در زمان‌بندی ارسال اکسپرس'],
-    },
-    {
-      _id: makeObjectId(853),
-      id: 3,
-      name: 'سطح طلایی VIP',
-      points: 'بالای ۲۰۰۰ امتیاز',
-      min_points: 2000,
-      cashback_percent: 3,
-      cashback: '۳٪ بازگشت نقدی خرید',
-      free_shipping: true,
-      exclusive_discounts: true,
-      priority_support: true,
-      color: 'from-amber-500 to-amber-700',
-      perks: ['بازگشت ۳٪ مبلغ فاکتور به کیف پول', 'ارسال رایگان VIP همان‌روز', 'کدهای تخفیف اختصاصی جهیزیه', 'کارشناس فروش و پشتیبانی اختصاصی'],
-    },
-  ]);
-
-  writeCol('loyalty_installments', [
-    {
-      _id: makeObjectId(861),
-      id: 1,
-      provider: 'اسنپ‌پی (SnappPay)',
-      title: 'پرداخت اقساطی ۴ ماهه بدون چک، ضامن و کارمزد',
-      months: 4,
-      prepayment_percent: 25,
-      interest_rate: 0,
-      max_amount: 50000000,
-      requirements: ['اعتبارسنجی آنی با شماره موبایل', 'بدون نیاز به چک صیادی یا ضامن', 'پرداخت قسط اول در لحظه خرید'],
-      is_active: true,
-      order: 1,
-    },
-    {
-      _id: makeObjectId(862),
-      id: 2,
-      provider: 'طرح اعتباری نودهی (چک صیادی)',
-      title: 'خرید اقساطی ۱۲ ماهه ویژه جهیزیه و لوازم بزرگ',
-      months: 12,
-      prepayment_percent: 30,
-      interest_rate: 12,
-      max_amount: 200000000,
-      requirements: ['چک صیادی بنفش به نام خریدار', 'تحویل فوری کالا پس از تأیید اعتبار', 'امکان تسویه زودتر از موعد با کسر سود'],
-      is_active: true,
-      order: 2,
-    },
-  ]);
-
-  writeCol('loyalty_steps', [
-    { _id: makeObjectId(871), id: 1, step_number: 1, title: 'انتخاب کالا و افزودن به سبد', description: 'محصولات دلخواه خود را از فروشگاه انتخاب کرده و وارد مرحله تسویه حساب شوید.' },
-    { _id: makeObjectId(872), id: 2, step_number: 2, title: 'انتخاب درگاه اقساطی اسنپ‌پی', description: 'در صفحه پرداخت، گزینه پرداخت اقساطی ۴ ماهه اسنپ‌پی را انتخاب و قسط اول را پرداخت نمایید.' },
-    { _id: makeObjectId(873), id: 3, step_number: 3, title: 'تحویل فوری و تسویه ماهانه', description: 'کالای شما همان‌روز ارسال می‌شود و ۳ قسط بعدی را در ماه‌های آینده بدون سود پرداخت می‌کنید.' },
-  ]);
+  writeCol('loyalty_steps', []);
 
   // Empty operational collections if not existing
   for (const emptyCol of ['addresses', 'auth_sessions', 'otp_codes', 'contact_messages', 'stock_alerts']) {

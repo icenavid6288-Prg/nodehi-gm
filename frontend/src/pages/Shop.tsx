@@ -1,19 +1,25 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Filter, SlidersHorizontal, Search, X, RotateCcw, Check } from 'lucide-react';
+import { Filter, SlidersHorizontal, Search, X, RotateCcw, Check, AlertCircle, RefreshCw } from 'lucide-react';
 import { api } from '../lib/api';
 import { ProductCard } from '../components/ProductCard';
 import { SeoHead } from '../components/SeoHead';
 import { buildBreadcrumbSchema, buildItemListSchema } from '../lib/seo';
 import { formatPrice } from '../lib/format';
+import {
+  getFallbackBrandsWithCounts,
+  getFallbackCategoriesWithCounts,
+  queryFallbackProducts,
+} from '../lib/fallbackCatalog';
 
 export const Shop: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState<any[]>([]);
   const [pagination, setPagination] = useState<any>(null);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [brands, setBrands] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>(() => getFallbackCategoriesWithCounts());
+  const [brands, setBrands] = useState<any[]>(() => getFallbackBrandsWithCounts());
   const [loading, setLoading] = useState(true);
+  const [usingFallback, setUsingFallback] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const q = searchParams.get('q') || '';
@@ -23,11 +29,10 @@ export const Shop: React.FC = () => {
   const minPrice = searchParams.get('minPrice') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
   const inverter = searchParams.get('inverter') === '1';
-  const installment = searchParams.get('installment') === '1';
   const ready = searchParams.get('ready') === '1';
   const discounted = searchParams.get('discounted') === '1';
   const instock = searchParams.get('instock') === '1';
-  const page = Number(searchParams.get('page') || 1);
+  const page = Math.max(1, Number(searchParams.get('page') || 1));
 
   const [minPriceInput, setMinPriceInput] = useState(minPrice);
   const [maxPriceInput, setMaxPriceInput] = useState(maxPrice);
@@ -38,16 +43,29 @@ export const Shop: React.FC = () => {
   }, [minPrice, maxPrice]);
 
   useEffect(() => {
+    let active = true;
     Promise.all([api.getCategories(), api.getBrands()])
       .then(([catRes, brandRes]) => {
-        if (catRes.ok) setCategories(catRes.categories);
-        if (brandRes.ok) setBrands(brandRes.brands);
+        if (!active) return;
+        if (catRes?.ok && Array.isArray(catRes.categories) && catRes.categories.length > 0) {
+          setCategories(catRes.categories);
+        }
+        if (brandRes?.ok && Array.isArray(brandRes.brands) && brandRes.brands.length > 0) {
+          setBrands(brandRes.brands);
+        }
       })
-      .catch(console.error);
+      .catch(() => {
+        // Keep local fallback categories & brands
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  useEffect(() => {
+  const loadProducts = useCallback(async () => {
     setLoading(true);
+    setUsingFallback(false);
+
     const params: Record<string, string | number> = { page, sort };
     if (q) params.q = q;
     if (category) params.category = category;
@@ -55,22 +73,64 @@ export const Shop: React.FC = () => {
     if (minPrice) params.minPrice = minPrice;
     if (maxPrice) params.maxPrice = maxPrice;
     if (inverter) params.inverter = 1;
-    if (installment) params.installment = 1;
     if (ready) params.ready = 1;
     if (discounted) params.discounted = 1;
     if (instock) params.instock = 1;
 
-    api
-      .getProducts(params)
-      .then((res) => {
-        if (res.ok) {
-          setProducts(res.products);
-          setPagination(res.pagination);
-        }
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [q, category, brand, sort, minPrice, maxPrice, inverter, installment, ready, discounted, instock, page]);
+    try {
+      const res = await api.getProducts(params);
+      if (res && res.ok && Array.isArray(res.products)) {
+        setProducts(res.products);
+        setPagination(res.pagination || { page, total: res.products.length, lastPage: 1 });
+      } else {
+        const fb = queryFallbackProducts({
+          q,
+          category,
+          brand,
+          sort,
+          minPrice,
+          maxPrice,
+          inverter,
+          ready,
+          discounted,
+          instock,
+          page,
+        });
+        setProducts(fb.products);
+        setPagination(fb.pagination);
+        setUsingFallback(true);
+      }
+    } catch {
+      const fb = queryFallbackProducts({
+        q,
+        category,
+        brand,
+        sort,
+        minPrice,
+        maxPrice,
+        inverter,
+        ready,
+        discounted,
+        instock,
+        page,
+      });
+      setProducts(fb.products);
+      setPagination(fb.pagination);
+      setUsingFallback(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [q, category, brand, sort, minPrice, maxPrice, inverter, ready, discounted, instock, page]);
+
+  useEffect(() => {
+    void loadProducts();
+  }, [loadProducts]);
+
+  // Hide empty 0-product categories (such as oven) from sidebar unless directly selected in URL
+  const visibleCategories = useMemo(
+    () => categories.filter((c) => (c.products_count ?? 1) > 0 || c.slug === category),
+    [categories, category]
+  );
 
   const activeCategoryObj = useMemo(
     () => categories.find((c) => c.slug === category),
@@ -88,7 +148,9 @@ export const Shop: React.FC = () => {
     } else {
       next.set(key, value);
     }
-    next.delete('page');
+    if (key !== 'page') {
+      next.delete('page');
+    }
     setSearchParams(next);
   };
 
@@ -118,7 +180,7 @@ export const Shop: React.FC = () => {
 
   const seoDescription = useMemo(() => {
     if (activeCategoryObj?.description) return activeCategoryObj.description;
-    return `${pageHeading} با گارانتی معتبر شرکتی، تضمین اصالت کالا، ارسال سریع و شرایط خرید اقساطی در فروشگاه نودهی.`;
+    return `${pageHeading} در کاتالوگ فروشگاه لوازم خانگی نودهی همراه با بررسی مشخصات فنی و استعلام پیش از خرید.`;
   }, [activeCategoryObj, pageHeading]);
 
   const seoSchemas = useMemo(() => {
@@ -159,10 +221,6 @@ export const Shop: React.FC = () => {
     });
   if (inverter)
     activeChips.push({ key: 'inverter', label: 'موتور اینورتر', clear: () => updateParam('inverter', null) });
-  if (installment)
-    activeChips.push({ key: 'installment', label: 'خرید اقساطی', clear: () => updateParam('installment', null) });
-  if (ready)
-    activeChips.push({ key: 'ready', label: 'ارسال فوری', clear: () => updateParam('ready', null) });
   if (discounted)
     activeChips.push({ key: 'discounted', label: 'تخفیف‌دار', clear: () => updateParam('discounted', null) });
   if (instock)
@@ -201,7 +259,7 @@ export const Shop: React.FC = () => {
             <span>همه دسته‌ها</span>
             {!category && <Check className="w-3.5 h-3.5" />}
           </button>
-          {categories.map((cat) => (
+          {visibleCategories.map((cat) => (
             <button
               key={cat.id}
               type="button"
@@ -309,11 +367,9 @@ export const Shop: React.FC = () => {
         <h4 className="font-bold text-xs text-slate-500 uppercase mb-2">ویژگی‌های خرید</h4>
 
         {[
-          { key: 'instock', label: 'فقط کالاهای موجود در انبار', checked: instock },
+          { key: 'instock', label: 'کالاهای موجود', checked: instock },
           { key: 'inverter', label: 'موتور اینورتر کم‌مصرف', checked: inverter },
-          { key: 'installment', label: 'امکان خرید اقساطی', checked: installment },
-          { key: 'ready', label: 'آماده ارسال فوری', checked: ready },
-          { key: 'discounted', label: 'کالاهای تخفیف‌دار', checked: discounted },
+          { key: 'discounted', label: 'کالاهای دارای تخفیف', checked: discounted },
         ].map((item) => (
           <label key={item.key} className="flex items-center justify-between cursor-pointer">
             <span className="text-xs font-bold text-slate-700">{item.label}</span>
@@ -382,6 +438,27 @@ export const Shop: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Non-blocking Fallback Notice */}
+      {usingFallback && (
+        <div
+          role="status"
+          className="mb-5 bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs text-amber-900"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>ارتباط لحظه‌ای با سرور برقرار نشد؛ فهرست کاتالوگ محلی فروشگاه نمایش داده شده است.</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadProducts()}
+            className="inline-flex items-center gap-1.5 font-bold bg-white border border-amber-300 px-3 py-1.5 rounded-xl hover:bg-amber-100 shrink-0"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>تلاش مجدد</span>
+          </button>
+        </div>
+      )}
 
       {/* Active Filter Chips Bar */}
       {activeChips.length > 0 && (
@@ -453,22 +530,21 @@ export const Shop: React.FC = () => {
         {/* Main Products Grid */}
         <div className="lg:col-span-9 space-y-6">
           {/* Sort Bar */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 flex items-center justify-between gap-2 overflow-hidden">
-            <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-slate-600 overflow-x-auto no-scrollbar w-full">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-bold text-slate-600">
               <SlidersHorizontal className="w-4 h-4 text-secondary shrink-0" />
               <span className="shrink-0">مرتب‌سازی:</span>
               {[
                 { key: 'newest', label: 'جدیدترین' },
-                { key: 'popular', label: 'پرفروش‌ترین' },
+                { key: 'popular', label: 'ترتیب کاتالوگ' },
                 { key: 'price-asc', label: 'ارزان‌ترین' },
                 { key: 'price-desc', label: 'گران‌ترین' },
-                { key: 'rating', label: 'بالاترین امتیاز' },
               ].map((s) => (
                 <button
                   key={s.key}
                   type="button"
                   onClick={() => updateParam('sort', s.key)}
-                  className={`px-3 py-1.5 rounded-xl transition-colors shrink-0 whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-xl transition-colors whitespace-nowrap ${
                     sort === s.key
                       ? 'bg-primary text-white'
                       : 'text-slate-600 hover:bg-slate-100'

@@ -468,11 +468,11 @@ export const AdminPaymentsView: React.FC<{
           <div className="flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-secondary" />
             <h2 className="font-black text-base text-slate-900">
-              مدیریت درگاه‌های پرداخت بانکی و اقساطی در صفحه تسویه‌حساب
+              مدیریت درگاه‌های پرداخت بانکی در صفحه تسویه‌حساب
             </h2>
           </div>
           <span className="text-xs text-slate-500">
-            درگاه‌های فعال مستقیماً در صفحه `/checkout` نمایش داده می‌شوند
+            در حال حاضر فقط پرداخت نقدی/آنلاین شتاب در تسویه‌حساب فعال است
           </span>
         </div>
 
@@ -552,10 +552,10 @@ export const AdminPaymentsView: React.FC<{
             <div>
               <h3 className="font-black text-base text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-secondary" />
-                <span>پیکربندی رسمی درگاه پرداخت اقساطی اسنپ‌پی (Snapp! Pay API v1)</span>
+                <span>پیکربندی آتی درگاه اسنپ‌پی (غیرفعال در تسویه‌حساب فعلی)</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                بر اساس مستندات رسمی وب‌سرویس اسنپ‌پی (`oauth/token` · `offer/v1/eligible` · `payment/v1/token` · `verify` · `settle`)
+                امکان پرداخت با اسنپ‌پی تا اتصال رسمی در فروشگاه عمومی غیرفعال است (`oauth/token` · `offer/v1/eligible` · `payment/v1/token`)
               </p>
             </div>
           </div>
@@ -638,7 +638,7 @@ export const AdminPaymentsView: React.FC<{
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                حداقل مبلغ مجاز اقساط (تومان)
+                حداقل مبلغ مجاز سرویس اعتباری (تومان)
               </label>
               <input
                 type="number"
@@ -656,7 +656,7 @@ export const AdminPaymentsView: React.FC<{
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                حداکثر سقف خرید اقساطی (تومان)
+                حداکثر سقف مجاز سرویس اعتباری (تومان)
               </label>
               <input
                 type="number"
@@ -713,7 +713,7 @@ export const AdminPaymentsView: React.FC<{
         <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-6 space-y-4">
           <h3 className="font-black text-sm text-slate-900 pb-3 border-b border-slate-100 flex items-center gap-2">
             <Code2 className="w-4 h-4 text-secondary" />
-            <span>شبیه‌ساز استعلام اقساط و پیلود JSON اسنپ‌پی</span>
+            <span>شبیه‌ساز فنی پیلود JSON وب‌سرویس اسنپ‌پی (پیش‌نمایش داخلی)</span>
           </h3>
 
           <div>
@@ -731,9 +731,9 @@ export const AdminPaymentsView: React.FC<{
 
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">وضعیت استعلام (`eligible`):</span>
+              <span className="text-slate-500">وضعیت استعلام فنی (`eligible`):</span>
               <span className="font-bold text-emerald-700">
-                {installmentPreview.eligible ? 'واجد شرایط خرید اقساطی' : 'خارج از بازه مجاز'}
+                {installmentPreview.eligible ? 'در بازه مجاز وب‌سرویس' : 'خارج از بازه مجاز'}
               </span>
             </div>
             <div className="flex items-center justify-between">
@@ -1339,7 +1339,7 @@ export const AdminMarketplacesView: React.FC<{
                     torob: { ...prev.torob, guarantee_override: e.target.value },
                   }))
                 }
-                placeholder="۲۴ ماه گارانتی معتبر شرکتی"
+                placeholder="وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود"
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs"
               />
             </div>

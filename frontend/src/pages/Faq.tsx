@@ -41,7 +41,7 @@ export interface FaqCategoryGroup {
 export const DEFAULT_FAQ_CATEGORIES: FaqCategoryGroup[] = [
   {
     id: 1,
-    name: 'اصالت کالا، گارانتی و نصب',
+    name: 'مشخصات کالا و وضعیت گارانتی',
     slug: 'warranty',
     icon: 'shield-check',
     order: 1,
@@ -49,29 +49,29 @@ export const DEFAULT_FAQ_CATEGORIES: FaqCategoryGroup[] = [
       {
         id: 101,
         category_id: 1,
-        question: 'آیا کالاها اصل و دارای گارانتی هستند؟',
+        question: 'وضعیت گارانتی محصولات چگونه است؟',
         answer:
-          'بله، تمامی لوازم خانگی عرضه‌شده در فروشگاه صددرصد اصل، آکبند و دارای کد رهگیری سامانه جامع تجارت (شناسه اصالت کالا) هستند. کلیه محصولات بزرگ و کوچک با گارانتی معتبر شرکتی ۱۸ تا ۳۶ ماهه و ضمانت ۱۰ ساله موتور یا کمپرسور به همراه فاکتور رسمی ممهور ارائه می‌شوند.',
+          'شرایط و وضعیت گارانتی هر محصول در حال حاضر قطعی و نهایی نیست. وضعیت گارانتی در مشخصات کلیه محصولات با عنوان «وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود» مشخص شده و خریدار باید پیش از نهایی‌سازی سفارش، وضعیت دقیق آن را از فروشگاه استعلام نماید.',
       },
       {
         id: 102,
         category_id: 1,
-        question: 'نصب و خدمات پس از فروش چگونه انجام می‌شود؟',
+        question: 'نصب و راه‌اندازی دستگاه‌ها چگونه انجام می‌شود؟',
         answer:
-          'پس از تحویل کالا، شما با شماره مرکز خدمات مجاز درج‌شده روی کارت گارانتی یا از طریق پشتیبانی فروشگاه تماس می‌گیرید تا تکنسین رسمی شرکت در محل حاضر شود. بازگشایی کارتن پلمپ، تراز دستگاه، تست اولیه و مهر کردن برگ ضمانت‌نامه منحصراً توسط نماینده مجاز شرکت گارانتی‌کننده انجام می‌شود تا گارانتی دستگاه فعال گردد.',
+          'امکان یا عدم امکان نصب تخصصی و شرایط راه‌اندازی دستگاه‌ها توسط تکنسین پیش از خرید قطعی نیست و باید پیش از خرید استعلام و هماهنگ شود.',
       },
       {
         id: 103,
         category_id: 1,
-        question: 'آیا امکان صدور فاکتور رسمی برای خریداران سازمانی و جهیزیه وجود دارد؟',
+        question: 'مشخصات فنی کالاها چگونه بررسی می‌شود؟',
         answer:
-          'بله، برای تمامی سفارش‌ها فاکتور فروشگاهی معتبر صادر شده و همراه مرسوله ارسال می‌گردد. همچنین در صورت درخواست مشتری یا سازمان‌ها، پیش‌فاکتور و فاکتور رسمی همراه با ثبت شماره سریال دستگاه و مشخصات گارانتی صادر می‌شود.',
+          'مشخصات فنی، ابعاد و ظرفیت کالاها بر اساس اطلاعات کارخانه‌ای در سایت درج شده است. توصیه می‌شود پیش از ثبت سفارش، مشخصات فنی را با فضای نصب و نیاز خود تطبیق دهید.',
       },
     ],
   },
   {
     id: 2,
-    name: 'ارسال، تحویل و پیگیری سفارش',
+    name: 'ارسال و پیگیری سفارش',
     slug: 'shipping',
     icon: 'truck',
     order: 2,
@@ -79,30 +79,30 @@ export const DEFAULT_FAQ_CATEGORIES: FaqCategoryGroup[] = [
       {
         id: 201,
         category_id: 2,
-        question: 'شرایط ارسال سفارش چیست؟',
+        question: 'شرایط و هزینه ارسال سفارش چگونه است؟',
         answer:
-          'سفارش‌های ثبت‌شده در تهران و البرز در صورت ثبت تا ساعت ۱۴، در همان روز توسط ناوگان حمل تخصصی لوازم خانگی تحویل می‌شوند. برای سایر شهرها و استان‌ها، ارسال از طریق باربری‌های مجاز و پست ویژه به همراه بیمه کامل سلامت فیزیکی مرسوله طی ۴۸ تا ۷۲ ساعت کاری انجام می‌گیرد. همچنین سفارش‌های بالای سقف تعیین‌شده در سایت شامل ارسال رایگان هستند.',
+          'شرایط ارسال و هزینه حمل پیش از ثبت نهایی سفارش به خریدار اعلام می‌شود و هیچ تعهدی بابت ارسال رایگان یا تحویل فوری وجود ندارد.',
       },
       {
         id: 202,
         category_id: 2,
-        question: 'چگونه سفارش را پیگیری کنم؟',
+        question: 'چگونه وضعیت سفارش را پیگیری کنم؟',
         answer:
-          'بلافاصله پس از ثبت سفارش، یک کد رهگیری اختصاصی (مانند ORD-1403-XXXXX) از طریق پیامک برای شما ارسال می‌شود. با مراجعه به صفحه «پیگیری سفارش» در منوی بالای سایت و وارد کردن کد سفارش و شماره موبایل، می‌توانید وضعیت لحظه‌ای پردازش، بسته‌بندی، تحویل به باربری و کد مرسوله را مشاهده کنید.',
+          'پس از ثبت اولیه سفارش، کارشناسان فروشگاه جهت هماهنگی موجودی و نحوه تحویل با شما تماس خواهند گرفت. همچنین می‌توانید از بخش پیگیری سفارش با وارد کردن کد رهگیری وضعیت را مشاهده فرمایید.',
       },
       {
         id: 203,
         category_id: 2,
-        question: 'آیا در زمان تحویل کالا، سلامت ظاهری دستگاه بررسی می‌شود؟',
+        question: 'تحویل کالا چگونه انجام می‌شود؟',
         answer:
-          'بله، کلیه مرسولات پیش از خروج از انبار کنترل کیفی می‌شوند و تا لحظه تحویل به خریدار تحت پوشش بیمه حوادث حمل‌ونقل هستند. هنگام تحویل گرفتن بسته از مامور ارسال، سلامت ظاهری کارتن و پلمپ شرکتی بررسی شده و رسید تحویل سالم امضا می‌گردد.',
+          'تحویل سفارش‌ها پس از تایید و هماهنگی تلفنی با خریدار صورت می‌پذیرد و خریدار موظف است بسته را در هنگام تحویل بررسی نماید.',
       },
     ],
   },
   {
     id: 3,
-    name: 'خرید اقساطی و روش‌های پرداخت',
-    slug: 'installment',
+    name: 'روش‌های پرداخت و خرید اقساطی',
+    slug: 'payment-methods',
     icon: 'credit-card',
     order: 3,
     faqs: [
@@ -111,20 +111,20 @@ export const DEFAULT_FAQ_CATEGORIES: FaqCategoryGroup[] = [
         category_id: 3,
         question: 'امکان خرید اقساطی وجود دارد؟',
         answer:
-          'بله، دو روش خرید اقساطی فعال است: ۱) خرید اقساطی ۴ ماهه از طریق سرویس اعتباری اسنپ‌پی بدون نیاز به چک، ضامن یا سفته و بدون یک ریال کارمزد (پرداخت ۲۵٪ در لحظه خرید و ۳ قسط ماهانه مساوی). ۲) طرح اقساطی بلندمدت ۶ تا ۲۴ ماهه ویژه خرید جهیزیه و لوازم خانگی بزرگ با چک صیادی بنفش و تحویل فوری کالا.',
+          'خیر، در حال حاضر امکان خرید اقساطی فعال نیست و هیچ‌گونه فروش اقساطی با چک، سفته یا بدون ضامن ارائه نمی‌شود. خرید اقساطی صرفاً به‌صورت «به‌زودی» پس از اتصال رسمی به ارائه‌دهندگان معتبر (مانند اسنپ‌پی یا دیجی‌پی) امکان‌پذیر خواهد شد.',
       },
       {
         id: 302,
         category_id: 3,
-        question: 'روش‌های پرداخت چیست؟',
+        question: 'روش‌های پرداخت به چه صورت است؟',
         answer:
-          'شما می‌توانید وجه سفارش را به یکی از روش‌های زیر پرداخت نمایید: ۱) پرداخت اینترنتی امن با کلیه کارت‌های بانکی عضو شبکه شتاب از طریق درگاه‌های شاپرک (زرین‌پال و بهپرداخت ملت)، ۲) پرداخت اعتباری ۴ قسطه اسنپ‌پی، و ۳) تسویه حساب از طریق حواله بانکی پایا یا ساتنا ویژه سفارش‌های سازمانی و مبالغ بالای سقف تراکنش روزانه کارت.',
+          'روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود. پس از ثبت اولیه سفارش، جهت تأیید نحوه تسویه با شما هماهنگی خواهد شد.',
       },
     ],
   },
   {
     id: 4,
-    name: 'تعویض، مرجوعی و انتخاب محصول',
+    name: 'بررسی مغایرت و انتخاب محصول',
     slug: 'returns',
     icon: 'rotate-ccw',
     order: 4,
@@ -132,16 +132,16 @@ export const DEFAULT_FAQ_CATEGORIES: FaqCategoryGroup[] = [
       {
         id: 401,
         category_id: 4,
-        question: 'شرایط تعویض یا مرجوعی چیست؟',
+        question: 'در صورت مغایرت مشخصات چه اقدامی انجام شود؟',
         answer:
-          'تمامی کالاها دارای ضمانت ۷ روزه بازگشت و تعویض هستند. در صورتی که کالای تحویل‌شده با مشخصات فنی درج‌شده در فاکتور مغایرت داشته باشد، یا در زمان نصب اولیه توسط تکنسین مجاز شرکت دارای نقص فنی ذاتی تشخیص داده شود، کالا بدون هیچ هزینه‌ای با دستگاه نو تعویض شده یا کل مبلغ پرداختی به حساب خریدار مسترد می‌گردد. لازم است کارتن اصلی و اقلام همراه کالا تا پایان مهلت تست حفظ شوند.',
+          'در صورت مشاهده مغایرت بین کالای تحویل‌شده و مشخصات ثبت‌شده در فاکتور اولیه، خریدار باید بلافاصله پیش از بازگشایی بسته‌بندی موضوع را به پشتیبانی فروشگاه اطلاع دهد.',
       },
       {
         id: 402,
         category_id: 4,
         question: 'چگونه محصول مناسب انتخاب کنم؟',
         answer:
-          'برای انتخاب دقیق، ابتدا ابعاد محل نصب و عرض درب‌های ورودی را اندازه‌گیری کنید. سپس بر اساس جمعیت خانواده (مثلاً یخچال ۲۸ تا ۳۴ فوت و لباسشویی ۸ یا ۹ کیلویی برای خانواده ۳ تا ۵ نفره)، رده مصرف انرژی A+++ و نوع موتور اینورتر، مدل‌ها را در صفحه فروشگاه فیلتر و با ابزار «مقایسه تخصصی» کنار هم بررسی نمایید. همچنین صفحه «راهنمای خرید لوازم خانگی» و مشاوران تلفنی فروشگاه به صورت رایگان آماده راهنمایی شما هستند.',
+          'برای انتخاب دقیق، ابتدا ابعاد محل نصب و نیازهای خانواده را بررسی کرده و با استفاده از جدول مشخصات کاتالوگ و ابزار مقایسه، مدل‌ها را بررسی نمایید.',
       },
     ],
   },
@@ -171,36 +171,7 @@ export const Faq: React.FC = () => {
           const firstId = res.categories[0]?.faqs?.[0]?.id;
           if (firstId) setOpenIds([firstId]);
         } else {
-          // Merge API FAQs with comprehensive default FAQs so all 8 required questions are always present
-          const existingQuestions = new Set<string>();
-          const mergedMap = new Map<string, FaqCategoryGroup>();
-
-          DEFAULT_FAQ_CATEGORIES.forEach((defCat) => {
-            mergedMap.set(defCat.slug, {
-              ...defCat,
-              faqs: [...defCat.faqs],
-            });
-            defCat.faqs.forEach((f) => existingQuestions.add(f.question.trim()));
-          });
-
-          res.categories.forEach((apiCat: any) => {
-            const target = mergedMap.get(apiCat.slug) || mergedMap.get('warranty');
-            if (target && Array.isArray(apiCat.faqs)) {
-              apiCat.faqs.forEach((f: any) => {
-                if (f?.question && !existingQuestions.has(f.question.trim())) {
-                  target.faqs.push({
-                    id: Number(f.id || Date.now() + Math.random()),
-                    category_id: target.id,
-                    question: f.question,
-                    answer: f.answer,
-                  });
-                  existingQuestions.add(f.question.trim());
-                }
-              });
-            }
-          });
-
-          setCategories(Array.from(mergedMap.values()));
+          setCategories(DEFAULT_FAQ_CATEGORIES);
         }
       } else {
         setCategories(DEFAULT_FAQ_CATEGORIES);
@@ -261,6 +232,7 @@ export const Faq: React.FC = () => {
         return ShieldCheck;
       case 'shipping':
         return Truck;
+      case 'payment-methods':
       case 'installment':
         return CreditCard;
       default:
@@ -271,15 +243,14 @@ export const Faq: React.FC = () => {
   return (
     <article className="max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-8" dir="rtl">
       <SeoHead
-        title={`سوالات متداول خرید لوازم خانگی، ارسال و گارانتی | ${storeName || `فروشگاه ${brandName}`}`}
-        description="پاسخ کامل به پرتکرارترین سوالات خریداران لوازم خانگی: اصالت کالا و گارانتی شرکتی، شرایط ارسال اکسپرس، خرید اقساطی بدون ضامن، پیگیری سفارش، نصب و شرایط مرجوعی ۷ روزه."
+        title={`سوالات متداول خرید، پرداخت و استعلام کالا | ${storeName || `فروشگاه ${brandName}`}`}
+        description="پاسخ به سوالات پرتکرار خریداران: مشخصات کالاها، استعلام وضعیت گارانتی، شرایط ارسال، نحوه پرداخت و پیگیری سفارش در نودهی."
         keywords={[
-          'سوالات متداول خرید لوازم خانگی',
-          'شرایط گارانتی لوازم خانگی',
-          'خرید اقساطی اسنپ پی',
-          'شرایط تعویض و مرجوعی کالا',
-          'پیگیری سفارش لوازم خانگی',
-          'نصب لوازم خانگی توسط نماینده مجاز',
+          'سوالات متداول لوازم خانگی',
+          'استعلام گارانتی لوازم خانگی',
+          'شرایط ارسال سفارش',
+          'نحوه پرداخت لوازم خانگی',
+          'پیگیری سفارش',
         ]}
         canonicalPath="/faq"
         schemas={[faqSchema, breadcrumbSchema]}
@@ -299,13 +270,13 @@ export const Faq: React.FC = () => {
         <div className="max-w-3xl space-y-4 relative z-10">
           <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-xl text-xs font-bold text-secondary-light">
             <HelpCircle className="w-4 h-4" />
-            <span>مرکز پاسخگویی و شفافیت خرید</span>
+            <span>مرکز پاسخ‌گویی و استعلام پیش از خرید</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black leading-tight">
-            سوالات متداول خرید، ارسال، اقساط و گارانتی لوازم خانگی
+            سوالات متداول خرید، پرداخت و استعلام کالا
           </h1>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            پیش از ثبت سفارش در {storeName}، پاسخ دقیق پرسش‌های متداول درباره اصالت کالا، نحوه ارسال، شرایط پرداخت اقساطی، نصب توسط تکنسین مجاز و ضمانت ۷ روزه تعویض را در این صفحه مطالعه نمایید.
+            پیش از ثبت سفارش در {storeName}، پاسخ پرسش‌های متداول درباره وضعیت گارانتی، شرایط ارسال، نحوه پرداخت و هماهنگی سفارش را در این صفحه مطالعه نمایید.
           </p>
 
           {/* Search Input */}
@@ -319,7 +290,7 @@ export const Faq: React.FC = () => {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="جستجو در پرسش‌ها (مثلاً: گارانتی، اقساط، ارسال، مرجوعی، نصب)..."
+                placeholder="جستجو در پرسش‌ها (مثلاً: گارانتی، پرداخت، ارسال، نصب)..."
                 className="w-full bg-white text-slate-900 placeholder:text-slate-400 border border-white/20 rounded-2xl py-3.5 pr-11 pl-10 text-xs sm:text-sm outline-none focus:ring-4 focus:ring-secondary/30 shadow-md"
               />
               <Search className="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2" />
@@ -340,7 +311,7 @@ export const Faq: React.FC = () => {
 
       {/* Filter Bar & Expand/Collapse Controls */}
       <section aria-label="فیلتر موضوعی سوالات" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveCategory('all')}
@@ -552,10 +523,10 @@ export const Faq: React.FC = () => {
           </div>
           <div>
             <h2 className="text-sm font-black text-slate-800 group-hover:text-primary">
-              شرایط گارانتی و خدمات پس از فروش
+              اطلاعیه و شرایط گارانتی
             </h2>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              مدارک لازم برای فعال‌سازی ضمانت‌نامه، موارد خارج از گارانتی و نحوه ثبت درخواست نصب
+              اطلاعیه شفاف درباره وضعیت گارانتی و لزوم استعلام مشخصات و شرایط پیش از خرید
             </p>
           </div>
         </Link>
@@ -569,10 +540,10 @@ export const Faq: React.FC = () => {
           </div>
           <div>
             <h2 className="text-sm font-black text-slate-800 group-hover:text-primary">
-              قوانین خرید و مرجوعی کالا
+              قوانین و مقررات خرید
             </h2>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              ضوابط ثبت سفارش، لغو سفارش، مهلت ۷ روزه تست فنی و تعهدات متقابل خریدار و فروشگاه
+              ضوابط ثبت اولیه سفارش، شرایط پرداخت، تحویل و تعهدات متقابل خریدار و فروشگاه
             </p>
           </div>
         </Link>
@@ -580,19 +551,19 @@ export const Faq: React.FC = () => {
 
       {/* Direct Support Banner using Dynamic Settings */}
       <section
-        aria-label="تماس مستقیم با مشاوران فروش"
+        aria-label="تماس مستقیم با واحد فروش و استعلام"
         className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xs"
       >
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-lg">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>پاسخگویی مستقیم در ساعات کاری ({workingHours})</span>
+            <span>پاسخ‌گویی تلفنی و استعلام در روزهای کاری ({workingHours})</span>
           </div>
           <h2 className="text-lg font-black text-slate-900">
-            پاسخ پرسش خود را پیدا نکردید؟
+            نیاز به استعلام یا راهنمایی دارید؟
           </h2>
           <p className="text-xs text-slate-500 leading-relaxed">
-            کارشناسان فروش و پشتیبانی {storeName} آماده راهنمایی تلفنی یا پاسخگویی به پیام‌های شما هستند.
+            کارشناسان {storeName} آماده پاسخ‌گویی به سوالات شما درباره مشخصات کالاها و شرایط سفارش هستند.
           </p>
         </div>
 

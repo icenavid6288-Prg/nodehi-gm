@@ -1,3 +1,6 @@
+import { SITE_CONTACT, normalizePublicMediaUrl, isRealProductPhoto } from './siteConfig';
+import { resolveCanonicalProductSlug } from './productSlugs';
+
 export interface SitemapStats {
   totalUrls: number;
   staticCount: number;
@@ -32,11 +35,13 @@ export interface SitemapBuildOptions {
   categories?: Array<{
     slug: string;
     name_fa?: string;
+    products_count?: number;
     updated_at?: string;
   }>;
   brands?: Array<{
     slug: string;
     name?: string;
+    products_count?: number;
     updated_at?: string;
   }>;
   now?: string;
@@ -61,7 +66,6 @@ export function formatSitemapDate(dateInput?: string | Date, fallbackDate?: stri
       : dateInput.toISOString().slice(0, 10);
   }
   const str = String(dateInput).trim();
-  // Match YYYY-MM-DD at start of timestamp
   const isoMatch = /^(\d{4}-\d{2}-\d{2})/.exec(str);
   if (isoMatch) {
     return isoMatch[1];
@@ -74,19 +78,20 @@ export function formatSitemapDate(dateInput?: string | Date, fallbackDate?: stri
 }
 
 export function resolveAbsoluteUrl(baseUrl: string, pathOrUrl?: string): string {
-  const cleanBase = (baseUrl || 'https://nodehi.ir').replace(/\/+$/, '');
+  const cleanBase = (baseUrl || SITE_CONTACT.siteBaseUrl).replace(/\/+$/, '');
   if (!pathOrUrl) return cleanBase;
-  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
-  const normalizedPath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+  const normalized = normalizePublicMediaUrl(pathOrUrl);
+  if (/^https?:\/\//i.test(normalized)) return normalized;
+  const normalizedPath = normalized.startsWith('/') ? normalized : `/${normalized}`;
   return `${cleanBase}${normalizedPath}`;
 }
 
 export function buildDynamicSitemapXml(options: SitemapBuildOptions): {
   xml: string;
   stats: SitemapStats;
-  urls: Array<{ loc: string; lastmod: string; changefreq: string; priority: string; type: string; title?: string }>;
+  urls: Array<{ loc: string; lastmod: string; changefreq: string; priority: string; type: string; title?: string; imageLoc?: string }>;
 } {
-  const baseUrl = (options.baseUrl || 'https://nodehi.ir').replace(/\/+$/, '');
+  const baseUrl = (options.baseUrl || SITE_CONTACT.siteBaseUrl).replace(/\/+$/, '');
   const today = formatSitemapDate(options.now);
 
   const activeProducts = (options.products || []).filter(
@@ -95,10 +100,13 @@ export function buildDynamicSitemapXml(options: SitemapBuildOptions): {
   const publishedArticles = (options.articles || []).filter(
     (a) => a && a.slug && a.is_published !== false
   );
-  const categories = (options.categories || []).filter((c) => c && c.slug);
-  const brands = (options.brands || []).filter((b) => b && b.slug);
+  const categories = (options.categories || []).filter(
+    (c) => c && c.slug && (c.products_count === undefined || c.products_count > 0)
+  );
+  const brands = (options.brands || []).filter(
+    (b) => b && b.slug && (b.products_count === undefined || b.products_count > 0)
+  );
 
-  // Compute the most recent modification date across products and articles
   const allDates = [
     today,
     ...activeProducts.map((p) => formatSitemapDate(p.updated_at || p.created_at, today)),
@@ -109,16 +117,16 @@ export function buildDynamicSitemapXml(options: SitemapBuildOptions): {
   const staticPages = [
     { loc: '/', changefreq: 'daily', priority: '1.0', title: 'صفحه اصلی فروشگاه' },
     { loc: '/shop', changefreq: 'daily', priority: '0.9', title: 'فروشگاه محصولات' },
-    { loc: '/blog', changefreq: 'daily', priority: '0.8', title: 'مجله تخصصی نودهی' },
-    { loc: '/guides', changefreq: 'weekly', priority: '0.8', title: 'راهنمای خرید هوشمند' },
-    { loc: '/loyalty', changefreq: 'weekly', priority: '0.8', title: 'خرید اقساطی و باشگاه مشتریان' },
+    { loc: '/blog', changefreq: 'daily', priority: '0.8', title: 'مقالات بررسی مشخصات' },
+    { loc: '/guides', changefreq: 'weekly', priority: '0.8', title: 'راهنمای بررسی مشخصات' },
+    { loc: '/loyalty', changefreq: 'monthly', priority: '0.5', title: 'خرید اقساطی (به‌زودی)' },
     { loc: '/faq', changefreq: 'monthly', priority: '0.7', title: 'سوالات متداول' },
     { loc: '/track', changefreq: 'monthly', priority: '0.6', title: 'پیگیری سفارش' },
     { loc: '/about', changefreq: 'monthly', priority: '0.6', title: 'درباره نودهی' },
     { loc: '/contact', changefreq: 'monthly', priority: '0.6', title: 'تماس با ما' },
     { loc: '/legal/terms', changefreq: 'yearly', priority: '0.4', title: 'قوانین و مقررات' },
     { loc: '/legal/privacy', changefreq: 'yearly', priority: '0.4', title: 'حریم خصوصی' },
-    { loc: '/legal/warranty', changefreq: 'yearly', priority: '0.5', title: 'شرایط گارانتی و اصالت' },
+    { loc: '/legal/warranty', changefreq: 'yearly', priority: '0.5', title: 'اطلاعیه و شرایط گارانتی' },
   ];
 
   const structuredUrls: Array<{
@@ -165,25 +173,38 @@ export function buildDynamicSitemapXml(options: SitemapBuildOptions): {
     });
   }
 
-  // Sort newest products first so crawlers see fresh additions right away
+  // Track used product image URLs so no two products ever reuse the same image URL in sitemap
+  const usedProductImageLocs = new Set<string>();
   const sortedProducts = [...activeProducts].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
   for (const prod of sortedProducts) {
-    const imgPath = prod.thumbnail || (Array.isArray(prod.images) && prod.images[0]) || '';
+    const canonicalSlug = resolveCanonicalProductSlug(prod.slug);
+    const rawImg = prod.thumbnail || (Array.isArray(prod.images) && prod.images[0]) || '';
+    const normalizedImg = normalizePublicMediaUrl(rawImg);
+    let imageLoc: string | undefined;
+    if (isRealProductPhoto(normalizedImg)) {
+      const candidate = resolveAbsoluteUrl(baseUrl, normalizedImg);
+      if (!usedProductImageLocs.has(candidate)) {
+        usedProductImageLocs.add(candidate);
+        imageLoc = candidate;
+      }
+    }
+
     structuredUrls.push({
-      loc: `${baseUrl}/product/${encodeURIComponent(prod.slug)}`,
+      loc: `${baseUrl}/product/${encodeURIComponent(canonicalSlug)}`,
       lastmod: formatSitemapDate(prod.updated_at || prod.created_at, today),
       changefreq: 'daily',
       priority: '0.9',
       type: 'product',
-      title: prod.name || prod.slug,
-      imageLoc: imgPath ? resolveAbsoluteUrl(baseUrl, imgPath) : undefined,
-      imageTitle: prod.name || prod.slug,
+      title: prod.name || canonicalSlug,
+      imageLoc,
+      imageTitle: imageLoc ? prod.name || canonicalSlug : undefined,
     });
   }
 
-  // Sort newest blog articles first
   const sortedArticles = [...publishedArticles].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
   for (const art of sortedArticles) {
+    const normalizedCover = normalizePublicMediaUrl(art.cover_image);
+    const hasRealCover = isRealProductPhoto(normalizedCover);
     structuredUrls.push({
       loc: `${baseUrl}/blog/${encodeURIComponent(art.slug)}`,
       lastmod: formatSitemapDate(art.updated_at || art.created_at, today),
@@ -191,8 +212,8 @@ export function buildDynamicSitemapXml(options: SitemapBuildOptions): {
       priority: '0.8',
       type: 'article',
       title: art.title || art.slug,
-      imageLoc: art.cover_image ? resolveAbsoluteUrl(baseUrl, art.cover_image) : undefined,
-      imageTitle: art.title || art.slug,
+      imageLoc: hasRealCover ? resolveAbsoluteUrl(baseUrl, normalizedCover) : undefined,
+      imageTitle: hasRealCover ? art.title || art.slug : undefined,
     });
   }
 
@@ -219,13 +240,14 @@ export function buildDynamicSitemapXml(options: SitemapBuildOptions): {
   return {
     xml,
     stats,
-    urls: structuredUrls.map(({ loc, lastmod, changefreq, priority, type, title }) => ({
+    urls: structuredUrls.map(({ loc, lastmod, changefreq, priority, type, title, imageLoc }) => ({
       loc,
       lastmod,
       changefreq,
       priority,
       type,
       title,
+      ...(imageLoc ? { imageLoc } : {}),
     })),
   };
 }

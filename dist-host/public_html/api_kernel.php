@@ -302,11 +302,11 @@ class Kernel
                 $defaults = [
                     'store_name' => 'فروشگاه لوازم خانگی نودهی',
                     'brand_name' => 'نودهی',
-                    'tagline' => 'مرجع تخصصی لوازم خانگی اصیل',
+                    'tagline' => 'مرجع بررسی و مقایسه مشخصات لوازم خانگی',
                     'logo_url' => '',
                     'footer_logo_url' => '',
                     'favicon_url' => '',
-                    'announcement_text' => 'ارسال رایگان و نصب تخصصی برای سفارش‌های بالای ۵ میلیون تومان در سراسر کشور',
+                    'announcement_text' => 'جهت استعلام موجودی کالا، مشخصات فنی و هماهنگی شرایط ارسال پیش از خرید با ما در تماس باشید.',
                     'announcement_enabled' => 'true',
                     'primary_color' => '#0F2A43',
                     'secondary_color' => '#12B5A5',
@@ -327,14 +327,14 @@ class Kernel
                     'mobile' => '09120000000',
                     'email' => 'info@nodehi.ir',
                     'address' => 'تهران، خیابان ولیعصر، پلاک ۱۲۳، طبقه سوم',
-                    'free_shipping_threshold' => 5000000,
-                    'working_hours' => 'شنبه تا پنجشنبه، ۹ صبح تا ۹ شب',
-                    'seo_title' => 'فروشگاه لوازم خانگی نودهی | خرید آنلاین با ضمانت اصالت',
-                    'seo_description' => 'مرجع تخصصی خرید اینترنتی لوازم خانگی در ایران با گارانتی معتبر و شرایط اقساطی.',
-                    'seo_keywords' => 'خرید لوازم خانگی, فروشگاه نودهی, قیمت یخچال ساید بای ساید',
+                    'free_shipping_threshold' => 0,
+                    'working_hours' => 'پاسخ‌گویی تلفنی و استعلام در روزهای کاری',
+                    'seo_title' => 'فروشگاه لوازم خانگی نودهی | بررسی و انتخاب آنلاین',
+                    'seo_description' => 'مرجع بررسی و مقایسه مشخصات فنی انواع لوازم خانگی با امکان استعلام پیش از خرید.',
+                    'seo_keywords' => 'لوازم خانگی, بررسی مشخصات فنی, قیمت یخچال ساید بای ساید',
                 ];
                 $merged = array_merge($defaults, $map);
-                $merged['free_shipping_threshold'] = (int) ($merged['free_shipping_threshold'] ?? 5000000);
+                $merged['free_shipping_threshold'] = (int) ($merged['free_shipping_threshold'] ?? 0);
                 $this->json([
                     'ok' => true,
                     'settings' => $merged,
@@ -345,13 +345,12 @@ class Kernel
             if ($method === 'GET' && $path === '/payments/methods') {
                 $methods = array_values(array_filter(
                     $this->store->readCollection('payment_gateways'),
-                    fn($m) => !empty($m['is_active'])
+                    fn($m) => !empty($m['is_active']) && ($m['code'] ?? $m['name'] ?? '') !== 'snappay' && ($m['driver'] ?? '') !== 'snappay'
                 ));
                 if (empty($methods)) {
                     $methods = [
                         ['id' => 'zarinpal', 'code' => 'zarinpal', 'name' => 'zarinpal', 'title' => 'پرداخت آنلاین زرین‌پال (کلیه کارت‌های شتاب)', 'driver' => 'zarinpal'],
-                        ['id' => 'snappay', 'code' => 'snappay', 'name' => 'snappay', 'title' => 'پرداخت اقساطی اسنپ‌پی (۴ قسط ماهانه بدون بهره)', 'driver' => 'snappay'],
-                        ['id' => 'card_to_card', 'code' => 'card_to_card', 'name' => 'card_to_card', 'title' => 'کارت به کارت با تأیید فیش', 'driver' => 'offline'],
+                        ['id' => 'card_to_card', 'code' => 'card_to_card', 'name' => 'card_to_card', 'title' => 'تسویه حساب پایا / ساتنا (سفارش‌های سازمانی)', 'driver' => 'offline'],
                     ];
                 }
                 $this->json(['ok' => true, 'methods' => $methods, 'gateways' => $methods]);
@@ -411,13 +410,12 @@ class Kernel
                 $minPrice = isset($_GET['minPrice']) && $_GET['minPrice'] !== '' ? (int) $_GET['minPrice'] : null;
                 $maxPrice = isset($_GET['maxPrice']) && $_GET['maxPrice'] !== '' ? (int) $_GET['maxPrice'] : null;
                 $inverter = ($_GET['inverter'] ?? '') === '1';
-                $installment = ($_GET['installment'] ?? '') === '1';
                 $ready = ($_GET['ready'] ?? '') === '1';
                 $instock = ($_GET['instock'] ?? '') === '1';
                 $discounted = ($_GET['discounted'] ?? '') === '1';
 
                 $filtered = array_values(array_filter($products, function (array $p) use (
-                    $q, $catSlug, $brandSlug, $minPrice, $maxPrice, $inverter, $installment, $ready, $instock, $discounted
+                    $q, $catSlug, $brandSlug, $minPrice, $maxPrice, $inverter, $ready, $instock, $discounted
                 ) {
                     if (empty($p['is_active'])) return false;
                     if ($q !== '') {
@@ -429,7 +427,6 @@ class Kernel
                     if ($minPrice !== null && (int) $p['price'] < $minPrice) return false;
                     if ($maxPrice !== null && (int) $p['price'] > $maxPrice) return false;
                     if ($inverter && empty($p['is_inverter'])) return false;
-                    if ($installment && empty($p['has_installment'])) return false;
                     if ($ready && empty($p['is_ready_to_ship'])) return false;
                     if ($instock && (int) ($p['stock'] ?? 0) <= 0) return false;
                     if ($discounted && (empty($p['compare_price']) || (int) $p['compare_price'] <= (int) $p['price'])) return false;
@@ -905,6 +902,10 @@ class Kernel
             }
 
             if ($method === 'GET' && $path === '/admin/products') {
+        $user = $this->getAuthenticatedUser();
+        if (!$user || !in_array($user['role'] ?? '', ['ADMIN', 'SUPER_ADMIN'], true)) {
+            $this->json(['ok' => false, 'error' => ['message' => 'لطفاً وارد حساب شوید']], 401);
+        }
                 $products = $this->enrichProducts($this->store->readCollection('products'));
                 $this->json(['ok' => true, 'products' => $products]);
             }
@@ -932,17 +933,17 @@ class Kernel
                     'energy_rating' => trim((string) ($body['energy_rating'] ?? 'A++')),
                     'is_featured' => !empty($body['is_featured']),
                     'is_inverter' => !empty($body['is_inverter']),
-                    'has_installment' => isset($body['has_installment']) ? (bool) $body['has_installment'] : true,
+                    'has_installment' => false,
                     'is_ready_to_ship' => isset($body['is_ready_to_ship']) ? (bool) $body['is_ready_to_ship'] : true,
                     'is_active' => true,
                     'thumbnail' => $body['thumbnail'] ?? '/images/products/refrigerator.svg',
                     'images' => is_array($body['images'] ?? null) ? $body['images'] : [$body['thumbnail'] ?? '/images/products/refrigerator.svg'],
-                    'specs' => is_array($body['specs'] ?? null) ? $body['specs'] : ['گارانتی' => '۲۴ ماه گارانتی معتبر'],
-                    'features' => is_array($body['features'] ?? null) ? $body['features'] : ['ارسال سریع', 'نصب رایگان'],
+                    'specs' => is_array($body['specs'] ?? null) ? $body['specs'] : ['گارانتی' => 'وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود'],
+                    'features' => is_array($body['features'] ?? null) ? $body['features'] : ['بررسی مشخصات فنی', 'استعلام پیش از خرید'],
                     'colors' => is_array($body['colors'] ?? null) ? $body['colors'] : ['نقره‌ای', 'سفید'],
                     'sales_count' => 0,
-                    'rating_cache' => 4.8,
-                    'reviews_count_cache' => 1,
+                    'rating_cache' => null,
+                    'reviews_count_cache' => 0,
                 ]);
                 $sitemap = $this->syncSitemapFile();
                 $this->json([
@@ -1111,7 +1112,7 @@ class Kernel
                         'page_url' => $host . '/product/' . rawurlencode((string) ($p['slug'] ?? '')),
                         'short_desc' => $p['short_description'] ?? '',
                         'spec' => $p['specs'] ?? [],
-                        'guarantee' => $p['warranty'] ?? '۲۴ ماه گارانتی معتبر شرکتی',
+                        'guarantee' => $p['warranty'] ?? 'وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود',
                     ];
                 }, $slice);
                 $this->json([
@@ -1429,7 +1430,7 @@ class Kernel
             ['loc' => '/shop', 'priority' => '0.9', 'changefreq' => 'daily', 'title' => 'فروشگاه محصولات'],
             ['loc' => '/blog', 'priority' => '0.8', 'changefreq' => 'daily', 'title' => 'مجله تخصصی نودهی'],
             ['loc' => '/guides', 'priority' => '0.8', 'changefreq' => 'weekly', 'title' => 'راهنمای خرید هوشمند'],
-            ['loc' => '/loyalty', 'priority' => '0.8', 'changefreq' => 'weekly', 'title' => 'خرید اقساطی و باشگاه مشتریان'],
+            ['loc' => '/loyalty', 'priority' => '0.6', 'changefreq' => 'weekly', 'title' => 'خرید اقساطی (به‌زودی)'],
             ['loc' => '/faq', 'priority' => '0.7', 'changefreq' => 'monthly', 'title' => 'سوالات متداول'],
             ['loc' => '/track', 'priority' => '0.6', 'changefreq' => 'monthly', 'title' => 'پیگیری سفارش'],
             ['loc' => '/about', 'priority' => '0.6', 'changefreq' => 'monthly', 'title' => 'درباره نودهی'],

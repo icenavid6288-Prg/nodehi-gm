@@ -36,11 +36,11 @@ interface FormErrors {
 }
 
 const SUBJECT_PRESETS = [
-  'مشاوره تخصصی خرید لوازم خانگی و جهیزیه',
-  'پیگیری وضعیت ارسال سفارش',
-  'سوال درباره شرایط خرید اقساطی',
-  'درخواست هماهنگی نصب و گارانتی',
-  'پیشنهاد، انتقاد یا همکاری سازمانی',
+  'استعلام مشخصات فنی کالا',
+  'پیگیری وضعیت سفارش',
+  'استعلام موجودی و شرایط ارسال',
+  'پرسش درباره وضعیت گارانتی و پرداخت',
+  'پیشنهاد یا انتقاد',
 ];
 
 export const Contact: React.FC = () => {
@@ -76,7 +76,7 @@ export const Contact: React.FC = () => {
     const cleanMessage = message.trim();
 
     if (!cleanName || cleanName.length < 3) {
-      nextErrors.name = 'لطفاً نام و نام خانوادگی خود را به صورت کامل (حداقل ۳ حرف) وارد کنید.';
+      nextErrors.name = 'لطفاً نام و نام خانوادگی خود را به‌صورت کامل (حداقل ۳ حرف) وارد کنید.';
     }
 
     if (!/^09\d{9}$/.test(cleanPhone)) {
@@ -172,13 +172,13 @@ export const Contact: React.FC = () => {
   return (
     <article className="max-w-7xl mx-auto px-4 py-8 sm:py-12 space-y-10" dir="rtl">
       <SeoHead
-        title={`تماس با ما، آدرس و مشاوره خرید | ${storeName || `فروشگاه ${brandName}`}`}
-        description={`راه‌های ارتباطی، شماره تلفن پشتیبانی (${supportPhone})، موبایل مشاوره، ایمیل، ساعات کاری و نشانی دفتر مرکزی ${storeName}. ارسال پیام مستقیم به واحد فروش و خدمات پس از فروش.`}
+        title={`تماس با ما و استعلام مشخصات کالا | ${storeName || `فروشگاه ${brandName}`}`}
+        description={`راه‌های ارتباطی، شماره تلفن فروشگاه (${supportPhone})، تلفن همراه، ایمیل، ساعات پاسخ‌گویی و نشانی دفتر مرکزی ${storeName}. ارسال پیام جهت استعلام مشخصات کالا و پیگیری سفارش.`}
         keywords={[
           `تماس با ${brandName}`,
           'شماره تلفن فروشگاه لوازم خانگی',
-          'مشاوره خرید جهیزیه',
-          'پشتیبانی سفارش لوازم خانگی',
+          'استعلام لوازم خانگی',
+          'پیگیری سفارش لوازم خانگی',
           'آدرس فروشگاه نودهی',
         ]}
         canonicalPath="/contact"
@@ -199,13 +199,13 @@ export const Contact: React.FC = () => {
         <div className="max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-xl text-xs font-bold text-secondary-light">
             <Headphones className="w-4 h-4" />
-            <span>پشتیبانی تخصصی پیش و پس از خرید</span>
+            <span>واحد فروش و استعلام اطلاعات</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black leading-tight">
-            تماس با پشتیبانی و واحد فروش {brandName}
+            تماس با واحد فروش و استعلام {brandName}
           </h1>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            کارشناسان فروش، مشاوره جهیزیه و پیگیری مرسولات در {storeName} آماده پاسخگویی تلفنی، پیامکی و آنلاین به پرسش‌های شما درباره انتخاب محصول، استعلام موجودی، شرایط خرید اقساطی و هماهنگی نصب هستند.
+            کارشناسان {storeName} آماده پاسخ‌گویی تلفنی و آنلاین به پرسش‌های شما درباره مشخصات فنی کالاها، استعلام شرایط سفارش و پیگیری مرسولات هستند.
           </p>
         </div>
       </header>
@@ -222,11 +222,11 @@ export const Contact: React.FC = () => {
               type="button"
               onClick={handleRefreshContactInfo}
               disabled={refreshingSettings}
-              title="بروزرسانی اطلاعات تماس از سرور"
+              title="به‌روزرسانی اطلاعات تماس از سرور"
               className="text-xs font-bold text-slate-500 hover:text-secondary inline-flex items-center gap-1"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshingSettings ? 'animate-spin text-secondary' : ''}`} />
-              <span>بروزرسانی</span>
+              <span>به‌روزرسانی</span>
             </button>
           </div>
 
@@ -237,7 +237,7 @@ export const Contact: React.FC = () => {
                 <Phone className="w-6 h-6" />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
-                <h3 className="font-black text-sm text-slate-800">تلفن ثابت مشاوره و فروش</h3>
+                <h3 className="font-black text-sm text-slate-800">تلفن ثابت استعلام و فروش</h3>
                 <a
                   href={`tel:${supportPhone.replace(/[^0-9+]/g, '')}`}
                   className="text-base font-black text-primary hover:text-secondary transition-colors block tabular-nums"
@@ -246,7 +246,7 @@ export const Contact: React.FC = () => {
                   {supportPhone}
                 </a>
                 <p className="text-xs text-slate-500">
-                  پاسخگویی مستقیم کارشناسان فروش و پیگیری سفارشات
+                  پاسخ‌گویی مستقیم کارشناسان فروش و استعلام مشخصات کالا
                 </p>
               </div>
             </div>
@@ -257,7 +257,7 @@ export const Contact: React.FC = () => {
                 <Smartphone className="w-6 h-6" />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
-                <h3 className="font-black text-sm text-slate-800">تلفن همراه و پشتیبانی پیامکی / آنلاین</h3>
+                <h3 className="font-black text-sm text-slate-800">تلفن همراه و هماهنگی سفارشات</h3>
                 <a
                   href={`tel:${mobilePhone.replace(/[^0-9+]/g, '')}`}
                   className="text-base font-black text-emerald-700 hover:text-emerald-800 transition-colors block tabular-nums"
@@ -266,7 +266,7 @@ export const Contact: React.FC = () => {
                   {mobilePhone}
                 </a>
                 <p className="text-xs text-slate-500">
-                  پشتیبانی سریع در پیام‌رسان‌ها و مشاوره خرید جهیزیه
+                  هماهنگی وضعیت سفارش و پاسخ‌گویی در روزهای کاری
                 </p>
               </div>
             </div>
@@ -278,11 +278,11 @@ export const Contact: React.FC = () => {
               </div>
               <div className="min-w-0 flex-1 space-y-2">
                 <div>
-                  <h3 className="font-black text-sm text-slate-800">ساعات پاسخگویی</h3>
+                  <h3 className="font-black text-sm text-slate-800">ساعات پاسخ‌گویی</h3>
                   <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{workingHours}</p>
                 </div>
                 <div className="pt-2 border-t border-slate-100">
-                  <span className="text-[11px] font-bold text-slate-400 block">پست الکترونیکی رسمی:</span>
+                  <span className="text-[11px] font-bold text-slate-400 block">پست الکترونیکی:</span>
                   <a
                     href={`mailto:${email}`}
                     className="text-xs font-bold text-primary hover:text-secondary inline-flex items-center gap-1.5 font-mono mt-0.5"
@@ -301,7 +301,7 @@ export const Contact: React.FC = () => {
                 <MapPin className="w-6 h-6" />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
-                <h3 className="font-black text-sm text-slate-800">نشانی نمایشگاه و دفتر مرکزی</h3>
+                <h3 className="font-black text-sm text-slate-800">نشانی دفتر مرکزی</h3>
                 <p className="text-xs text-slate-600 leading-loose">{address}</p>
               </div>
             </div>
@@ -462,7 +462,7 @@ export const Contact: React.FC = () => {
                     setSubject(e.target.value);
                     if (errors.subject) setErrors((prev) => ({ ...prev, subject: undefined }));
                   }}
-                  placeholder="مشاوره خرید جهیزیه / پیگیری سفارش"
+                  placeholder="استعلام مشخصات کالا / پیگیری سفارش"
                   aria-invalid={Boolean(errors.subject)}
                   className={`w-full bg-slate-50 border rounded-xl px-3.5 py-2.5 text-sm outline-none transition-colors ${
                     errors.subject

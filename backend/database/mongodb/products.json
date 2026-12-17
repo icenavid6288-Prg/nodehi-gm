@@ -1,6 +1,6 @@
 [
   {
-    "_id": "6aef22996e6f6465680003e9",
+    "_id": "6b1c16bb6e6f6465680003e9",
     "id": 1,
     "name": "یخچال ساید بای ساید ۳۰ فوت سامسونگ مدل RS68",
     "name_en": "SAMSUNG SIDE BY SIDE RS68 30FT",
@@ -9,7 +9,7 @@
     "dkp": "DKP-142001",
     "dkpc": "883101",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 1,
     "category_slug": "refrigerator",
     "brand_id": 1,
@@ -18,10 +18,9 @@
     "compare_price": 94000000,
     "stock": 12,
     "images": [
-      "/src/assets/images/hero_modern_kitchen_1794039281589.jpg",
-      "/images/products/refrigerator.svg"
+      "/images/studio/kitchen-fridge.jpg"
     ],
-    "thumbnail": "/src/assets/images/hero_modern_kitchen_1794039281589.jpg",
+    "thumbnail": "/images/studio/kitchen-fridge.jpg",
     "short_description": "یخچال ساید بای ساید ۳۰ فوت با کمپرسور اینورتر دیجیتال و سیستم سرمایش دوگانه Twin Cooling",
     "description": "یخچال ساید بای ساید سامسونگ مدل RS68 با گنجایش ۶۶۸ لیتر، قابلیت اتصال به آب شهری، یخ‌ساز اتوماتیک باریک و فناوری SpaceMax برای حداکثر فضای داخلی.",
     "specs": {
@@ -43,18 +42,18 @@
     "energy_grade": "A++",
     "warranty": "24 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 40,
     "sales_count": 12,
     "rating_cache": 4.9,
     "reviews_count_cache": 28,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003ea",
+    "_id": "6b1c16bb6e6f6465680003ea",
     "id": 2,
     "name": "یخچال فریزر دوقلو ال‌جی مدل GR-B404",
     "name_en": "LG TWIN REFRIGERATOR GR B404",
@@ -63,7 +62,7 @@
     "dkp": "DKP-142002",
     "dkpc": "883102",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 1,
     "category_slug": "refrigerator",
     "brand_id": 2,
@@ -71,10 +70,8 @@
     "price": 92000000,
     "compare_price": 98000000,
     "stock": 8,
-    "images": [
-      "/images/products/refrigerator.svg"
-    ],
-    "thumbnail": "/images/products/refrigerator.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "یخچال و فریزر دوقلو ال‌جی با موتور اینورتر خطی، بدون برفک و کشوی حفظ رطوبت Moist Balance Crisper",
     "description": "دوقلوی محبوب ال‌جی با ۴۰ فوت فضای خالص ذخیره‌سازی، جریان هوای چندگانه Multi Air Flow و فیلتر بهداشتی هوای داخل کابین.",
     "specs": {
@@ -96,18 +93,18 @@
     "energy_grade": "A+++",
     "warranty": "24 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 47,
     "sales_count": 15,
     "rating_cache": 4.8,
     "reviews_count_cache": 19,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003eb",
+    "_id": "6b1c16bb6e6f6465680003eb",
     "id": 3,
     "name": "یخچال ساید بای ساید اسنوا سری هایپر مدل SN8-2261",
     "name_en": "SNOWA SIDE BY SIDE SN8 2261",
@@ -116,7 +113,7 @@
     "dkp": "DKP-142003",
     "dkpc": "883103",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 1,
     "category_slug": "refrigerator",
     "brand_id": 4,
@@ -124,10 +121,8 @@
     "price": 68500000,
     "compare_price": 72000000,
     "stock": 15,
-    "images": [
-      "/images/products/refrigerator.svg"
-    ],
-    "thumbnail": "/images/products/refrigerator.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "ساید بای ساید با طراحی مدرن درب سوم Food Show Case و کمپرسور نسل جدید پربازده اینورتر دیجیتال",
     "description": "مجهز به فیلتر تصفیه هوای نانو سیلور، سیستم کنترل سرمایش هوشمند Smart Cooling و سامانه گردش هوای سه‌بعدی.",
     "specs": {
@@ -149,18 +144,18 @@
     "energy_grade": "A+",
     "warranty": "24 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 54,
     "sales_count": 18,
     "rating_cache": 4.7,
     "reviews_count_cache": 34,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003ec",
+    "_id": "6b1c16bb6e6f6465680003ec",
     "id": 4,
     "name": "ماشین لباسشویی ۹ کیلویی بوش سری ۸ مدل WAW32560",
     "name_en": "BOSCH WASHING MACHINE WAW32560 9KG",
@@ -169,7 +164,7 @@
     "dkp": "DKP-142004",
     "dkpc": "883104",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 2,
     "category_slug": "washer",
     "brand_id": 3,
@@ -178,10 +173,9 @@
     "compare_price": 53000000,
     "stock": 10,
     "images": [
-      "/src/assets/images/hero_laundry_suite_1794039282738.jpg",
-      "/images/products/washer.svg"
+      "/images/studio/laundry-washer.jpg"
     ],
-    "thumbnail": "/src/assets/images/hero_laundry_suite_1794039282738.jpg",
+    "thumbnail": "/images/studio/laundry-washer.jpg",
     "short_description": "لباسشویی ۹ کیلویی بوش ساخت آلمان با موتور EcoSilence Drive و فناوری ضدلرزش AntiVibration",
     "description": "لباسشویی فوق‌کم‌صدا با چرخش ۱۶۰۰ دور در دقیقه، سنسور هوشمند تشخیص وزن ActiveWater Plus و برنامه شستشوی آلرژی‌پلاس.",
     "specs": {
@@ -202,18 +196,18 @@
     "energy_grade": "A+++",
     "warranty": "36 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 61,
     "sales_count": 21,
     "rating_cache": 5,
     "reviews_count_cache": 42,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003ed",
+    "_id": "6b1c16bb6e6f6465680003ed",
     "id": 5,
     "name": "ماشین لباسشویی ۸ کیلویی ال‌جی مدل F4V5",
     "name_en": "LG WASHING MACHINE F4V5 8KG",
@@ -222,7 +216,7 @@
     "dkp": "DKP-142005",
     "dkpc": "883105",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 2,
     "category_slug": "washer",
     "brand_id": 2,
@@ -230,10 +224,8 @@
     "price": 36800000,
     "compare_price": 39500000,
     "stock": 14,
-    "images": [
-      "/images/products/washer.svg"
-    ],
-    "thumbnail": "/images/products/washer.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "لباسشویی ۸ کیلویی ال‌جی با هوش مصنوعی AI DD و فناوری بخارشوی ضدآلرژی Steam",
     "description": "موتور دایرکت درایو بدون تسمه با ۱۴ برنامه شستشو، قابلیت اضافه کردن لباس حین کار Add Item و اتصال Wi-Fi از طریق ThinQ.",
     "specs": {
@@ -254,18 +246,18 @@
     "energy_grade": "A+++",
     "warranty": "24 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 68,
     "sales_count": 24,
     "rating_cache": 4.8,
     "reviews_count_cache": 31,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003ee",
+    "_id": "6b1c16bb6e6f6465680003ee",
     "id": 6,
     "name": "ماشین لباسشویی ۸ کیلویی دوو سری لایف مدل DWK-8540",
     "name_en": "DAEWOO WASHING MACHINE DWK 8540 8KG",
@@ -274,7 +266,7 @@
     "dkp": "DKP-142006",
     "dkpc": "883106",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 2,
     "category_slug": "washer",
     "brand_id": 5,
@@ -282,10 +274,8 @@
     "price": 24900000,
     "compare_price": 27000000,
     "stock": 18,
-    "images": [
-      "/images/products/washer.svg"
-    ],
-    "thumbnail": "/images/products/washer.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "لباسشویی اینورتر دایرکت درایو دوو با دیگ الماسه نسل جدید و سیستم حباب‌ساز نانو ایربابل",
     "description": "لباسشویی اقتصادی و باکیفیت دوو با محفظه شستشوی زمردی، سیستم چرخش آب ۱۴۰۰ دور و هیتر سرامیکی مقاوم در برابر رسوب.",
     "specs": {
@@ -306,18 +296,18 @@
     "energy_grade": "A+++",
     "warranty": "24 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 75,
     "sales_count": 27,
     "rating_cache": 4.7,
     "reviews_count_cache": 22,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003ef",
+    "_id": "6b1c16bb6e6f6465680003ef",
     "id": 7,
     "name": "ماشین ظرفشویی ۱۴ نفره بوش سری ۸ مدل SMS8YCI01",
     "name_en": "BOSCH DISHWASHER SMS8YCI01 14PLACE",
@@ -326,7 +316,7 @@
     "dkp": "DKP-142007",
     "dkpc": "883107",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 3,
     "category_slug": "dishwasher",
     "brand_id": 3,
@@ -334,10 +324,8 @@
     "price": 59000000,
     "compare_price": 63000000,
     "stock": 6,
-    "images": [
-      "/images/products/dishwasher.svg"
-    ],
-    "thumbnail": "/images/products/dishwasher.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "ماشین ظرفشویی ۳ سبده بوش آلمان با خشک‌کن زئولیت Zeolith و بازوی شستشوی چندجهته",
     "description": "برترین مدل ظرفشویی بوش با مصرف آب تنها ۹.۵ لیتر در هر چرخه، سیستم فوق‌کم‌صدا ۴۳ دسی‌بل و سبدهای قابل تنظیم VarioFlex Pro.",
     "specs": {
@@ -359,18 +347,18 @@
     "energy_grade": "A+++",
     "warranty": "36 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 82,
     "sales_count": 30,
     "rating_cache": 5,
     "reviews_count_cache": 39,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003f0",
+    "_id": "6b1c16bb6e6f6465680003f0",
     "id": 8,
     "name": "ماشین ظرفشویی ۱۴ نفره ال‌جی مدل DFB512",
     "name_en": "LG DISHWASHER DFB512 14PLACE",
@@ -379,7 +367,7 @@
     "dkp": "DKP-142008",
     "dkpc": "883108",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 3,
     "category_slug": "dishwasher",
     "brand_id": 2,
@@ -387,10 +375,8 @@
     "price": 38500000,
     "compare_price": 41000000,
     "stock": 9,
-    "images": [
-      "/images/products/dishwasher.svg"
-    ],
-    "thumbnail": "/images/products/dishwasher.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "ظرفشویی توربو اینورتر ال‌جی با فناوری QuadWash و اسپری آب از چهار زاویه مختلف",
     "description": "مجهز به موتور Inverter Direct Drive، سیستم شستشوی دو منطقه‌ای Dual Zone برای شستشوی همزمان ظروف حساس و قابلمه‌ها.",
     "specs": {
@@ -412,18 +398,18 @@
     "energy_grade": "A+++",
     "warranty": "24 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 89,
     "sales_count": 33,
     "rating_cache": 4.8,
     "reviews_count_cache": 26,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003f1",
+    "_id": "6b1c16bb6e6f6465680003f1",
     "id": 9,
     "name": "تلویزیون هوشمند ۶۵ اینچ سونی مدل 65X85L 4K 120Hz",
     "name_en": "SONY SMART TV 65X85L 4K",
@@ -432,7 +418,7 @@
     "dkp": "DKP-142009",
     "dkpc": "883109",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 4,
     "category_slug": "tv",
     "brand_id": 8,
@@ -441,10 +427,9 @@
     "compare_price": 81000000,
     "stock": 7,
     "images": [
-      "/src/assets/images/showcase_smart_tv_1794039283603.jpg",
-      "/images/products/tv.svg"
+      "/images/studio/living-smart-tv.jpg"
     ],
-    "thumbnail": "/src/assets/images/showcase_smart_tv_1794039283603.jpg",
+    "thumbnail": "/images/studio/living-smart-tv.jpg",
     "short_description": "تلویزیون ۶۵ اینچ سونی با پنل Full Array LED، پردازنده X1 4K HDR و رفرش‌ریت ۱۲۰ هرتز مخصوص بازی و فیلم",
     "description": "مجهز به سیستم صوتی دالبی اتموس، سیستم‌عامل گوگل تی‌وی Google TV و سازگاری کامل با کنسول‌های بازی پلی‌استیشن ۵.",
     "specs": {
@@ -466,18 +451,18 @@
     "energy_grade": "A",
     "warranty": "18 ماه گارانتی معتبر شرکتی",
     "is_inverter": false,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 96,
     "sales_count": 36,
     "rating_cache": 4.9,
     "reviews_count_cache": 45,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003f2",
+    "_id": "6b1c16bb6e6f6465680003f2",
     "id": 10,
     "name": "تلویزیون هوشمند ۵۵ اینچ سامسونگ مدل 55CU8000 Crystal 4K",
     "name_en": "SAMSUNG SMART TV 55CU8000 4K",
@@ -486,7 +471,7 @@
     "dkp": "DKP-142010",
     "dkpc": "883110",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 4,
     "category_slug": "tv",
     "brand_id": 1,
@@ -494,10 +479,8 @@
     "price": 34500000,
     "compare_price": 37000000,
     "stock": 16,
-    "images": [
-      "/images/products/tv.svg"
-    ],
-    "thumbnail": "/images/products/tv.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "تلویزیون کریستال ۵۵ اینچ سامسونگ با طراحی باریک AirSlim، کیفیت رنگ Dynamic Crystal Color و سیستم تایزن",
     "description": "وضوح تصویر 4K UHD، ریموت کنترل خورشیدی شارژی SolarCell، پشتیبانی از دستیار صوتی و امکان اتصال آسان به گوشی‌های هوشمند.",
     "specs": {
@@ -519,18 +502,18 @@
     "energy_grade": "A+",
     "warranty": "18 ماه گارانتی معتبر شرکتی",
     "is_inverter": false,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 103,
     "sales_count": 12,
     "rating_cache": 4.7,
     "reviews_count_cache": 52,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003f3",
+    "_id": "6b1c16bb6e6f6465680003f3",
     "id": 11,
     "name": "کولر گازی اینورتر ۲۴۰۰۰ ال‌جی سری آرت‌کول مدل Artcool Dual Inverter",
     "name_en": "LG AIR CONDITIONER ARTCOOL 24000",
@@ -539,7 +522,7 @@
     "dkp": "DKP-142011",
     "dkpc": "883111",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 5,
     "category_slug": "air-conditioner",
     "brand_id": 2,
@@ -547,10 +530,8 @@
     "price": 74000000,
     "compare_price": 79000000,
     "stock": 5,
-    "images": [
-      "/images/products/air-conditioner.svg"
-    ],
-    "thumbnail": "/images/products/air-conditioner.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "اسپلیت ۲۴۰۰۰ سرد و گرم ال‌جی با پنل شیشه‌ای مشکی آینه‌ای، کمپرسور دوال اینورتر و فیلتر یونایزر پلاسماستر",
     "description": "کاهش مصرف برق تا ۷۰٪ و خنک‌کنندگی ۴۰٪ سریع‌تر با تکنولوژی Dual Inverter و کنترل از راه دور از طریق Wi-Fi و اپلیکیشن ThinQ.",
     "specs": {
@@ -572,18 +553,18 @@
     "energy_grade": "A+++",
     "warranty": "60 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 110,
     "sales_count": 15,
     "rating_cache": 4.9,
     "reviews_count_cache": 18,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003f4",
+    "_id": "6b1c16bb6e6f6465680003f4",
     "id": 12,
     "name": "کولر گازی اینورتر ۱۸۰۰۰ سامسونگ مدل Wind-Free",
     "name_en": "SAMSUNG AIR CONDITIONER WINDFREE 18000",
@@ -592,7 +573,7 @@
     "dkp": "DKP-142012",
     "dkpc": "883112",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 5,
     "category_slug": "air-conditioner",
     "brand_id": 1,
@@ -600,10 +581,8 @@
     "price": 58000000,
     "compare_price": 62000000,
     "stock": 8,
-    "images": [
-      "/images/products/air-conditioner.svg"
-    ],
-    "thumbnail": "/images/products/air-conditioner.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "کولر گازی ۱۸۰۰۰ سامسونگ با فناوری خنک‌کنندگی بدون باد مستقیم WindFree از طریق ۲۳۰۰۰ میکرو حفره",
     "description": "جلوگیری از احساس ناخوشایند باد سرد مستقیم، سیستم فیلتر بهداشتی Tri-Care و کمپرسور دیجیتال اینورتر بیست و سه هزار میکرو هول.",
     "specs": {
@@ -625,18 +604,18 @@
     "energy_grade": "A++",
     "warranty": "60 ماه گارانتی معتبر شرکتی",
     "is_inverter": true,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 117,
     "sales_count": 18,
     "rating_cache": 4.8,
     "reviews_count_cache": 23,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003f5",
+    "_id": "6b1c16bb6e6f6465680003f5",
     "id": 13,
     "name": "جاروبرقی کیسه‌ای فیلیپس مدل FC9174 با توان ۲۲۰۰ وات",
     "name_en": "PHILIPS VACUUM CLEANER FC9174",
@@ -645,7 +624,7 @@
     "dkp": "DKP-142013",
     "dkpc": "883113",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 6,
     "category_slug": "vacuum",
     "brand_id": 6,
@@ -653,10 +632,8 @@
     "price": 13900000,
     "compare_price": 15200000,
     "stock": 25,
-    "images": [
-      "/images/products/vacuum.svg"
-    ],
-    "thumbnail": "/images/products/vacuum.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "پرفروش‌ترین جاروبرقی فیلیپس با قدرت مکش ۵۰۰ وات واقعی، فیلتر بهداشتی HEPA 13 و پارویی توربو براش",
     "description": "مجهز به لوله تلسکوپی آلومینیومی، کیسه ۴ لیتری s-bag با دوام طولانی و سیم‌جمع‌کن خودکار با شعاع عملکرد ۱۰ متر.",
     "specs": {
@@ -678,18 +655,18 @@
     "energy_grade": "A",
     "warranty": "24 ماه گارانتی معتبر شرکتی",
     "is_inverter": false,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 124,
     "sales_count": 21,
     "rating_cache": 4.9,
     "reviews_count_cache": 78,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003f6",
+    "_id": "6b1c16bb6e6f6465680003f6",
     "id": 14,
     "name": "جاروبرقی کیسه‌ای بوش آلمان مدل BGL8GOLDIR سری طلایی",
     "name_en": "BOSCH VACUUM CLEANER BGL8GOLDIR",
@@ -698,7 +675,7 @@
     "dkp": "DKP-142014",
     "dkpc": "883114",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 6,
     "category_slug": "vacuum",
     "brand_id": 3,
@@ -706,10 +683,8 @@
     "price": 18400000,
     "compare_price": 19800000,
     "stock": 20,
-    "images": [
-      "/images/products/vacuum.svg"
-    ],
-    "thumbnail": "/images/products/vacuum.svg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "جاروبرقی ۲۲۰۰ وات بوش ساخت آلمان با کیسه ۵ لیتری XXL و فناوری QuattroPower برای حداکثر مکش با کمترین مصرف",
     "description": "بدنه مشکی طلایی مات با پوشش ضدخش، سیم بلند ۱۵ متری با شعاع عمل گسترده و فیلتر بهداشتی قابل شستشوی اولترا هپا.",
     "specs": {
@@ -731,18 +706,18 @@
     "energy_grade": "A",
     "warranty": "36 ماه گارانتی معتبر شرکتی",
     "is_inverter": false,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 131,
     "sales_count": 24,
     "rating_cache": 4.9,
     "reviews_count_cache": 64,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003f7",
+    "_id": "6b1c16bb6e6f6465680003f7",
     "id": 15,
     "name": "سرخ‌کن بدون روغن فیلیپس مدل HD9270 ظرفیت ۶.۲ لیتر",
     "name_en": "PHILIPS AIRFRYER HD9270 XL",
@@ -751,7 +726,7 @@
     "dkp": "DKP-142015",
     "dkpc": "883115",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 8,
     "category_slug": "small-appliance",
     "brand_id": 6,
@@ -760,10 +735,9 @@
     "compare_price": 9700000,
     "stock": 30,
     "images": [
-      "/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg",
-      "/images/products/small-appliance.svg"
+      "/images/studio/kitchen-airfryer.jpg"
     ],
-    "thumbnail": "/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg",
+    "thumbnail": "/images/studio/kitchen-airfryer.jpg",
     "short_description": "هواپز و سرخ‌کن بدون روغن فیلیپس سایز XL با تکنولوژی Rapid Air و صفحه نمایش لمسی با ۷ برنامه پخت آماده",
     "description": "کاهش ۹۰ درصدی مصرف روغن با پخت یکنواخت و ترد. سبد نچسب قابل شستشو در ماشین ظرفشویی و قابلیت گرم‌نگه‌دارنده خودکار.",
     "specs": {
@@ -785,18 +759,18 @@
     "energy_grade": "A",
     "warranty": "24 ماه گارانتی معتبر شرکتی",
     "is_inverter": false,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 138,
     "sales_count": 27,
     "rating_cache": 4.9,
     "reviews_count_cache": 91,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f6465680003f8",
+    "_id": "6b1c16bb6e6f6465680003f8",
     "id": 16,
     "name": "اسپرسوساز دلونگی مدل ددیکا EC685 پمپ ۱۵ بار",
     "name_en": "DELONGHI ESPRESSO MACHINE DEDICA EC685",
@@ -805,19 +779,16 @@
     "dkp": "DKP-142016",
     "dkpc": "883116",
     "torob_enabled": true,
-    "digikala_synced_at": "2026-11-07 13:07:37",
+    "digikala_synced_at": "2026-12-11 15:28:59",
     "category_id": 8,
     "category_slug": "small-appliance",
-    "brand_id": 6,
-    "brand_slug": "philips",
+    "brand_id": 9,
+    "brand_slug": "delonghi",
     "price": 10400000,
     "compare_price": 11200000,
     "stock": 22,
-    "images": [
-      "/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg",
-      "/images/products/small-appliance.svg"
-    ],
-    "thumbnail": "/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg",
+    "images": [],
+    "thumbnail": "",
     "short_description": "اسپرسوساز نیمه‌صنعتی باریک دلونگی با پمپ ۱۵ بار ایتالیایی، نازل بخار حرفه‌ای کاپوچینو و سیستم حرارتی ترموبلاک",
     "description": "بدنه استیل ضدزنگ با عرض کم ۱۵ سانتی‌متر برای هر نوع آشپزخانه، امکان تهیه اسپرسو تک و دبل، لاته و کاپوچینوی خامه‌ای.",
     "specs": {
@@ -839,14 +810,14 @@
     "energy_grade": "A",
     "warranty": "24 ماه گارانتی معتبر شرکتی",
     "is_inverter": false,
-    "has_installment": true,
+    "has_installment": false,
     "is_ready_to_ship": true,
     "is_active": true,
     "views_count": 145,
     "sales_count": 30,
     "rating_cache": 4.8,
     "reviews_count_cache": 84,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   }
 ]

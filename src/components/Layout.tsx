@@ -41,7 +41,8 @@ import { useAuth } from '../context/AuthContext';
 import { useBranding } from '../context/BrandingContext';
 import { api } from '../lib/api';
 import { formatPrice } from '../lib/format';
-import { calculateInstallmentPlan } from '../lib/commerce';
+import { getCanonicalProductPath } from '../lib/productSlugs';
+import { ProductImage } from './ProductImage';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
@@ -160,7 +161,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     { name: 'فروشگاه محصولات', path: '/shop' },
     { name: 'یخچال و فریزر', path: '/shop?category=refrigerator' },
     { name: 'ماشین لباسشویی', path: '/shop?category=washer' },
-    { name: 'خرید اقساطی', path: '/loyalty' },
     { name: 'راهنمای خرید', path: '/guides' },
     { name: 'مجله نودهی', path: '/blog' },
     { name: 'پیگیری سفارش', path: '/track' },
@@ -170,7 +170,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const popularSearches = ['یخچال ساید بای ساید', 'لباسشویی ال‌جی', 'ظرفشویی بوش', 'تلویزیون 4K', 'اسپرسوساز'];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans overflow-x-clip">
       {/* Top Announcement Bar */}
       {announcementEnabled && (
         <div className="bg-primary text-white text-[11px] sm:text-xs py-2 px-3 sm:px-4 border-b border-white/10">
@@ -220,7 +220,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </button>
 
             {/* Brand Logo */}
-            <Link to="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link to="/" className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 lg:flex-initial">
               {logoUrl ? (
                 <img
                   src={logoUrl}
@@ -340,16 +340,21 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                         {searchResults.products.map((p: any) => (
                           <Link
                             key={p.id}
-                            to={`/product/${p.slug}`}
+                            to={getCanonicalProductPath(p)}
                             onClick={() => setSearchDropdownOpen(false)}
                             className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <img
-                                src={p.thumbnail || '/images/products/refrigerator.svg'}
-                                alt={p.name}
-                                className="w-12 h-12 rounded-lg bg-slate-100 p-1 object-contain shrink-0"
-                              />
+                              <div className="w-12 h-12 rounded-lg bg-slate-100 p-1 shrink-0 overflow-hidden">
+                                <ProductImage
+                                  src={p.thumbnail}
+                                  alt={p.name}
+                                  brandName={p.brand?.name_fa}
+                                  categorySlug={p.category?.slug}
+                                  compact
+                                  className="w-full h-full object-cover rounded-md"
+                                />
+                              </div>
                               <div className="min-w-0">
                                 <div className="text-xs font-bold text-slate-800 truncate">{p.name}</div>
                                 <div className="text-[11px] text-slate-500 mt-0.5">
@@ -634,21 +639,21 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   </div>
                   <div className="min-w-0">
                     <span className="text-xs font-black block truncate">تخفیف‌های ویژه</span>
-                    <span className="text-[10px] text-rose-100 block truncate">حراج واقعی انبار</span>
+                    <span className="text-[10px] text-rose-100 block truncate">مدل‌های دارای تخفیف</span>
                   </div>
                 </Link>
 
                 <Link
-                  to="/loyalty"
+                  to="/legal/warranty"
                   onClick={() => setMobileMenuOpen(false)}
                   className="bg-gradient-to-l from-secondary-dark to-secondary text-white rounded-2xl p-3 flex items-center gap-2.5 shadow-sm"
                 >
                   <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                    <CreditCard className="w-4 h-4 text-white" />
+                    <ShieldCheck className="w-4 h-4 text-white" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-xs font-black block truncate">خرید اقساطی</span>
-                    <span className="text-[10px] text-teal-100 block truncate">تا ۲۴ ماه بدون ضامن</span>
+                    <span className="text-xs font-black block truncate">استعلام گارانتی</span>
+                    <span className="text-[10px] text-teal-100 block truncate">پیش از خرید استعلام شود</span>
                   </div>
                 </Link>
               </div>
@@ -704,7 +709,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   { name: 'راهنمای خرید لوازم خانگی', path: '/guides', icon: Award, badge: null },
                   { name: 'مجله تخصصی نودهی', path: '/blog', icon: BookOpen, badge: null },
                   { name: 'سوالات متداول (FAQ)', path: '/faq', icon: HelpCircle, badge: null },
-                  { name: 'شرایط گارانتی و خدمات پس از فروش', path: '/legal/warranty', icon: ShieldCheck, badge: null },
+                  { name: 'اطلاعیه و شرایط گارانتی', path: '/legal/warranty', icon: ShieldCheck, badge: null },
                   { name: 'قوانین و مقررات خرید', path: '/legal/terms', icon: CheckCircle2, badge: null },
                   { name: 'تماس با پشتیبانی', path: '/contact', icon: Headphones, badge: null },
                 ].map((item) => {
@@ -757,7 +762,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   </div>
                   <div>
                     <span className="text-[11px] font-bold text-slate-300 block">
-                      مشاوره رایگان و تلفنی خرید
+                      استعلام تلفنی مشخصات کالا
                     </span>
                     <span className="text-xs font-black text-amber-300 tabular-nums" dir="ltr">
                       {supportPhone}
@@ -796,22 +801,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               </button>
             </div>
 
-            {/* Free Shipping Progress */}
+            {/* Shipping Notice */}
             <div className="px-5 py-3 bg-slate-50 border-b border-slate-100">
-              <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                <span className="text-slate-600 flex items-center gap-1.5">
-                  <Truck className="w-4 h-4 text-secondary" />
-                  {freeShippingProgress >= 100
-                    ? 'ارسال این سفارش کاملاً رایگان است!'
-                    : `${formatPrice(remainingForFreeShipping)} تومان تا ارسال رایگان`}
-                </span>
-                <span className="text-secondary tabular-nums">{freeShippingProgress}٪</span>
-              </div>
-              <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-secondary transition-all duration-300"
-                  style={{ width: `${freeShippingProgress}%` }}
-                />
+              <div className="flex items-center text-xs font-bold text-slate-600 gap-1.5">
+                <Truck className="w-4 h-4 text-secondary shrink-0" />
+                <span>شرایط و هزینه ارسال پیش از ثبت نهایی سفارش اعلام و هماهنگ می‌شود</span>
               </div>
             </div>
 
@@ -836,19 +830,20 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 cart.map((item) => (
                   <div key={`${item.id}-${item.color || ''}`} className="py-4 first:pt-0 last:pb-0 flex gap-3.5">
                     <Link
-                      to={`/product/${item.slug}`}
+                      to={getCanonicalProductPath(item)}
                       onClick={closeCartDrawer}
-                      className="w-20 h-20 rounded-xl bg-slate-50 border border-slate-100 p-2 shrink-0 flex items-center justify-center"
+                      className="w-20 h-20 rounded-xl bg-slate-50 border border-slate-100 p-1.5 shrink-0 flex items-center justify-center overflow-hidden"
                     >
-                      <img
-                        src={item.thumbnail || '/images/products/refrigerator.svg'}
+                      <ProductImage
+                        src={item.thumbnail}
                         alt={item.name}
-                        className="w-full h-full object-contain"
+                        compact
+                        className="w-full h-full object-cover rounded-lg"
                       />
                     </Link>
                     <div className="flex-1 min-w-0">
                       <Link
-                        to={`/product/${item.slug}`}
+                        to={getCanonicalProductPath(item)}
                         onClick={closeCartDrawer}
                         className="text-xs font-bold text-slate-800 hover:text-primary line-clamp-2 leading-relaxed"
                       >
@@ -902,8 +897,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </div>
                 <div className="flex items-center justify-between text-xs text-slate-600">
                   <span>هزینه ارسال</span>
-                  <span className="font-bold text-emerald-600 tabular-nums">
-                    {shippingCost === 0 ? 'رایگان' : `${formatPrice(shippingCost)} تومان`}
+                  <span className="font-bold text-slate-700 text-[11px] tabular-nums">
+                    {shippingCost === 0 ? 'استعلام و اعلام قبل از نهایی‌سازی' : `${formatPrice(shippingCost)} تومان`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm font-black text-slate-900 pt-2 border-t border-slate-200">
@@ -949,26 +944,25 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
-              <div className="aspect-square bg-slate-50 rounded-2xl p-6 flex items-center justify-center border border-slate-100">
-                <img
-                  src={quickViewProduct.thumbnail || '/images/products/refrigerator.svg'}
+              <div className="aspect-square bg-slate-50 rounded-2xl p-4 flex items-center justify-center border border-slate-100 overflow-hidden">
+                <ProductImage
+                  src={quickViewProduct.thumbnail}
                   alt={quickViewProduct.name}
-                  className="w-full h-full object-contain"
+                  brandName={quickViewProduct.brand?.name_fa}
+                  categorySlug={quickViewProduct.category?.slug}
+                  categoryName={quickViewProduct.category?.name_fa}
+                  className="w-full h-full object-cover rounded-xl"
                 />
               </div>
               <div>
                 <div className="text-xs text-slate-500 font-medium mb-1.5">
-                  {quickViewProduct.brand?.name_fa || 'کالای اصلی'} · کد {quickViewProduct.sku}
+                  {quickViewProduct.brand?.name_fa || 'لوازم خانگی'} · کد {quickViewProduct.sku}
                 </div>
                 <h3 className="text-lg font-black text-slate-900 leading-snug mb-2">
                   {quickViewProduct.name}
                 </h3>
-                <div className="flex items-center gap-2 text-xs text-amber-600 font-bold mb-3 tabular-nums">
-                  <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                  <span>{quickViewProduct.rating_cache || 4.8}</span>
-                  <span className="text-slate-400">
-                    ({quickViewProduct.reviews_count_cache || 12} دیدگاه خریداران)
-                  </span>
+                <div className="text-xs text-slate-500 font-medium mb-3">
+                  {quickViewProduct.warranty || 'وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود'}
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed mb-4">
                   {quickViewProduct.short_description}
@@ -984,13 +978,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     {formatPrice(quickViewProduct.price)}{' '}
                     <span className="text-xs font-normal text-slate-500">تومان</span>
                   </div>
-                  {quickViewProduct.has_installment && (
-                    <div className="text-[11px] text-secondary-dark font-bold mt-1.5 tabular-nums">
-                      امکان خرید اقساطی: ماهیانه{' '}
-                      {formatPrice(calculateInstallmentPlan(quickViewProduct.price, 12, 30).monthlyPayment)}{' '}
-                      تومان (۱۲ ماهه)
-                    </div>
-                  )}
                 </div>
 
                 <div className="flex gap-2.5">
@@ -1006,7 +993,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     افزودن به سبد خرید
                   </button>
                   <Link
-                    to={`/product/${quickViewProduct.slug}`}
+                    to={getCanonicalProductPath(quickViewProduct)}
                     onClick={() => setQuickViewProduct(null)}
                     className="px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs"
                   >
@@ -1031,7 +1018,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <div>
                 <h2 className="text-lg font-black text-slate-900">مقایسه تخصصی محصولات</h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  مشخصات فنی، گارانتی و قیمت کالاهای انتخابی را کنار هم بررسی کنید
+                  مشخصات فنی و قیمت کالاهای انتخابی را کنار هم بررسی کنید
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1074,13 +1061,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                             >
                               <X className="w-4 h-4" />
                             </button>
-                            <img
-                              src={item.thumbnail || '/images/products/refrigerator.svg'}
-                              alt={item.name}
-                              className="w-24 h-24 object-contain mx-auto mb-3"
-                            />
+                            <div className="w-24 h-24 mx-auto mb-3 overflow-hidden rounded-xl">
+                              <ProductImage
+                                src={item.thumbnail}
+                                alt={item.name}
+                                brandName={item.brand?.name_fa}
+                                categorySlug={item.category?.slug}
+                                compact
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
                             <Link
-                              to={`/product/${item.slug}`}
+                              to={getCanonicalProductPath(item)}
                               onClick={() => setCompareModalOpen(false)}
                               className="text-xs font-bold text-slate-800 hover:text-primary line-clamp-2 block"
                             >
@@ -1131,10 +1123,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       ))}
                     </tr>
                     <tr>
-                      <td className="p-3 font-bold text-slate-500">شرایط اقساطی</td>
+                      <td className="p-3 font-bold text-slate-500">وضعیت ارسال</td>
                       {compareList.map((item) => (
-                        <td key={item.id} className="p-3 border-r border-slate-100">
-                          {item.has_installment ? 'دارد (تا ۲۴ ماه)' : 'ندارد'}
+                        <td key={item.id} className="p-3 border-r border-slate-100 text-slate-600">
+                          استعلام پیش از خرید
                         </td>
                       ))}
                     </tr>
@@ -1142,7 +1134,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       <td className="p-3 font-bold text-slate-500">گارانتی</td>
                       {compareList.map((item) => (
                         <td key={item.id} className="p-3 border-r border-slate-100 text-slate-600">
-                          {item.warranty || '۲۴ ماه گارانتی معتبر'}
+                          {item.warranty || 'وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود'}
                         </td>
                       ))}
                     </tr>
@@ -1184,7 +1176,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             { icon: Headphones, color: 'bg-amber-500/10 text-amber-600' },
           ].map((cfg, idx) => {
             const Icon = cfg.icon;
-            const item = trustItems[idx] || { title: 'خدمات ویژه', subtitle: 'گارانتی معتبر شرکتی' };
+            const item = trustItems[idx] || { title: 'بررسی مشخصات', subtitle: 'اطلاعات فنی کاتالوگ' };
             return (
               <div key={idx} className="flex items-center gap-3 p-2.5 sm:p-0 rounded-2xl bg-slate-50/70 sm:bg-transparent">
                 <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${cfg.color} flex items-center justify-center shrink-0`}>
@@ -1225,7 +1217,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <div className="text-xs space-y-2 text-slate-200">
                 <div className="flex items-center gap-2 tabular-nums">
                   <Phone className="w-3.5 h-3.5 text-secondary-light shrink-0" />
-                  <span>تلفن پشتیبانی: {supportPhone}</span>
+                  <span>تلفن استعلام: {supportPhone}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="w-3.5 h-3.5 text-secondary-light shrink-0" />
@@ -1239,7 +1231,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
 
             <div>
-              <h4 className="text-white font-bold text-sm mb-4">دسته‌بندی‌های محبوب</h4>
+              <h4 className="text-white font-bold text-sm mb-4">دسته‌بندی‌های کاتالوگ</h4>
               <ul className="space-y-2.5 text-xs">
                 <li>
                   <Link to="/shop?category=refrigerator" className="hover:text-white transition-colors">
@@ -1289,12 +1281,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </li>
                 <li>
                   <Link to="/contact" className="hover:text-white transition-colors">
-                    تماس با ما و مشاوره تخصصی
+                    تماس با ما و استعلام کالا
                   </Link>
                 </li>
                 <li>
                   <Link to="/legal/warranty" className="hover:text-white transition-colors">
-                    شرایط گارانتی و خدمات پس از فروش
+                    اطلاعیه و شرایط گارانتی
                   </Link>
                 </li>
                 <li>
@@ -1304,7 +1296,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </li>
                 <li>
                   <Link to="/loyalty" className="hover:text-white transition-colors">
-                    شرایط خرید اقساطی و باشگاه مشتریان
+                    خرید اقساطی (به‌زودی)
                   </Link>
                 </li>
                 <li>
@@ -1316,27 +1308,27 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
 
             <div>
-              <h4 className="text-white font-bold text-sm mb-4">مجوزها و دسترسی سریع</h4>
-              <p className="text-xs text-slate-300/80 leading-relaxed mb-4">
-                دارای نماد اعتماد الکترونیکی (اینماد)، مجوز رسمی اتحادیه کشوری کسب‌وکارهای مجازی و ضمانت ۷ روزه بازگشت کالا.
+              <h4 className="text-white font-bold text-sm mb-4">اطلاعات و استعلام پیش از خرید</h4>
+              <p className="text-xs text-slate-300/90 leading-relaxed mb-4">
+                کلیه مشخصات فنی، موجودی، شرایط پرداخت، هزینه ارسال و وضعیت گارانتی پیش از ثبت نهایی سفارش استعلام و هماهنگ می‌شود.
               </p>
-              <div className="flex gap-3 mb-4">
-                <Link
-                  to="/about"
-                  className="w-20 h-20 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 flex flex-col items-center justify-center p-2 text-center transition-colors"
-                >
-                  <ShieldCheck className="w-7 h-7 text-secondary-light mb-1" />
-                  <span className="text-[10px] font-bold text-white">نماد اعتماد</span>
-                </Link>
+              <div className="flex flex-wrap gap-3 mb-4">
                 <Link
                   to="/legal/warranty"
-                  className="w-20 h-20 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 flex flex-col items-center justify-center p-2 text-center transition-colors"
+                  className="flex-1 min-w-[115px] rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 flex flex-col items-center justify-center p-3 text-center transition-colors"
                 >
-                  <CheckCircle2 className="w-7 h-7 text-amber-400 mb-1" />
-                  <span className="text-[10px] font-bold text-white">ضمانت اصالت</span>
+                  <ShieldCheck className="w-6 h-6 text-secondary-light mb-1" />
+                  <span className="text-[11px] font-bold text-white">استعلام گارانتی</span>
+                </Link>
+                <Link
+                  to="/legal/terms"
+                  className="flex-1 min-w-[115px] rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 flex flex-col items-center justify-center p-3 text-center transition-colors"
+                >
+                  <CheckCircle2 className="w-6 h-6 text-amber-300 mb-1" />
+                  <span className="text-[11px] font-bold text-white">شرایط سفارش</span>
                 </Link>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-400">
+              <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-300">
                 <a href="/sitemap.xml" target="_blank" rel="noreferrer" className="hover:text-white">
                   نقشه سایت (Sitemap)
                 </a>
@@ -1346,7 +1338,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </Link>
                 <span>·</span>
                 <Link to="/legal/warranty" className="hover:text-white">
-                  گارانتی
+                  شرایط گارانتی
                 </Link>
                 <span>·</span>
                 <Link to="/contact" className="hover:text-white">
@@ -1358,7 +1350,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right text-xs text-slate-400">
             <p>{copyrightText || `© تمامی حقوق برای ${storeName} محفوظ است.`}</p>
-            <p className="tabular-nums">پشتیبانی فروش و مشاوره: {mobilePhone}</p>
+            <p className="tabular-nums">استعلام: {mobilePhone}</p>
           </div>
         </div>
       </footer>
@@ -1406,13 +1398,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </button>
 
           <Link
-            to="/loyalty"
+            to="/guides"
             className={`flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition-colors ${
-              location.pathname === '/loyalty' ? 'text-primary font-black' : 'text-slate-500'
+              location.pathname === '/guides' ? 'text-primary font-black' : 'text-slate-500'
             }`}
           >
-            <CreditCard className={`w-5 h-5 mb-0.5 ${location.pathname === '/loyalty' ? 'text-secondary' : ''}`} />
-            <span>اقساطی</span>
+            <BookOpen className={`w-5 h-5 mb-0.5 ${location.pathname === '/guides' ? 'text-secondary' : ''}`} />
+            <span>راهنما</span>
           </Link>
 
           <Link

@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { ArticleCard } from '../components/ArticleCard';
 import { SeoHead } from '../components/SeoHead';
+import { FALLBACK_ARTICLES, FALLBACK_ARTICLE_CATEGORIES } from '../lib/fallbackCatalog';
 
 export const Blog: React.FC = () => {
-  const [articles, setArticles] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [articles, setArticles] = useState<any[]>(FALLBACK_ARTICLES);
+  const [categories, setCategories] = useState<any[]>(FALLBACK_ARTICLE_CATEGORIES);
   const [selectedCat, setSelectedCat] = useState<string>('');
   const [loading, setLoading] = useState(true);
 
@@ -14,27 +15,41 @@ export const Blog: React.FC = () => {
     api
       .getArticles(selectedCat || undefined)
       .then((res) => {
-        if (res.ok) {
-          setArticles(res.articles || []);
-          setCategories(res.categories || []);
+        if (res && res.ok && Array.isArray(res.articles)) {
+          setArticles(res.articles);
+          if (Array.isArray(res.categories) && res.categories.length > 0) {
+            setCategories(res.categories);
+          }
+        } else {
+          setArticles(
+            selectedCat
+              ? FALLBACK_ARTICLES.filter((a) => a.category?.slug === selectedCat)
+              : FALLBACK_ARTICLES
+          );
         }
       })
-      .catch(console.error)
+      .catch(() => {
+        setArticles(
+          selectedCat
+            ? FALLBACK_ARTICLES.filter((a) => a.category?.slug === selectedCat)
+            : FALLBACK_ARTICLES
+        );
+      })
       .finally(() => setLoading(false));
   }, [selectedCat]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12 space-y-8">
       <SeoHead
-        title="مجله تخصصی لوازم خانگی و راهنمای خرید جهیزیه"
-        description="مقالات تخصصی بررسی، مقایسه، عیب‌یابی و راهنمای خرید انواع یخچال، ماشین لباسشویی، ظرفشویی و لوازم برقی در مجله نودهی."
+        title="مقالات بررسی مشخصات و راهنمای خرید"
+        description="مقالات بررسی مشخصات، مقایسه و راهنمای انتخاب انواع یخچال، ماشین لباسشویی، ظرفشویی و لوازم برقی در نودهی."
         canonicalPath="/blog"
       />
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-8 text-center">
-        <h1 className="text-3xl font-black text-slate-900 mb-2">مجله تخصصی لوازم خانگی نودهی</h1>
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 text-center">
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">مقالات بررسی مشخصات لوازم خانگی نودهی</h1>
         <p className="text-sm text-slate-500 max-w-xl mx-auto">
-          مقالات آموزشی، راهنمای خرید جهیزیه، ترفندهای کاهش مصرف انرژی و نگهداری اصولی از لوازم برقی
+          مقالات آموزشی، راهنمای بررسی مشخصات فنی، ترفندهای کاهش مصرف انرژی و نگهداری از لوازم برقی
         </p>
 
         {categories.length > 0 && (

@@ -116,27 +116,6 @@ class ContentSeeder extends Seeder
             ]
         );
 
-        // 4. Loyalty & Installments
-        LoyaltyTier::firstOrCreate(['name' => 'برنزی'], ['min_points' => 0, 'cashback_percent' => 1, 'color' => '#CD7F32']);
-        LoyaltyTier::firstOrCreate(['name' => 'نقره‌ای'], ['min_points' => 500, 'cashback_percent' => 2, 'free_shipping' => true, 'color' => '#C0C0C0']);
-        LoyaltyTier::firstOrCreate(['name' => 'طلایی'], ['min_points' => 2000, 'cashback_percent' => 3, 'free_shipping' => true, 'exclusive_discounts' => true, 'priority_support' => true, 'color' => '#FFD700']);
-
-        LoyaltyInstallment::firstOrCreate(
-            ['provider' => 'اسنپ‌پی'],
-            [
-                'title' => 'پرداخت اقساطی ۴ ماهه بدون چک و ضامن',
-                'months' => 4,
-                'prepayment_percent' => 25,
-                'interest_rate' => 0,
-                'max_amount' => 50000000,
-                'requirements' => ['اعتبارسنجی آنلاین فوری', 'بدون نیاز به چک یا ضامن', 'پرداخت قسط اول در لحظه خرید'],
-                'is_active' => true,
-                'order' => 1,
-            ]
-        );
-
-        LoyaltyStep::firstOrCreate(['step_number' => 1], ['title' => 'انتخاب کالا', 'description' => 'کالای مورد نظر خود را به سبد خرید اضافه کنید.']);
-        LoyaltyStep::firstOrCreate(['step_number' => 2], ['title' => 'انتخاب روش اقساطی', 'description' => 'در مرحله پرداخت، درگاه اقساطی اسنپ‌پی یا طرف قرارداد را برگزینید.']);
-        LoyaltyStep::firstOrCreate(['step_number' => 3], ['title' => 'تحویل کالا', 'description' => 'سفارش خود را تحویل بگیرید و اقساط ماهانه را پرداخت نمایید.']);
+        // 4. Loyalty & Installments (خرید اقساطی در حال حاضر غیرفعال است — به‌زودی پس از اتصال رسمی به اسنپ‌پی یا دیجی‌پی)
     }
 }

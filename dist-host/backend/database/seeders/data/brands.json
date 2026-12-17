@@ -54,5 +54,12 @@
     "nameEn": "Sony",
     "origin": "ژاپن",
     "description": "استاندارد مرجع کیفیت تصویر و سیستم‌های تصویری"
+  },
+  {
+    "slug": "delonghi",
+    "name": "دلونگی",
+    "nameEn": "De'Longhi",
+    "origin": "ایتالیا",
+    "description": "تخصص ایتالیایی در اسپرسوساز و لوازم خرد آشپزخانه"
   }
 ]

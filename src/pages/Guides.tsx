@@ -51,7 +51,7 @@ const APPLIANCE_GUIDES: ApplianceGuideSection[] = [
     icon: Snowflake,
     badge: 'مهم‌ترین بخش آشپزخانه',
     summary:
-      'یخچال و فریزر به صورت ۲۴ ساعته روشن است؛ بنابراین انتخاب ظرفیت متناسب با جمعیت خانواده، کمپرسور اینورتر کم‌مصرف و ابعاد دقیق محل استقرار اهمیت حیاتی دارد.',
+      'یخچال و فریزر به‌صورت ۲۴ ساعته روشن است؛ بنابراین انتخاب ظرفیت متناسب با جمعیت خانواده، کمپرسور اینورتر کم‌مصرف و ابعاد دقیق محل استقرار اهمیت حیاتی دارد.',
     capacityGuide:
       'برای خانواده‌های ۲ تا ۳ نفره مدل‌های کمبی (۲۲ تا ۲۶ فوت)، برای خانواده‌های ۴ تا ۵ نفره مدل‌های ساید بای ساید (۲۸ تا ۳۲ فوت / حدود ۶۰۰ تا ۷۰۰ لیتر) و برای خانواده‌های پرجمعیت مدل‌های دوقلو (۳۸ تا ۴۰ فوت) بهترین گزینه هستند.',
     dimensionsNote:
@@ -68,7 +68,7 @@ const APPLIANCE_GUIDES: ApplianceGuideSection[] = [
       { label: 'ظرفیت پیشنهادی خانواده ۴ نفره', value: '۲۸ تا ۳۲ فوت (۶۵۰ لیتر)' },
       { label: 'نوع موتور پیشنهادی', value: 'اینورتر دیجیتال / خطی' },
       { label: 'رده مصرف انرژی', value: 'A++ یا A+++' },
-      { label: 'ضمانت کمپرسور', value: '۱۰ سال (۱۲۰ ماه)' },
+      { label: 'نوع مبرد و گاز', value: 'سازگار با محیط زیست R600a' },
     ],
   },
   {
@@ -109,7 +109,7 @@ const APPLIANCE_GUIDES: ApplianceGuideSection[] = [
     summary:
       'ماشین ظرفشویی استاندارد در هر چرخه کامل تنها ۹ تا ۱۱ لیتر آب مصرف می‌کند (در مقایسه با ۶۰ لیتر در شستشوی دستی) و ظروف را با دمای بالای ۷۰ درجه کاملاً استریل می‌نماید.',
     capacityGuide:
-      'مدل‌های رومیزی (۶ تا ۸ نفره) برای آشپزخانه‌های کوچک بدون فضای زمینی مناسب‌اند؛ اما مدل‌های ایستاده ۱۴ و ۱۵ نفره سه سبده امکان شستشوی همزمان قابلمه‌ها و ظروف مهمانی را فراهم می‌کنند.',
+      'مدل‌های رومیزی (۶ تا ۸ نفره) برای آشپزخانه‌های کوچک بدون فضای زمینی مناسب‌اند؛ اما مدل‌های ایستاده ۱۴ و ۱۵ نفره سه‌سبده امکان شستشوی همزمان قابلمه‌ها و ظروف مهمانی را فراهم می‌کنند.',
     dimensionsNote:
       'ظرفشویی‌های ایستاده دارای عرض استاندارد ۶۰، عمق ۶۰ و ارتفاع ۸۵ سانتی‌متر هستند (در صورت باز شدن سقف دستگاه در برخی مدل‌ها، ارتفاع به ۸۲ سانتی‌متر برای قرارگیری زیر کابینت کاهش می‌یابد).',
     energyNote:
@@ -149,7 +149,7 @@ const APPLIANCE_GUIDES: ApplianceGuideSection[] = [
       'توان خروجی صدای دالبی اتموس (Dolby Atmos) و درگاه خروجی صدای اپتیکال و eARC برای ساندبار',
     ],
     recommendedSpecs: [
-      { label: 'سایز محبوب سالن ۳۰ متری', value: '۶۵ اینچ (فاصله ۲.۵ تا ۳.۵ متر)' },
+      { label: 'سایز پیشنهادی سالن ۳۰ متری', value: '۶۵ اینچ (فاصله ۲.۵ تا ۳.۵ متر)' },
       { label: 'رزولوشن و پنل', value: '4K UHD (QLED / OLED / Full Array)' },
       { label: 'نرخ نوسازی تصویر', value: '۶۰ هرتز (مصرف خانگی) / ۱۲۰ هرتز (گیمینگ)' },
       { label: 'درگاه‌های ارتباطی', value: 'HDMI 2.1, USB, Wi-Fi, Bluetooth' },
@@ -170,8 +170,8 @@ const STANDARDS_COMPARISON = [
   },
   {
     icon: ShieldCheck,
-    title: '۳. گارانتی معتبر شرکتی و خدمات پس از فروش',
-    body: 'اصالت کالا تنها با برگه گارانتی شرکتی معتبر و کد رهگیری سامانه جامع تجارت تضمین می‌شود. به خاطر داشته باشید که باز کردن کارتن پلمپ لوازم خانگی بزرگ باید منحصراً توسط سرویس‌کار مجاز شرکت گارانتی‌کننده انجام شود تا ضمانت‌نامه دستگاه ابطال نگردد.',
+    title: '۳. بررسی مشخصات و استعلام پیش از خرید',
+    body: 'شرایط گارانتی و نحوه راه‌اندازی دستگاه‌ها ممکن است متفاوت باشد. توصیه می‌شود پیش از خرید، وضعیت گارانتی و مشخصات فنی کالا را مستقیماً از فروشگاه استعلام نمایید.',
   },
 ];
 
@@ -182,8 +182,8 @@ const PRE_PURCHASE_CHECKLIST = [
   'محل نصب یخچال، لباسشویی و ظرفشویی به شیر آب شهری، پریز برق ارت‌دار و خروجی فاضلاب نزدیک است.',
   'رده مصرف انرژی دستگاه A+ به بالا بوده و ترجیحاً مجهز به موتور اینورتر کم‌مصرف است.',
   'رنگ بدنه دستگاه (سفید، نقره‌ای یا استیل) با سایر اجزای آشپزخانه هماهنگی دارد.',
-  'از وجود گارانتی معتبر شرکتی و در دسترس بودن نمایندگی نصب در شهر محل سکونت اطمینان دارم.',
-  'شرایط خرید نقدی یا اقساطی (۴ قسط اسنپ‌پی یا اقساط بلندمدت) را بررسی و انتخاب کرده‌ام.',
+  'از هماهنگی مشخصات کالا و شرایط استعلام با فروشگاه اطمینان حاصل کرده‌ام.',
+  'موجودی کالا و مشخصات فنی را پیش از ثبت اولیه سفارش بررسی کرده‌ام.',
 ];
 
 const FALLBACK_CATEGORIES = [
@@ -192,7 +192,7 @@ const FALLBACK_CATEGORIES = [
   { slug: 'dishwasher', name_fa: 'ماشین ظرفشویی', description: 'ظرفشویی‌های ۱۴ نفره و رومیزی کم‌مصرف', icon: Sparkles },
   { slug: 'tv', name_fa: 'تلویزیون و سیستم صوتی', description: 'تلویزیون‌های هوشمند 4K و ساندبار', icon: Tv },
   { slug: 'air-conditioner', name_fa: 'کولر گازی و تهویه', description: 'اسپلیت‌های اینورتر سرد و گرم', icon: Wind },
-  { slug: 'oven', name_fa: 'فر، هود و اجاق گاز', description: 'تجهیزات توکار مدرن آشپزخانه', icon: Flame },
+  { slug: 'vacuum', name_fa: 'جاروبرقی', description: 'جاروبرقی‌های پرقدرت با فیلتر HEPA', icon: Flame },
   { slug: 'small-appliance', name_fa: 'لوازم خرد آشپزخانه', description: 'اسپرسوساز، سرخ‌کن بدون روغن و غذاساز', icon: Coffee },
 ];
 
@@ -209,7 +209,8 @@ export const Guides: React.FC = () => {
     try {
       const res = await api.getCategories();
       if (res.ok && Array.isArray(res.categories) && res.categories.length > 0) {
-        setCategories(res.categories);
+        const nonEmpty = res.categories.filter((c: any) => (c.products_count ?? 1) > 0);
+        setCategories(nonEmpty.length > 0 ? nonEmpty : FALLBACK_CATEGORIES);
       } else {
         setCategories(FALLBACK_CATEGORIES);
       }
@@ -247,9 +248,9 @@ export const Guides: React.FC = () => {
     return {
       '@context': 'https://schema.org',
       '@type': 'HowTo',
-      name: 'راهنمای خرید لوازم خانگی و چک‌لیست انتخاب جهیزیه',
+      name: 'راهنمای بررسی مشخصات و ابعاد لوازم خانگی',
       description:
-        'مراحل گام‌به‌گام انتخاب یخچال و فریزر، ماشین لباسشویی، ماشین ظرفشویی و تلویزیون بر اساس ظرفیت، ابعاد، مصرف انرژی و گارانتی.',
+        'مراحل بررسی مشخصات یخچال و فریزر، ماشین لباسشویی، ماشین ظرفشویی و تلویزیون بر اساس ظرفیت، ابعاد و مشخصات فنی.',
       url: `${base}/guides`,
       inLanguage: 'fa-IR',
       step: APPLIANCE_GUIDES.map((g, idx) => ({
@@ -265,15 +266,15 @@ export const Guides: React.FC = () => {
   return (
     <article className="max-w-7xl mx-auto px-4 py-8 sm:py-12 space-y-12" dir="rtl">
       <SeoHead
-        title={`راهنمای خرید لوازم خانگی | انتخاب یخچال، لباسشویی، ظرفشویی و تلویزیون | ${storeName || `فروشگاه ${brandName}`}`}
-        description="راهنمای جامع خرید لوازم خانگی و جهیزیه: نکات کلیدی انتخاب یخچال و فریزر، ماشین لباسشویی، ظرفشویی و تلویزیون، بررسی ظرفیت و ابعاد، مصرف انرژی، گارانتی و چک‌لیست قبل از خرید."
+        title={`راهنمای بررسی مشخصات لوازم خانگی | انتخاب یخچال، لباسشویی، ظرفشویی و تلویزیون | ${storeName || `فروشگاه ${brandName}`}`}
+        description="راهنمای جامع بررسی مشخصات لوازم خانگی: نکات کلیدی بررسی یخچال و فریزر، ماشین لباسشویی، ظرفشویی و تلویزیون، بررسی ظرفیت، ابعاد، مصرف انرژی و چک‌لیست قبل از خرید."
         keywords={[
           'راهنمای خرید لوازم خانگی',
           'راهنمای انتخاب یخچال و فریزر',
           'راهنمای خرید ماشین لباسشویی',
           'راهنمای خرید ماشین ظرفشویی',
           'راهنمای خرید تلویزیون',
-          'چک لیست خرید جهیزیه',
+          'چک‌لیست قبل از خرید',
         ]}
         canonicalPath="/guides"
         schemas={[breadcrumbSchema, guideHowToSchema]}
@@ -293,13 +294,13 @@ export const Guides: React.FC = () => {
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-xl text-xs font-bold text-secondary-light">
             <BookOpen className="w-4 h-4" />
-            <span>مرجع تخصصی انتخاب هوشمندانه و خرید جهیزیه</span>
+            <span>راهنمای بررسی فنی مشخصات کاتالوگ</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black leading-tight">
-            راهنمای خرید لوازم خانگی
+            راهنمای بررسی مشخصات لوازم خانگی
           </h1>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            خرید لوازم خانگی یک سرمایه‌گذاری بلندمدت برای آسایش خانواده است. در این راهنمای جامع، کارشناسان فنی {storeName} تمامی معیارهای استاندارد برای انتخاب یخچال و فریزر، ماشین لباسشویی، ماشین ظرفشویی و تلویزیون را به همراه بررسی ظرفیت، ابعاد، رده انرژی، شرایط گارانتی و چک‌لیست نهایی پیش از خرید گردآوری کرده‌اند.
+            بررسی مشخصات فنی لوازم خانگی به انتخاب متناسب با فضای منزل کمک می‌کند. در این راهنما، معیارهای استاندارد برای بررسی یخچال و فریزر، ماشین لباسشویی، ماشین ظرفشویی و تلویزیون به همراه ظرفیت، ابعاد، رده انرژی و چک‌لیست پیش از خرید گردآوری شده‌اند.
           </p>
 
           {/* Quick Jump Anchor Navigation */}
@@ -317,7 +318,7 @@ export const Guides: React.FC = () => {
               href="#standards-section"
               className="bg-white/10 hover:bg-secondary text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-white/15 transition-colors"
             >
-              ظرفیت، انرژی و گارانتی
+              ظرفیت، ابعاد و استعلام
             </a>
             <a
               href="#checklist-section"
@@ -334,7 +335,7 @@ export const Guides: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-              راهنمای تخصصی انتخاب ۴ کالای اصلی منزل
+              راهنمای انتخاب ۴ کالای اصلی منزل
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               نکات فنی، فرمول محاسبه ظرفیت و ویژگی‌های کلیدی هر دستگاه پیش از ثبت سفارش
@@ -435,7 +436,7 @@ export const Guides: React.FC = () => {
                     to={`/shop?category=${guide.categorySlug}&sort=popular`}
                     className="text-xs font-bold text-secondary hover:underline"
                   >
-                    پرفروش‌ترین مدل‌ها
+                    مدل‌های کاتالوگ
                   </Link>
                 </div>
               </section>
@@ -452,13 +453,13 @@ export const Guides: React.FC = () => {
       >
         <div className="max-w-3xl space-y-2">
           <span className="text-xs font-black text-secondary bg-secondary/10 px-3 py-1 rounded-full">
-            استانداردهای فنی و حقوقی خرید
+            نکات فنی بررسی و مقایسه کالا
           </span>
           <h2 id="standards-heading" className="text-xl sm:text-2xl font-black text-slate-900">
-            بررسی ظرفیت، ابعاد، مصرف انرژی، گارانتی و خدمات پس از فروش
+            بررسی ظرفیت، ابعاد، مصرف انرژی و استعلام مشخصات
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            رعایت سه اصل استاندارد زیر تضمین می‌کند که دستگاه خریداری‌شده سال‌ها بدون افت راندمان کار کند و مشمول پوشش کامل ضمانت‌نامه شرکتی باقی بماند:
+            رعایت نکات استاندارد زیر به انتخاب دقیق‌تر کالا و تطبیق مشخصات فنی با محیط مورد نظر کمک می‌کند:
           </p>
         </div>
 
@@ -483,17 +484,17 @@ export const Guides: React.FC = () => {
         <div className="bg-secondary/10 border border-secondary/25 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-xs sm:text-sm font-black text-primary">
-              شرایط دقیق گارانتی و مدارک لازم برای نصب رایگان را می‌دانید؟
+              نیاز به اطلاع از وضعیت گارانتی و استعلام شرایط دارید؟
             </h3>
             <p className="text-xs text-slate-600">
-              جزئیات کامل نحوه فعال‌سازی گارانتی شرکتی، موارد خارج از ضمانت و ثبت درخواست سرویس‌کار مجاز را در صفحه گارانتی مطالعه کنید.
+              جهت اطلاع از وضعیت گارانتی و عدم قطعیت شرایط آن، پیش از خرید صفحه شرایط گارانتی را مطالعه کنید.
             </p>
           </div>
           <Link
             to="/legal/warranty"
             className="shrink-0 bg-primary text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-primary-light transition-colors"
           >
-            مشاهده شرایط گارانتی
+            مشاهده اطلاعیه گارانتی
           </Link>
         </div>
       </section>
@@ -580,7 +581,7 @@ export const Guides: React.FC = () => {
               className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>بروزرسانی</span>
+              <span>به‌روزرسانی</span>
             </button>
           )}
         </div>
@@ -625,15 +626,15 @@ export const Guides: React.FC = () => {
 
       {/* Bottom Consultation & FAQ Banner */}
       <section
-        aria-label="مشاوره تلفنی رایگان"
+        aria-label="استعلام تلفنی و هماهنگی"
         className="bg-gradient-to-l from-slate-900 via-primary to-primary-light text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
       >
         <div className="space-y-1.5">
           <h2 className="text-lg sm:text-xl font-black">
-            نیاز به مشاوره تخصصی رایگان برای انتخاب مدل یا خرید جهیزیه دارید؟
+            نیاز به استعلام مشخصات فنی کالا یا راهنمایی دارید؟
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
-            کارشناسان فروش {storeName} در ساعات کاری ({workingHours}) آماده مقایسه مدل‌ها متناسب با بودجه شما هستند.
+            برای استعلام مشخصات فنی کالا پیش از ثبت سفارش با ما در تماس باشید.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">

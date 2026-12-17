@@ -7,14 +7,14 @@
     "price": 89000000,
     "compareAtPrice": 94000000,
     "stock": 12,
-    "thumbnail": "/src/assets/images/hero_modern_kitchen_1794039281589.jpg",
+    "thumbnail": "/images/studio/kitchen-fridge.jpg",
     "shortDescription": "یخچال ساید بای ساید ۳۰ فوت با کمپرسور اینورتر دیجیتال و سیستم سرمایش دوگانه Twin Cooling",
     "description": "یخچال ساید بای ساید سامسونگ مدل RS68 با گنجایش ۶۶۸ لیتر، قابلیت اتصال به آب شهری، یخ‌ساز اتوماتیک باریک و فناوری SpaceMax برای حداکثر فضای داخلی.",
     "attributes": {
       "color": "استیل دودی",
       "energyRating": "A++",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 24
     },
@@ -54,7 +54,7 @@
       "color": "نقره‌ای پلاتینیوم",
       "energyRating": "A+++",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 24
     },
@@ -94,7 +94,7 @@
       "color": "سفید متالیک",
       "energyRating": "A+",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 24
     },
@@ -128,14 +128,14 @@
     "price": 49500000,
     "compareAtPrice": 53000000,
     "stock": 10,
-    "thumbnail": "/src/assets/images/hero_laundry_suite_1794039282738.jpg",
+    "thumbnail": "/images/studio/laundry-washer.jpg",
     "shortDescription": "لباسشویی ۹ کیلویی بوش ساخت آلمان با موتور EcoSilence Drive و فناوری ضدلرزش AntiVibration",
     "description": "لباسشویی فوق‌کم‌صدا با چرخش ۱۶۰۰ دور در دقیقه، سنسور هوشمند تشخیص وزن ActiveWater Plus و برنامه شستشوی آلرژی‌پلاس.",
     "attributes": {
       "color": "سفید",
       "energyRating": "A+++",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 36
     },
@@ -175,7 +175,7 @@
       "color": "نقره‌ای",
       "energyRating": "A+++",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 24
     },
@@ -215,7 +215,7 @@
       "color": "سفید",
       "energyRating": "A+++",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 24
     },
@@ -255,7 +255,7 @@
       "color": "استیل ضدلک",
       "energyRating": "A+++",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 36
     },
@@ -295,7 +295,7 @@
       "color": "نقره‌ای تیتانیوم",
       "energyRating": "A+++",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 24
     },
@@ -329,14 +329,14 @@
     "price": 76000000,
     "compareAtPrice": 81000000,
     "stock": 7,
-    "thumbnail": "/src/assets/images/showcase_smart_tv_1794039283603.jpg",
+    "thumbnail": "/images/studio/living-smart-tv.jpg",
     "shortDescription": "تلویزیون ۶۵ اینچ سونی با پنل Full Array LED، پردازنده X1 4K HDR و رفرش‌ریت ۱۲۰ هرتز مخصوص بازی و فیلم",
     "description": "مجهز به سیستم صوتی دالبی اتموس، سیستم‌عامل گوگل تی‌وی Google TV و سازگاری کامل با کنسول‌های بازی پلی‌استیشن ۵.",
     "attributes": {
       "color": "مشکی کرومی",
       "energyRating": "A",
       "inverter": false,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 18
     },
@@ -376,7 +376,7 @@
       "color": "مشکی باریک",
       "energyRating": "A+",
       "inverter": false,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 18
     },
@@ -416,7 +416,7 @@
       "color": "مشکی آینه‌ای",
       "energyRating": "A+++",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 60
     },
@@ -456,7 +456,7 @@
       "color": "سفید مات",
       "energyRating": "A++",
       "inverter": true,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 60
     },
@@ -496,7 +496,7 @@
       "color": "زرشکی متالیک",
       "energyRating": "A",
       "inverter": false,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 24
     },
@@ -536,7 +536,7 @@
       "color": "مشکی طلایی",
       "energyRating": "A",
       "inverter": false,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 36
     },
@@ -570,14 +570,14 @@
     "price": 8900000,
     "compareAtPrice": 9700000,
     "stock": 30,
-    "thumbnail": "/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg",
+    "thumbnail": "/images/studio/kitchen-airfryer.jpg",
     "shortDescription": "هواپز و سرخ‌کن بدون روغن فیلیپس سایز XL با تکنولوژی Rapid Air و صفحه نمایش لمسی با ۷ برنامه پخت آماده",
     "description": "کاهش ۹۰ درصدی مصرف روغن با پخت یکنواخت و ترد. سبد نچسب قابل شستشو در ماشین ظرفشویی و قابلیت گرم‌نگه‌دارنده خودکار.",
     "attributes": {
       "color": "مشکی براق",
       "energyRating": "A",
       "inverter": false,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 24
     },
@@ -607,18 +607,18 @@
     "name": "اسپرسوساز دلونگی مدل ددیکا EC685 پمپ ۱۵ بار",
     "slug": "delonghi-espresso-machine-dedica-ec685",
     "category": "small-appliance",
-    "brand": "philips",
+    "brand": "delonghi",
     "price": 10400000,
     "compareAtPrice": 11200000,
     "stock": 22,
-    "thumbnail": "/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg",
+    "thumbnail": "",
     "shortDescription": "اسپرسوساز نیمه‌صنعتی باریک دلونگی با پمپ ۱۵ بار ایتالیایی، نازل بخار حرفه‌ای کاپوچینو و سیستم حرارتی ترموبلاک",
     "description": "بدنه استیل ضدزنگ با عرض کم ۱۵ سانتی‌متر برای هر نوع آشپزخانه، امکان تهیه اسپرسو تک و دبل، لاته و کاپوچینوی خامه‌ای.",
     "attributes": {
       "color": "استیل مات",
       "energyRating": "A",
       "inverter": false,
-      "installmentAvailable": true,
+      "installmentAvailable": false,
       "readyToShip": true,
       "warrantyMonths": 24
     },

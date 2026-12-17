@@ -159,7 +159,7 @@ export function buildTorobProductFeedItem(
       product.specs && typeof product.specs === 'object' && !Array.isArray(product.specs)
         ? product.specs
         : {},
-    guarantee: String(product.warranty || '۲۴ ماه گارانتی معتبر شرکتی'),
+    guarantee: String(product.warranty || 'وضعیت گارانتی: نامشخص / پیش از خرید استعلام شود'),
   };
 }
 

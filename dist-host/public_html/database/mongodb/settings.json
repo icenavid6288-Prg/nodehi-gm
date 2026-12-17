@@ -1,182 +1,192 @@
 [
   {
-    "_id": "6aef22996e6f646568000259",
+    "_id": "6b1c16bb6e6f646568000259",
     "id": 1,
     "key": "store_name",
     "value": "فروشگاه لوازم خانگی نودهی",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f64656800025a",
+    "_id": "6b1c16bb6e6f64656800025a",
     "id": 2,
     "key": "brand_name",
     "value": "نودهی",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f64656800025b",
+    "_id": "6b1c16bb6e6f64656800025b",
     "id": 3,
     "key": "tagline",
-    "value": "مرجع تخصصی لوازم خانگی اصیل",
+    "value": "مرجع بررسی و مقایسه مشخصات لوازم خانگی",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f64656800025c",
+    "_id": "6b1c16bb6e6f64656800025c",
     "id": 4,
     "key": "logo_url",
     "value": "",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f64656800025d",
+    "_id": "6b1c16bb6e6f64656800025d",
     "id": 5,
     "key": "primary_color",
     "value": "#0F2A43",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f64656800025e",
+    "_id": "6b1c16bb6e6f64656800025e",
     "id": 6,
     "key": "secondary_color",
     "value": "#12B5A5",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f64656800025f",
+    "_id": "6b1c16bb6e6f64656800025f",
     "id": 7,
     "key": "accent_color",
     "value": "#FF6B35",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000260",
+    "_id": "6b1c16bb6e6f646568000260",
     "id": 8,
     "key": "hero_slides",
-    "value": "[{\"id\":\"side-by-side\",\"eyebrow\":\"کلکسیون ویژه آشپزخانه مدرن\",\"title\":\"یخچال‌های ساید بای ساید اینورتر با گارانتی ۱۰ ساله\",\"description\":\"ترکیب مهندسی روز و طراحی مینیمال؛ ارسال اکسپرس همان‌روز در تهران و کرج به همراه نصب رایگان توسط تکنسین رسمی.\",\"primary\":{\"href\":\"/shop?category=refrigerator\",\"label\":\"مشاهده یخچال‌ها\"},\"secondary\":{\"href\":\"/loyalty\",\"label\":\"خرید اقساطی ۴ ماهه\"},\"icon\":\"refrigerator\",\"background\":\"from-primary via-primary-light to-primary-dark\",\"bullets\":[\"ارسال همان‌روز\",\"نصب رایگان شرکتی\",\"گارانتی ۱۰ ساله کمپرسور\"],\"image\":\"/src/assets/images/hero_modern_kitchen_1794039281589.jpg\",\"imageMode\":\"split\"},{\"id\":\"washer\",\"eyebrow\":\"فناوری شستشوی فوق‌کم‌صدا\",\"title\":\"ماشین لباسشویی دایرکت درایو با اقساط بدون ضامن\",\"description\":\"ظرفیت‌های ۸ و ۹ کیلوگرمی با رده انرژی A+++، موتور بدون تسمه و سیستم بخارشوی ضدآلرژی با تسویه ۴ قسط اسنپ‌پی.\",\"primary\":{\"href\":\"/shop?category=washer\",\"label\":\"مشاهده لباسشویی‌ها\"},\"secondary\":{\"href\":\"/loyalty\",\"label\":\"محاسبه اقساط آنلاین\"},\"icon\":\"washer\",\"background\":\"from-secondary-dark via-secondary to-secondary-light\",\"bullets\":[\"اقساط بدون چک و ضامن\",\"رده انرژی A+++\",\"بخارشوی ضدحساسیت\"],\"image\":\"/src/assets/images/hero_laundry_suite_1794039282738.jpg\",\"imageMode\":\"split\"},{\"id\":\"ready\",\"eyebrow\":\"سینمای خانگی و صوتی\",\"title\":\"تلویزیون‌های هوشمند 4K 120Hz آماده ارسال فوری\",\"description\":\"تجربه تصویر سینمایی با پنل‌های نسل جدید سونی و سامسونگ؛ تضمین سلامت فیزیکی کالا و پرداخت امن.\",\"primary\":{\"href\":\"/shop?category=tv\",\"label\":\"مشاهده تلویزیون‌ها\"},\"secondary\":{\"href\":\"/shop?ready=1\",\"label\":\"کالاهای آماده ارسال\"},\"icon\":\"tv\",\"background\":\"from-slate-900 via-primary to-primary-dark\",\"bullets\":[\"نرخ نوسازی ۱۲۰ هرتز\",\"گارانتی معتبر شرکتی\",\"تحویل اکسپرس\"],\"image\":\"/src/assets/images/showcase_smart_tv_1794039283603.jpg\",\"imageMode\":\"split\"}]",
+    "value": "[{\"id\":\"side-by-side\",\"eyebrow\":\"کلکسیون آشپزخانه\",\"title\":\"بررسی و انتخاب یخچال و ساید بای ساید اینورتر\",\"description\":\"بررسی مشخصات فنی، گنجایش، ابعاد و رده مصرف انرژی انواع ساید بای ساید با استعلام پیش از خرید.\",\"primary\":{\"href\":\"/shop?category=refrigerator\",\"label\":\"مشاهده یخچال‌ها\"},\"secondary\":{\"href\":\"/guides\",\"label\":\"راهنمای انتخاب کالا\"},\"icon\":\"refrigerator\",\"background\":\"from-primary via-primary-light to-primary-dark\",\"bullets\":[\"کمپرسور اینورتر\",\"سیستم سرمایش دوگانه\",\"فناوری نوفراست\"],\"image\":\"/images/studio/kitchen-fridge.jpg\",\"imageMode\":\"split\"},{\"id\":\"washer\",\"eyebrow\":\"فناوری شستشوی مدرن\",\"title\":\"ماشین لباسشویی دایرکت درایو با رده انرژی A+++\",\"description\":\"بررسی ظرفیت ۸ تا ۱۰ کیلوگرمی با موتور کم‌صدا، شستشوی بخار و برنامه‌های متنوع شستشو.\",\"primary\":{\"href\":\"/shop?category=washer\",\"label\":\"مشاهده لباسشویی‌ها\"},\"secondary\":{\"href\":\"/guides\",\"label\":\"راهنمای خرید لباسشویی\"},\"icon\":\"washer\",\"background\":\"from-primary-dark via-secondary-dark to-secondary\",\"bullets\":[\"موتور دایرکت درایو\",\"رده انرژی A+++\",\"برنامه‌های متنوع شستشو\"],\"image\":\"/images/studio/laundry-washer.jpg\",\"imageMode\":\"split\"},{\"id\":\"smart-tv\",\"eyebrow\":\"صوتی و تصویری\",\"title\":\"تلویزیون‌های هوشمند 4K QLED\",\"description\":\"بررسی کیفیت تصویر سینمایی با پنل‌های بدون فریم و سیستم‌عامل هوشمند با امکان استعلام مشخصات.\",\"primary\":{\"href\":\"/shop?category=tv\",\"label\":\"مشاهده تلویزیون‌ها\"},\"secondary\":{\"href\":\"/shop\",\"label\":\"کاتالوگ محصولات\"},\"icon\":\"tv\",\"background\":\"from-primary-dark via-accent-dark to-accent\",\"bullets\":[\"پنل 4K UHD\",\"سیستم‌عامل هوشمند\",\"پورت‌های متنوع\"],\"image\":\"/images/studio/living-smart-tv.jpg\",\"imageMode\":\"split\"}]",
     "group": "pages",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000261",
+    "_id": "6b1c16bb6e6f646568000261",
     "id": 9,
     "key": "phone",
     "value": "021-91000000",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000262",
+    "_id": "6b1c16bb6e6f646568000262",
     "id": 10,
     "key": "mobile",
     "value": "09120000000",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000263",
+    "_id": "6b1c16bb6e6f646568000263",
     "id": 11,
     "key": "email",
     "value": "info@nodehi.ir",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000264",
+    "_id": "6b1c16bb6e6f646568000264",
     "id": 12,
     "key": "address",
     "value": "تهران، خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۱۲۳، طبقه سوم",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000265",
+    "_id": "6b1c16bb6e6f646568000265",
     "id": 13,
     "key": "free_shipping_threshold",
-    "value": "5000000",
+    "value": "0",
     "group": "shipping",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000266",
+    "_id": "6b1c16bb6e6f646568000266",
     "id": 14,
     "key": "working_hours",
-    "value": "شنبه تا پنجشنبه، ۹ صبح تا ۹ شب",
+    "value": "استعلام تلفنی پیش از ثبت سفارش",
     "group": "general",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000267",
+    "_id": "6b1c16bb6e6f646568000267",
     "id": 15,
-    "key": "seo_title",
-    "value": "فروشگاه لوازم خانگی نودهی | خرید آنلاین با ضمانت اصالت و اقساط",
-    "group": "seo",
+    "key": "hero_stats",
+    "value": "[{\"value\":\"۸\",\"label\":\"دسته‌بندی اصلی\"},{\"value\":\"۱۶\",\"label\":\"مدل کاتالوگ\"},{\"value\":\"۹\",\"label\":\"برند کاتالوگ\"}]",
+    "group": "pages",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000268",
+    "_id": "6b1c16bb6e6f646568000268",
     "id": 16,
-    "key": "seo_description",
-    "value": "فروشگاه اینترنتی لوازم خانگی نودهی؛ خرید آنلاین یخچال ساید بای ساید، ماشین لباسشویی، ظرفشویی، تلویزیون و کولر گازی با ضمانت اصالت، ارسال سریع و اقساط اسنپ‌پی.",
-    "group": "seo",
+    "key": "trust_items",
+    "value": "[{\"title\":\"مشخصات فنی کالا\",\"subtitle\":\"بررسی دقیق ابعاد و مصرف انرژی\"},{\"title\":\"استعلام پیش از خرید\",\"subtitle\":\"تایید موجودی و شرایط ارسال\"},{\"title\":\"انتخاب آگاهانه\",\"subtitle\":\"مقایسه مستقیم برندها و مدل‌ها\"},{\"title\":\"استعلام و هماهنگی\",\"subtitle\":\"ارتباط جهت استعلام مشخصات و شرایط\"}]",
+    "group": "pages",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef22996e6f646568000269",
+    "_id": "6b1c16bb6e6f646568000269",
     "id": 17,
-    "key": "seo_keywords",
-    "value": "فروشگاه لوازم خانگی نودهی، خرید یخچال ساید بای ساید، ماشین لباسشویی بوش، ظرفشویی ال جی، خرید اقساطی لوازم خانگی",
+    "key": "seo_title",
+    "value": "فروشگاه لوازم خانگی نودهی | مرجع بررسی و مقایسه مشخصات لوازم خانگی",
     "group": "seo",
     "is_public": true,
-    "created_at": "2026-11-07 13:07:37",
-    "updated_at": "2026-11-07 13:07:37"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   },
   {
-    "_id": "6aef2936a4d785c816000012",
+    "_id": "6b1c16bb6e6f64656800026a",
     "id": 18,
-    "key": "sitemap_last_generated",
-    "value": "2026-11-12 09:31:57",
+    "key": "seo_description",
+    "value": "مرجع بررسی و مقایسه مشخصات لوازم خانگی؛ کاتالوگ جامع یخچال، ماشین لباسشویی، ظرفشویی و تلویزیون با استعلام مستقیم پیش از خرید.",
     "group": "seo",
     "is_public": true,
-    "created_at": "2026-11-07 13:35:50",
-    "updated_at": "2026-11-12 09:31:57"
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
+  },
+  {
+    "_id": "6b1c16bb6e6f64656800026b",
+    "id": 19,
+    "key": "seo_keywords",
+    "value": "فروشگاه لوازم خانگی نودهی، بررسی مشخصات یخچال، لباسشویی، ظرفشویی، تلویزیون",
+    "group": "seo",
+    "is_public": true,
+    "created_at": "2026-12-11 15:28:59",
+    "updated_at": "2026-12-11 15:28:59"
   }
 ]

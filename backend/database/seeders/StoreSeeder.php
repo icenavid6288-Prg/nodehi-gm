@@ -134,7 +134,7 @@ class StoreSeeder extends Seeder
                         'energy_grade' => $p['energy_grade'] ?? $attrs['energyRating'] ?? 'A++',
                         'warranty' => $warrantyText,
                         'is_inverter' => (bool) ($p['is_inverter'] ?? $attrs['inverter'] ?? false),
-                        'has_installment' => (bool) ($p['has_installment'] ?? $attrs['installmentAvailable'] ?? true),
+                        'has_installment' => false,
                         'is_ready_to_ship' => (bool) ($p['is_ready_to_ship'] ?? $attrs['readyToShip'] ?? true),
                         'is_active' => true,
                         'rating_cache' => $p['rating'] ?? 4.8,
@@ -182,8 +182,7 @@ class StoreSeeder extends Seeder
         // 6. Payment Gateways
         $gateways = [
             ['name' => 'zarinpal', 'title' => 'پرداخت آنلاین زرین‌پال (کلیه کارت‌های شتاب)', 'driver' => 'zarinpal', 'order' => 1],
-            ['name' => 'snappay', 'title' => 'پرداخت اقساطی اسنپ‌پی (۴ قسط ماهانه بدون بهره)', 'driver' => 'snappay', 'order' => 2],
-            ['name' => 'card_to_card', 'title' => 'کارت به کارت با تأیید فیش', 'driver' => 'offline', 'order' => 3],
+            ['name' => 'card_to_card', 'title' => 'تسویه حساب پایا / ساتنا (سفارش‌های سازمانی)', 'driver' => 'offline', 'order' => 2],
         ];
         foreach ($gateways as $gw) {
             PaymentGateway::updateOrCreate(['name' => $gw['name']], $gw + ['is_active' => true]);

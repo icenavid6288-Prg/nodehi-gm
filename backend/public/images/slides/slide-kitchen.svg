@@ -41,10 +41,10 @@
   <rect x="401" y="274" width="40" height="44" rx="6" fill="#F8FAFC"/>
   <rect x="374" y="338" width="94" height="18" rx="6" fill="#94A3B8"/>
 
-  <!-- Fast Delivery Badge -->
+  <!-- Specs Badge -->
   <g transform="translate(46, 54)">
-    <rect width="144" height="56" rx="16" fill="#FF6B35"/>
-    <text x="72" y="25" font-family="Tahoma, sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">تحویل همان‌روز تهران</text>
-    <text x="72" y="43" font-family="Tahoma, sans-serif" font-size="10" fill="#FFF7ED" text-anchor="middle">موجودی فوری بیش از ۲۰۰ مدل</text>
+    <rect width="144" height="56" rx="16" fill="#0F2A43"/>
+    <text x="72" y="25" font-family="Tahoma, sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">بررسی تجهیزات پخت</text>
+    <text x="72" y="43" font-family="Tahoma, sans-serif" font-size="10" fill="#3FCFC0" text-anchor="middle">مشخصات و ابعاد استاندارد</text>
   </g>
 </svg>

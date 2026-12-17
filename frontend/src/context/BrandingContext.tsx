@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { api } from '../lib/api';
+import { SITE_CONTACT, STUDIO_MEDIA, normalizePublicMediaUrl } from '../lib/siteConfig';
 
 export interface HeroSlideItem {
   id: string;
@@ -38,44 +39,44 @@ export interface TrustFeatureItem {
 export const DEFAULT_HERO_SLIDES_SPA: HeroSlideItem[] = [
   {
     id: 'side-by-side',
-    eyebrow: 'پیشنهاد ویژه این هفته',
-    title: 'یخچال ساید بای ساید اینورتر با تخفیف تا ۸٪',
+    eyebrow: 'کلکسیون آشپزخانه',
+    title: 'بررسی و انتخاب یخچال و ساید بای ساید اینورتر',
     description:
-      'نسل جدید یخچال‌های هوشمند با گارانتی ۱۰ ساله کمپرسور، ارسال همان‌روز در تهران و کرج و نصب رایگان در محل.',
+      'بررسی مشخصات فنی، گنجایش، ابعاد و رده مصرف انرژی انواع ساید بای ساید با استعلام پیش از خرید.',
     primary: { href: '/shop?category=refrigerator', label: 'مشاهده یخچال‌ها' },
-    secondary: { href: '/guides', label: 'راهنمای خرید' },
+    secondary: { href: '/guides', label: 'راهنمای انتخاب کالا' },
     icon: 'refrigerator',
     background: 'from-primary via-primary-light to-primary-dark',
-    bullets: ['ارسال همان‌روز', 'نصب رایگان', 'گارانتی ۱۰ ساله کمپرسور'],
-    image: '/src/assets/images/hero_modern_kitchen_1794039281589.jpg',
+    bullets: ['کمپرسور اینورتر', 'سیستم سرمایش دوگانه', 'فناوری نوفراست'],
+    image: STUDIO_MEDIA.kitchenFridge,
     imageMode: 'split',
   },
   {
     id: 'washer',
-    eyebrow: 'پرفروش‌ترین‌های ماه',
-    title: 'ماشین لباسشویی دایرکت درایو با اقساط بدون ضامن',
+    eyebrow: 'فناوری شستشوی مدرن',
+    title: 'ماشین لباسشویی دایرکت درایو با رده انرژی A+++',
     description:
-      'ظرفیت ۸ تا ۱۰ کیلوگرمی با رده انرژی A+++، شستشوی بخار ضدحساسیت و امکان بازپرداخت تا ۲۴ ماه.',
+      'بررسی ظرفیت ۸ تا ۱۰ کیلوگرمی با موتور کم‌صدا، شستشوی بخار و برنامه‌های متنوع شستشو.',
     primary: { href: '/shop?category=washer', label: 'مشاهده لباسشویی‌ها' },
-    secondary: { href: '/loyalty', label: 'شرایط خرید اقساطی' },
+    secondary: { href: '/guides', label: 'راهنمای خرید لباسشویی' },
     icon: 'washer',
-    background: 'from-secondary-dark via-secondary to-secondary-light',
-    bullets: ['اقساط بدون ضامن', 'رده انرژی A+++', 'بخارشوی ضدحساسیت'],
-    image: '/src/assets/images/hero_laundry_suite_1794039282738.jpg',
+    background: 'from-primary-dark via-secondary-dark to-secondary',
+    bullets: ['موتور دایرکت درایو', 'رده انرژی A+++', 'برنامه‌های متنوع شستشو'],
+    image: STUDIO_MEDIA.laundryWasher,
     imageMode: 'split',
   },
   {
     id: 'smart-tv',
-    eyebrow: 'جشنواره صوتی و تصویری',
-    title: 'تلویزیون‌های هوشمند 4K QLED با تضمین اصالت',
+    eyebrow: 'صوتی و تصویری',
+    title: 'تلویزیون‌های هوشمند 4K QLED',
     description:
-      'کیفیت تصویر سینمایی با پنل بدون فریم، سیستم‌عامل هوشمند اندروید و ارسال ایمن با بیمه کامل مرسوله.',
+      'بررسی کیفیت تصویر سینمایی با پنل‌های بدون فریم و سیستم‌عامل هوشمند با امکان استعلام مشخصات.',
     primary: { href: '/shop?category=tv', label: 'مشاهده تلویزیون‌ها' },
-    secondary: { href: '/shop?discounted=1', label: 'پیشنهادهای تخفیف‌دار' },
+    secondary: { href: '/shop', label: 'کاتالوگ محصولات' },
     icon: 'tv',
-    background: 'from-accent-dark via-accent to-accent-light',
-    bullets: ['پنل 4K UHD', 'بیمه کامل حمل', 'نصب تخصصی رایگان'],
-    image: '/src/assets/images/showcase_smart_tv_1794039283603.jpg',
+    background: 'from-primary-dark via-accent-dark to-accent',
+    bullets: ['پنل 4K UHD', 'سیستم‌عامل هوشمند', 'پورت‌های متنوع'],
+    image: STUDIO_MEDIA.livingSmartTv,
     imageMode: 'split',
   },
 ];
@@ -83,35 +84,35 @@ export const DEFAULT_HERO_SLIDES_SPA: HeroSlideItem[] = [
 export const DEFAULT_PROMO_BANNERS_SPA: PromoBannerItem[] = [
   {
     id: 'promo-tv',
-    eyebrow: 'سینمای خانگی حرفه‌ای',
+    eyebrow: 'سینمای خانگی',
     title: 'تلویزیون‌های هوشمند 4K QLED',
-    subtitle: 'ارسال ایمن با بیمه کامل و نصب رایگان',
+    subtitle: 'بررسی مشخصات فنی و ابعاد پنل',
     ctaLabel: 'مشاهده مدل‌ها',
     href: '/shop?category=tv',
-    image: '/src/assets/images/showcase_smart_tv_1794039283603.jpg',
+    image: STUDIO_MEDIA.livingSmartTv,
   },
   {
     id: 'promo-small',
-    eyebrow: 'کافه و آشپزی رژیمی در خانه',
+    eyebrow: 'لوازم خرد آشپزخانه',
     title: 'اسپرسوساز و سرخ‌کن بدون روغن',
-    subtitle: 'موجود در انبار تهران، تحویل فوری',
-    ctaLabel: 'خرید آنلاین',
+    subtitle: 'مناسب استفاده روزمره در منزل',
+    ctaLabel: 'بررسی مشخصات',
     href: '/shop?category=small-appliance',
-    image: '/src/assets/images/showcase_espresso_airfryer_1794039284756.jpg',
+    image: STUDIO_MEDIA.kitchenAirfryer,
   },
 ];
 
 export const DEFAULT_HERO_STATS_SPA: HeroStatItem[] = [
-  { value: '+۱۲,۰۰۰', label: 'سفارش موفق' },
-  { value: '۲۴ ماهه', label: 'اقساط بدون ضامن' },
-  { value: '۱۰۰٪', label: 'ضمانت اصالت کالا' },
+  { value: '۸', label: 'دسته‌بندی اصلی' },
+  { value: '۱۶', label: 'مدل کاتالوگ' },
+  { value: '۹', label: 'برند کاتالوگ' },
 ];
 
 export const DEFAULT_TRUST_ITEMS_SPA: TrustFeatureItem[] = [
-  { title: 'ضمانت اصالت و گارانتی', subtitle: '۱۰۰٪ کالای اورجینال شرکتی' },
-  { title: 'ارسال سریع و ایمن', subtitle: 'تحویل اکسپرس با بیمه مرسوله' },
-  { title: 'خرید اقساطی آسان', subtitle: 'اقساط ۱۲ و ۲۴ ماهه بدون ضامن' },
-  { title: 'مشاوره تخصصی رایگان', subtitle: 'پشتیبانی قبل و بعد از خرید' },
+  { title: 'مشخصات فنی کالا', subtitle: 'بررسی دقیق ابعاد و مصرف انرژی' },
+  { title: 'استعلام پیش از خرید', subtitle: 'تایید موجودی و شرایط ارسال' },
+  { title: 'انتخاب آگاهانه', subtitle: 'مقایسه مستقیم برندها و مدل‌ها' },
+  { title: 'استعلام و هماهنگی', subtitle: 'ارتباط جهت استعلام مشخصات و شرایط' },
 ];
 
 export const COLOR_PRESETS_SPA = [
@@ -272,44 +273,44 @@ interface BrandingContextValue extends BrandingState {
 }
 
 export const DEFAULT_BRANDING_STATE: BrandingState = {
-  storeName: 'فروشگاه لوازم خانگی نودهی',
-  brandName: 'نودهی',
-  tagline: 'مرجع تخصصی خرید لوازم خانگی اصیل',
+  storeName: SITE_CONTACT.storeName,
+  brandName: SITE_CONTACT.brandName,
+  tagline: SITE_CONTACT.tagline,
   logoUrl: '',
   footerLogoUrl: '',
   faviconUrl: '/icon.svg',
-  announcementText: 'ارسال رایگان و نصب تخصصی برای سفارش‌های بالای ۵ میلیون تومان در سراسر کشور',
+  announcementText: 'جهت استعلام موجودی کالا، مشخصات فنی و هماهنگی شرایط ارسال پیش از خرید با ما در تماس باشید.',
   announcementEnabled: true,
-  primaryColor: '#0F2A43',
-  secondaryColor: '#12B5A5',
-  accentColor: '#FF6B35',
+  primaryColor: SITE_CONTACT.primaryColor,
+  secondaryColor: SITE_CONTACT.secondaryColor,
+  accentColor: SITE_CONTACT.accentColor,
   heroSlides: DEFAULT_HERO_SLIDES_SPA,
   promoBanners: DEFAULT_PROMO_BANNERS_SPA,
   heroStats: DEFAULT_HERO_STATS_SPA,
   trustItems: DEFAULT_TRUST_ITEMS_SPA,
-  whyUsSubtitle: 'تجربه خرید مطمئن جهیزیه و لوازم خانگی',
-  whyUsTitle: 'چرا هزاران خانواده به فروشگاه نودهی اعتماد کرده‌اند؟',
+  whyUsSubtitle: 'بررسی و مقایسه مشخصات لوازم خانگی',
+  whyUsTitle: 'راهنمای انتخاب و مقایسه مشخصات در فروشگاه نودهی',
   whyUsDescription:
-    'تمامی کالاهای ارائه‌شده در نودهی مستقیماً از نمایندگی‌های رسمی تأمین شده و قبل از ارسال از نظر سلامت فیزیکی و اصالت سریال گارانتی بررسی می‌شوند.',
+    'بررسی مشخصات فنی، ابعاد دقیق، مصرف انرژی و مقایسه مستقیم مدل‌های منتخب لوازم خانگی با امکان استعلام پیش از خرید.',
   footerDescription:
-    'مرجع تخصصی بررسی، مقایسه و خرید آنلاین لوازم خانگی در ایران با تضمین اصالت کالا، گارانتی معتبر شرکتی و ارسال سریع به سراسر کشور.',
-  copyrightText: '© تمامی حقوق برای فروشگاه اینترنتی لوازم خانگی نودهی محفوظ است.',
+    'مرجع بررسی و مقایسه مشخصات انواع لوازم خانگی در ایران. کلیه شرایط گارانتی و نحوه ارسال پیش از ثبت نهایی سفارش استعلام و هماهنگ می‌شود.',
+  copyrightText: '© تمامی حقوق برای فروشگاه لوازم خانگی نودهی محفوظ است.',
   aboutStory:
-    'ما در مجموعه نودهی با هدف حذف واسطه‌ها، تضمین ۱۰۰٪ اصالت کالا و ارائه مشاوره صادقانه به خانواده‌های ایرانی و زوج‌های جوان برای تهیه جهیزیه فعالیت خود را آغاز کردیم.',
-  seoEditorialTitle: 'خرید اینترنتی لوازم خانگی با گارانتی اصالت از فروشگاه نودهی',
+    'فروشگاه لوازم خانگی نودهی با هدف ارائه مشخصات فنی دقیق، بررسی تخصصی و شفافیت اطلاعات به خریداران راه‌اندازی شده است.',
+  seoEditorialTitle: 'بررسی و مقایسه مشخصات انواع لوازم خانگی در فروشگاه نودهی',
   seoEditorialText:
-    'فروشگاه اینترنتی لوازم خانگی نودهی به عنوان مرجع تخصصی بررسی، مقایسه و فروش مستقیم انواع یخچال و فریزر ساید بای ساید، ماشین لباسشویی اتوماتیک اینورتر، ماشین ظرفشویی، تلویزیون‌های هوشمند 4K و لوازم کوچک آشپزخانه فعالیت می‌کند. ما با حذف واسطه‌ها، تضمین بهترین قیمت بازار، ارسال سریع و نصب رایگان توسط تکنسین‌های مجاز شرکتی را برای خریداران جهیزیه و خانواده‌های ایرانی فراهم کرده‌ایم.',
-  supportPhone: '021-91000000',
-  mobilePhone: '09120000000',
-  email: 'info@nodehi.ir',
-  address: 'تهران، خیابان امین‌حضور، مجتمع تجاری خلیج فارس، پلاک ۱۲۴',
-  workingHours: 'شنبه تا پنجشنبه ۹ صبح تا ۲۱ شب',
-  freeShippingThreshold: 5000000,
-  seoTitle: 'فروشگاه لوازم خانگی نودهی | خرید آنلاین جهیزیه، یخچال و لباسشویی با گارانتی اصالت',
+    'فروشگاه لوازم خانگی نودهی مرجع بررسی مشخصات فنی، گنجایش، ابعاد و رده مصرف انرژی انواع یخچال و فریزر، ماشین لباسشویی، ظرفشویی، تلویزیون و لوازم خرد آشپزخانه است. امکان استعلام موجودی، مشخصات و شرایط ارسال پیش از ثبت سفارش برای خریداران فراهم است.',
+  supportPhone: SITE_CONTACT.phone,
+  mobilePhone: SITE_CONTACT.mobile,
+  email: SITE_CONTACT.email,
+  address: SITE_CONTACT.address,
+  workingHours: SITE_CONTACT.workingHours,
+  freeShippingThreshold: 0,
+  seoTitle: 'فروشگاه لوازم خانگی نودهی | بررسی و انتخاب آنلاین',
   seoDescription:
-    'مرجع تخصصی خرید اینترنتی لوازم خانگی در ایران با گارانتی معتبر، ارسال سریع، نصب رایگان در محل و شرایط خرید اقساطی بدون ضامن.',
+    'مرجع بررسی و مقایسه مشخصات فنی لوازم خانگی، یخچال، ماشین لباسشویی، تلویزیون و کولر گازی با امکان استعلام پیش از خرید.',
   seoKeywords:
-    'خرید لوازم خانگی, فروشگاه نودهی, قیمت یخچال ساید بای ساید, خرید ماشین لباسشویی, خرید اقساطی لوازم خانگی',
+    'لوازم خانگی, بررسی مشخصات فنی, قیمت یخچال ساید بای ساید, ماشین لباسشویی, فروشگاه نودهی',
 };
 
 function parseJsonArray<T>(raw: any, fallback: T[]): T[] {
@@ -325,6 +326,30 @@ function parseJsonArray<T>(raw: any, fallback: T[]): T[] {
   return fallback;
 }
 
+function normalizeHeroSlides(slides: HeroSlideItem[]): HeroSlideItem[] {
+  return slides.map((slide) => {
+    let bg = slide.background || 'from-primary via-primary-light to-primary-dark';
+    // Ensure high WCAG AA contrast on light teal/orange gradients
+    if (bg.includes('via-secondary to-secondary-light')) {
+      bg = 'from-primary-dark via-secondary-dark to-secondary';
+    } else if (bg.includes('from-accent-dark via-accent to-accent-light')) {
+      bg = 'from-primary-dark via-accent-dark to-accent';
+    }
+    return {
+      ...slide,
+      background: bg,
+      image: slide.image ? normalizePublicMediaUrl(slide.image) : slide.image,
+    };
+  });
+}
+
+function normalizePromoBanners(banners: PromoBannerItem[]): PromoBannerItem[] {
+  return banners.map((banner) => ({
+    ...banner,
+    image: normalizePublicMediaUrl(banner.image),
+  }));
+}
+
 const BrandingContext = createContext<BrandingContextValue | null>(null);
 
 export const BrandingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -335,13 +360,14 @@ export const BrandingProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const res = await api.getPublicSettings();
       if (res.ok && res.settings) {
         const s = res.settings;
-        const parsedSlides = parseJsonArray<HeroSlideItem>(
-          s.hero_slides || s['pages.hero.slides'],
-          DEFAULT_HERO_SLIDES_SPA
+        const parsedSlides = normalizeHeroSlides(
+          parseJsonArray<HeroSlideItem>(
+            s.hero_slides || s['pages.hero.slides'],
+            DEFAULT_HERO_SLIDES_SPA
+          )
         );
-        const parsedPromos = parseJsonArray<PromoBannerItem>(
-          s.promo_banners,
-          DEFAULT_PROMO_BANNERS_SPA
+        const parsedPromos = normalizePromoBanners(
+          parseJsonArray<PromoBannerItem>(s.promo_banners, DEFAULT_PROMO_BANNERS_SPA)
         );
         const parsedStats = parseJsonArray<HeroStatItem>(s.hero_stats, DEFAULT_HERO_STATS_SPA);
         const parsedTrust = parseJsonArray<TrustFeatureItem>(
@@ -353,11 +379,10 @@ export const BrandingProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           storeName: s.store_name || DEFAULT_BRANDING_STATE.storeName,
           brandName: s.brand_name || s['site.brandName'] || DEFAULT_BRANDING_STATE.brandName,
           tagline: s.tagline || s['site.tagline'] || DEFAULT_BRANDING_STATE.tagline,
-          logoUrl: s.logo_url ?? s['site.logoUrl'] ?? '',
-          footerLogoUrl: s.footer_logo_url ?? '',
+          logoUrl: normalizePublicMediaUrl(s.logo_url ?? s['site.logoUrl'] ?? ''),
+          footerLogoUrl: normalizePublicMediaUrl(s.footer_logo_url ?? ''),
           faviconUrl: s.favicon_url || DEFAULT_BRANDING_STATE.faviconUrl,
-          announcementText:
-            s.announcement_text || DEFAULT_BRANDING_STATE.announcementText,
+          announcementText: s.announcement_text || DEFAULT_BRANDING_STATE.announcementText,
           announcementEnabled:
             s.announcement_enabled === undefined
               ? true
@@ -396,7 +421,7 @@ export const BrandingProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         applyThemeCssVars(next.primaryColor, next.secondaryColor, next.accentColor, next.faviconUrl);
       }
     } catch {
-      // keep defaults
+      // Keep deterministic SITE_CONTACT defaults
     }
   }, []);
 

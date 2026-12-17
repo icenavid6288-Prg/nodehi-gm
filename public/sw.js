@@ -10,7 +10,7 @@
  * روی دستگاه به‌صورت ماندگار باقی نماند.
  */
 
-const VERSION = 'nodehi-v1'
+const VERSION = 'nodehi-v2'
 const STATIC_CACHE = `${VERSION}-static`
 const IMAGE_CACHE = `${VERSION}-images`
 const MAX_IMAGE_ENTRIES = 60
@@ -70,8 +70,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone()
-          caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy))
+          const contentType = response.headers.get('content-type') || ''
+          if (response.ok && contentType.includes('text/html')) {
+            const copy = response.clone()
+            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy))
+          }
           return response
         })
         .catch(async () => {

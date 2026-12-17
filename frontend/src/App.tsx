@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import { BrandingProvider } from './context/BrandingContext';
@@ -24,6 +24,33 @@ import { About } from './pages/About';
 import { Contact } from './pages/Contact';
 import { Legal } from './pages/Legal';
 import { Install } from './pages/Install';
+import { NotFound } from './pages/NotFound';
+
+const ScrollToTop: React.FC = () => {
+  const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
+
+  useEffect(() => {
+    // Preserve native browser scroll position on back/forward (POP)
+    if (navigationType === 'POP') {
+      return;
+    }
+
+    // Scroll to target element for in-page hash anchors
+    if (hash) {
+      const targetId = decodeURIComponent(hash.slice(1));
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname, hash, navigationType]);
+
+  return null;
+};
 
 class AppErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -45,7 +72,7 @@ class AppErrorBoundary extends React.Component<
           <div className="max-w-lg w-full bg-white rounded-3xl border border-slate-200 p-8 shadow-lg space-y-4">
             <h1 className="text-xl font-black text-primary">فروشگاه اینترنتی لوازم خانگی نودهی</h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              در بارگذاری این بخش خطایی رخ داد ({this.state.errorMessage}). می‌توانید به صفحه اصلی یا صفحه نصب‌کننده بروید.
+              در بارگذاری این بخش خطایی رخ داد ({this.state.errorMessage}). می‌توانید به صفحه اصلی یا فروشگاه محصولات بازگردید.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <a
@@ -56,11 +83,11 @@ class AppErrorBoundary extends React.Component<
                 صفحه اصلی فروشگاه
               </a>
               <a
-                href="/install"
+                href="/shop"
                 onClick={() => this.setState({ hasError: false, errorMessage: '' })}
                 className="px-5 py-2.5 rounded-xl bg-secondary text-white text-xs font-bold"
               >
-                صفحه نصب و بررسی سلامت (/install)
+                فروشگاه محصولات
               </a>
             </div>
           </div>
@@ -75,6 +102,7 @@ export const App: React.FC = () => {
   return (
     <AppErrorBoundary>
       <BrowserRouter>
+        <ScrollToTop />
         <AuthProvider>
           <BrandingProvider>
             <CartProvider>
@@ -99,6 +127,7 @@ export const App: React.FC = () => {
                   <Route path="/guides" element={<Guides />} />
                   <Route path="/faq" element={<Faq />} />
                   <Route path="/loyalty" element={<Loyalty />} />
+                  <Route path="/installment" element={<Navigate to="/loyalty" replace />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/legal" element={<Navigate to="/legal/terms" replace />} />
@@ -106,7 +135,7 @@ export const App: React.FC = () => {
                   <Route path="/terms" element={<Navigate to="/legal/terms" replace />} />
                   <Route path="/warranty" element={<Navigate to="/legal/warranty" replace />} />
                   <Route path="/privacy" element={<Navigate to="/legal/privacy" replace />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
+                  <Route path="*" element={<NotFound />} />
                 </Routes>
               </Layout>
             </CartProvider>

@@ -1,14 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { formatDate } from '../lib/format';
+import { formatDate, estimatePersianReadTime } from '../lib/format';
+import { STUDIO_MEDIA, normalizePublicMediaUrl } from '../lib/siteConfig';
 
 export const ArticleCard: React.FC<{ article: any }> = ({ article }) => {
   const imageSrc =
-    article.image ||
-    article.cover_image ||
-    '/src/assets/images/hero_modern_kitchen_1794039281589.jpg';
-  const readTime = article.read_time || `${article.reading_time || 5} دقیقه`;
+    normalizePublicMediaUrl(article.image || article.cover_image) || STUDIO_MEDIA.kitchenFridge;
+  const readTimeLabel = estimatePersianReadTime(
+    article.body || article.content || article.excerpt,
+    1
+  );
   const pubDate = article.date || formatDate(article.published_at);
 
   return (
@@ -22,7 +24,7 @@ export const ArticleCard: React.FC<{ article: any }> = ({ article }) => {
             src={imageSrc}
             alt={article.title}
             onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = '/images/slides/slide-kitchen.svg';
+              (e.currentTarget as HTMLImageElement).src = STUDIO_MEDIA.kitchenFridge;
             }}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
@@ -36,7 +38,7 @@ export const ArticleCard: React.FC<{ article: any }> = ({ article }) => {
                 <span>·</span>
               </>
             )}
-            <span>{readTime} مطالعه</span>
+            <span>{readTimeLabel}</span>
             <span>·</span>
             <span>{pubDate}</span>
           </div>
@@ -45,7 +47,7 @@ export const ArticleCard: React.FC<{ article: any }> = ({ article }) => {
             {article.title}
           </h3>
 
-          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
             {article.excerpt}
           </p>
         </div>

@@ -12,6 +12,8 @@ export function setAuthToken(token: string | null): void {
   }
 }
 
+const DEFAULT_TIMEOUT_MS = 8000;
+
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = getAuthToken();
   const headers = new Headers(options.headers || {});
@@ -24,19 +26,47 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   }
 
   const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+  const controller = new AbortController();
+  const externalSignal = options.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+
   try {
-    const response = await fetch(url, { ...options, headers });
+    const response = await fetch(url, { ...options, headers, signal: controller.signal });
     const text = await response.text();
     if (!text) {
+      if (!response.ok) {
+        throw new Error(`خطای سرور (${response.status})`);
+      }
       return { ok: false, error: { message: 'پاسخی از سرور دریافت نشد.' } } as unknown as T;
     }
-    const parsed = JSON.parse(text);
-    if (!response.ok && parsed?.error?.message) {
-      throw new Error(parsed.error.message);
+    let parsed: any;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error('پاسخ نامعتبر از سرور دریافت شد.');
+    }
+    if (!response.ok) {
+      throw new Error(parsed?.error?.message || `خطای سرور (${response.status})`);
     }
     return parsed as T;
   } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error('زمان پاسخ‌گویی سرور به پایان رسید.');
+    }
     throw new Error(err?.message || 'خطا در ارتباط با سرور');
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
   }
 }
 

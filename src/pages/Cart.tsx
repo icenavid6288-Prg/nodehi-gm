@@ -77,22 +77,11 @@ export const Cart: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Cart Items */}
         <div className="lg:col-span-8 space-y-4">
-          {/* Free Shipping Progress Bar */}
+          {/* Shipping Notice Box */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-4">
-            <div className="flex items-center justify-between text-xs font-bold mb-2">
-              <span className="flex items-center gap-2 text-slate-700">
-                <Truck className="w-4 h-4 text-secondary" />
-                {freeShippingProgress >= 100
-                  ? 'تبریک! سفارش شما شامل ارسال رایگان است.'
-                  : `${formatPrice(remainingForFreeShipping)} تومان تا ارسال رایگان باقی مانده است.`}
-              </span>
-              <span className="text-secondary tabular-nums">{freeShippingProgress}٪</span>
-            </div>
-            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-secondary transition-all duration-500 rounded-full"
-                style={{ width: `${freeShippingProgress}%` }}
-              />
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+              <Truck className="w-4 h-4 text-secondary shrink-0" />
+              <span>شرایط و هزینه ارسال پس از بررسی آدرس و پیش از ثبت نهایی سفارش اعلام می‌شود.</span>
             </div>
           </div>
 
@@ -241,17 +230,11 @@ export const Cart: React.FC = () => {
                 </div>
               )}
               <div className="flex items-center justify-between text-slate-600">
-                <span>هزینه ارسال و بسته‌بندی</span>
-                <span className="font-bold tabular-nums">
-                  {shippingCost === 0 ? (
-                    <span className="text-emerald-600">رایگان</span>
-                  ) : (
-                    `${formatPrice(shippingCost)} تومان`
-                  )}
-                </span>
+                <span>هزینه ارسال</span>
+                <span className="font-bold text-xs text-slate-700">استعلام و اعلام قبل از نهایی‌سازی</span>
               </div>
               <div className="flex items-center justify-between text-sm font-black text-slate-900 pt-3 border-t border-slate-100">
-                <span>مبلغ قابل پرداخت</span>
+                <span>مبلغ کالاها</span>
                 <span className="text-lg text-primary tabular-nums">{formatPrice(total)} تومان</span>
               </div>
             </div>
@@ -266,7 +249,7 @@ export const Cart: React.FC = () => {
 
             <div className="flex items-center gap-2 text-[11px] text-slate-500 justify-center pt-1">
               <ShieldCheck className="w-4 h-4 text-secondary" />
-              <span>ضمانت ۷ روزه بازگشت وجه و اصالت کالا</span>
+              <span>استعلام مشخصات کالا و شرایط گارانتی پیش از ثبت سفارش</span>
             </div>
           </div>
         </div>

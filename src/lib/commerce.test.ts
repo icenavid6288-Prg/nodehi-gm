@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   calculateDiscountPercent,
-  calculateInstallmentPlan,
   calculateCartTotals,
   filterSmartRecommendations,
 } from './commerce';
@@ -13,6 +12,8 @@ import {
   buildBreadcrumbSchema,
   buildContactPageSchema,
 } from './seo';
+import { resolveCanonicalProductSlug, isLegacyProductSlug, getCanonicalProductPath } from './productSlugs';
+import { estimateReadTimeMinutes, estimatePersianReadTime } from './format';
 
 test('calculateDiscountPercent computes accurate discount percentages', () => {
   assert.equal(calculateDiscountPercent(89000000, 94000000), 5);
@@ -21,15 +22,26 @@ test('calculateDiscountPercent computes accurate discount percentages', () => {
   assert.equal(calculateDiscountPercent(50000000, 45000000), 0);
 });
 
-test('calculateInstallmentPlan computes 4-month zero-interest and multi-month plans', () => {
-  const snapPlan = calculateInstallmentPlan(20000000, 4, 0);
-  assert.equal(snapPlan.monthlyPayment, 5000000);
-  assert.equal(snapPlan.upfrontPayment, 5000000);
-  assert.equal(snapPlan.totalPayable, 20000000);
+test('canonical product slug registry resolves legacy aliases cleanly', () => {
+  assert.equal(resolveCanonicalProductSlug('lg-washer-f4v5'), 'lg-washing-machine-f4v5-8kg');
+  assert.equal(isLegacyProductSlug('lg-washer-f4v5'), true);
+  assert.equal(isLegacyProductSlug('lg-washing-machine-f4v5-8kg'), false);
+  assert.equal(
+    getCanonicalProductPath('lg-washer-f4v5'),
+    '/product/lg-washing-machine-f4v5-8kg'
+  );
+  assert.equal(
+    getCanonicalProductPath({ slug: 'delonghi-ec685' }),
+    '/product/delonghi-espresso-machine-dedica-ec685'
+  );
+});
 
-  const bankPlan = calculateInstallmentPlan(30000000, 12, 10);
-  assert.equal(bankPlan.totalPayable, 33000000);
-  assert.equal(bankPlan.monthlyPayment, 2750000);
+test('estimateReadTimeMinutes computes realistic read time from word count', () => {
+  assert.equal(estimateReadTimeMinutes('متن کوتاه پنج کلمه‌ای برای تست'), 1);
+  assert.equal(estimatePersianReadTime('متن کوتاه پنج کلمه‌ای برای تست'), '۱ دقیقه مطالعه');
+  const longText = Array.from({ length: 380 }, () => 'کلمه').join(' ');
+  assert.equal(estimateReadTimeMinutes(longText), 3);
+  assert.equal(estimatePersianReadTime(longText), '۳ دقیقه مطالعه');
 });
 
 test('calculateCartTotals handles free shipping threshold and discounts accurately', () => {
@@ -71,7 +83,7 @@ test('SEO title and Schema.org JSON-LD builders produce valid structured data', 
     {
       id: 1,
       name: 'یخچال سامسونگ',
-      slug: 'samsung-fridge',
+      slug: 'samsung-side-by-side-rs68-30ft',
       price: 89000000,
       stock: 5,
       brand: { name_fa: 'سامسونگ' },
@@ -85,21 +97,21 @@ test('SEO title and Schema.org JSON-LD builders produce valid structured data', 
   const faqSchema = buildFaqSchema([
     {
       faqs: [
-        { question: 'آیا کالاها اصل و دارای گارانتی هستند؟', answer: 'بله، دارای گارانتی معتبر شرکتی هستند.' },
-        { question: 'شرایط ارسال سفارش چیست؟', answer: 'ارسال همان‌روز در تهران و ۴۸ ساعته به شهرستان.' },
+        { question: 'وضعیت گارانتی محصولات چگونه است؟', answer: 'وضعیت گارانتی پیش از ثبت سفارش استعلام می‌شود.' },
+        { question: 'شرایط ارسال سفارش چیست؟', answer: 'شرایط و هزینه ارسال پیش از ثبت سفارش اعلام می‌شود.' },
       ],
     },
   ]);
   assert.equal(faqSchema['@type'], 'FAQPage');
   assert.equal(faqSchema.mainEntity.length, 2);
-  assert.equal(faqSchema.mainEntity[0].name, 'آیا کالاها اصل و دارای گارانتی هستند؟');
+  assert.equal(faqSchema.mainEntity[0].name, 'وضعیت گارانتی محصولات چگونه است؟');
 
   const contactSchema = buildContactPageSchema({
-    storeName: 'فروشگاه اینترنتی لوازم خانگی نودالایف',
+    storeName: 'فروشگاه اینترنتی لوازم خانگی نودهی',
     phone: '021-91000000',
     mobilePhone: '09120000000',
-    email: 'info@noudalife.ir',
-    address: 'تهران، خیابان ولیعصر',
+    email: 'info@nodehi.ir',
+    address: 'تهران، خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۱۲۳، طبقه سوم',
   });
   assert.equal(contactSchema['@type'], 'ContactPage');
   assert.equal(contactSchema.mainEntity.telephone, '021-91000000');

@@ -38,14 +38,15 @@ class SettingController extends Controller
     public function paymentMethods(): JsonResponse
     {
         $gateways = PaymentGateway::where('is_active', true)
+            ->where('name', '!=', 'snappay')
+            ->where('driver', '!=', 'snappay')
             ->orderBy('order')
             ->get(['id', 'name', 'title', 'driver']);
 
         if ($gateways->isEmpty()) {
             $gateways = [
                 ['id' => 'zarinpal', 'name' => 'zarinpal', 'title' => 'پرداخت آنلاین زرین‌پال (کلیه کارت‌های شتاب)', 'driver' => 'zarinpal'],
-                ['id' => 'snappay', 'name' => 'snappay', 'title' => 'پرداخت اقساطی اسنپ‌پی (۴ قسط ماهانه بدون بهره)', 'driver' => 'snappay'],
-                ['id' => 'card_to_card', 'name' => 'card_to_card', 'title' => 'کارت به کارت با تأیید فیش', 'driver' => 'offline'],
+                ['id' => 'mellat', 'name' => 'mellat', 'title' => 'درگاه مستقیم بانک ملت (بهپرداخت ملت)', 'driver' => 'mellat'],
             ];
         }
 

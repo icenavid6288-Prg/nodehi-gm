@@ -71,6 +71,8 @@ type AdminTab =
 type SettingsSection = 'all' | 'identity' | 'colors' | 'banners' | 'content' | 'contact_seo';
 
 export const Admin: React.FC = () => {
+  // Dev-only admin shortcuts (one-click quick login + on-screen dev code) are disabled in production builds.
+  const ENABLE_DEV_ADMIN_LOGIN = false;
   const branding = useBranding();
   const { user, isAdmin, loading: authLoading, setSession } = useAuth();
 
@@ -329,7 +331,6 @@ export const Admin: React.FC = () => {
         setAuthStep('otp');
         if (res.devCode) {
           setAdminDevCode(String(res.devCode));
-          setAdminOtp(String(res.devCode));
         }
       }
     } catch (err: any) {
@@ -474,7 +475,7 @@ export const Admin: React.FC = () => {
           icon: 'refrigerator',
           background: 'from-primary via-primary-light to-primary-dark',
           bullets: ['ارسال سریع', 'گارانتی معتبر'],
-          image: '/src/assets/images/hero_modern_kitchen_1794039281589.jpg',
+          image: '/images/studio/kitchen-fridge.jpg',
           imageMode: 'split',
         },
       ];
@@ -552,7 +553,7 @@ export const Admin: React.FC = () => {
         brand_id: newProdBrandId,
         thumbnail: newProdThumb,
         short_description:
-          newProdShortDesc || `خرید آنلاین ${newProdName} با گارانتی معتبر شرکتی`,
+          newProdShortDesc || `خرید آنلاین ${newProdName} با مشخصات کاتالوگ`,
       });
       if (res.ok) {
         setShowNewProduct(false);
@@ -701,19 +702,21 @@ export const Admin: React.FC = () => {
                 {adminAuthSubmitting ? 'در حال بررسی...' : 'ارسال کد امنیتی مدیر'}
               </button>
 
-              <button
-                type="button"
-                disabled={adminAuthSubmitting}
-                onClick={handleQuickAdminLogin}
-                className="w-full bg-secondary/10 hover:bg-secondary/20 text-primary border border-secondary/30 font-bold py-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-2"
-              >
-                <Sparkles className="w-4 h-4 text-secondary" />
-                <span>ورود سریع به پنل مدیریت (حساب مدیر کل)</span>
-              </button>
+              {ENABLE_DEV_ADMIN_LOGIN && (
+<button
+  type="button"
+  disabled={adminAuthSubmitting}
+  onClick={handleQuickAdminLogin}
+  className="w-full bg-secondary/10 hover:bg-secondary/20 text-primary border border-secondary/30 font-bold py-3 rounded-xl text-xs transition-colors"
+>
+  <Sparkles className="w-4 h-4 text-secondary" />
+  <span>ورود سریع به پنل مدیریت (حساب مدیر کل)</span>
+</button>
+)}
             </form>
           ) : (
             <form onSubmit={handleVerifyAdminOtp} className="space-y-4">
-              {adminDevCode && (
+              {ENABLE_DEV_ADMIN_LOGIN && adminDevCode && (
                 <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs p-3 rounded-xl text-center">
                   کد یک‌بارمصرف محیط توسعه: <strong className="font-mono text-sm">{adminDevCode}</strong>
                 </div>
@@ -801,8 +804,8 @@ export const Admin: React.FC = () => {
     },
     {
       id: 'payments',
-      label: 'درگاه پرداخت و اسنپ‌پی (Snapp! Pay)',
-      subtitle: 'تنظیمات درگاه اقساطی اسنپ‌پی، زرین‌پال و بهپرداخت ملت',
+      label: 'درگاه‌های پرداخت بانکی',
+      subtitle: 'تنظیمات زرین‌پال، بهپرداخت ملت و پیکربندی آتی اسنپ‌پی (غیرفعال در تسویه‌حساب)',
       icon: CreditCard,
       badge: paymentGateways.filter((g) => g.is_active).length,
     },
@@ -857,7 +860,7 @@ export const Admin: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6 relative">
       <SeoHead
         title="پنل مدیریت و تنظیمات داینامیک فروشگاه"
-        description="پنل مدیریت یکپارچه تنظیمات کل سایت، کاربران، درگاه اسنپ‌پی، پنل پیامکی، ترب و دیجی‌کالا."
+        description="پنل مدیریت یکپارچه تنظیمات کل سایت، کاربران، درگاه‌های پرداخت بانکی، پنل پیامکی، ترب و دیجی‌کالا."
         canonicalPath="/admin"
         noindex={true}
       />
@@ -2459,8 +2462,32 @@ export const Admin: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-1">تصویر محصول</label>
-                  <select
-                    value={newProdThumb}
+                  <div className="flex items-center gap-2">
+  {newProdThumb && (
+    <img src={newProdThumb} alt="تصویر محصول" className="w-12 h-12 object-contain rounded-lg border border-slate-200 bg-slate-50" />
+  )}
+  <label className="cursor-pointer bg-primary text-white hover:bg-primary-light text-xs font-bold px-3 py-2 rounded-xl">
+    انتخاب فایل تصویر
+    <input
+      type="file"
+      accept="image/*"
+      className="hidden"
+      onChange={(e) =>
+        handleImageFileUpload(e.target.files?.[0] ?? null, (dataUrl) => {
+          setNewProdThumb(dataUrl);
+        })
+      }
+    />
+  </label>
+  {newProdThumb && newProdThumb.startsWith('data:') && (
+    <button type="button" onClick={() => setNewProdThumb('/images/products/refrigerator.svg')} className="text-[11px] text-slate-500 underline">
+      حذف تصویر
+    </button>
+  )}
+</div>
+<label className="block text-[11px] font-bold text-slate-500 mt-2 mb-1">یا انتخاب آیکن پیش‌فرض</label>
+<select
+  value={newProdThumb}
                     onChange={(e) => setNewProdThumb(e.target.value)}
                     className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs"
                   >

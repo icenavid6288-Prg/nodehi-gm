@@ -23,7 +23,7 @@ class CheckoutController extends Controller
             'city' => 'required|string|max:50',
             'address' => 'required|string|max:500',
             'postal_code' => ['required', 'regex:/^[0-9]{10}$/'],
-            'payment_method' => 'required|string|in:zarinpal,snappay,card_to_card,cod',
+            'payment_method' => 'required|string|in:zarinpal,mellat,card_to_card,cod',
             'coupon_code' => 'nullable|string|max:30',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|integer',

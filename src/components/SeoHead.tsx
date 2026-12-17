@@ -6,6 +6,7 @@ import {
   type SeoMetadataInput,
 } from '../lib/seo';
 import { useBranding } from '../context/BrandingContext';
+import { STUDIO_MEDIA, normalizePublicMediaUrl } from '../lib/siteConfig';
 
 export interface SeoHeadProps extends SeoMetadataInput {
   schema?: Record<string, any> | Array<Record<string, any>>;
@@ -40,7 +41,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   keywords = [],
   canonicalPath,
   ogType = 'website',
-  ogImage = '/src/assets/images/hero_modern_kitchen_1794039281589.jpg',
+  ogImage = STUDIO_MEDIA.kitchenFridge,
   noindex = false,
   schema,
   schemas,
@@ -51,6 +52,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
     const siteTitle = branding.storeName || 'فروشگاه لوازم خانگی نودهی';
     const fullTitle = formatSeoTitle(title, siteTitle);
     const canonical = buildCanonicalUrl(canonicalPath);
+    const normalizedOgImage = normalizePublicMediaUrl(ogImage) || STUDIO_MEDIA.kitchenFridge;
     const defaultKeywords = [
       'فروشگاه لوازم خانگی نودهی',
       'خرید لوازم خانگی',
@@ -59,7 +61,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
       'ماشین ظرفشویی بوش',
       'تلویزیون هوشمند 4K',
       'کولر گازی اینورتر',
-      'خرید اقساطی لوازم خانگی',
+      'بررسی مشخصات لوازم خانگی',
     ];
     const extraKw = Array.isArray(keywords)
       ? keywords
@@ -87,13 +89,13 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
     upsertMeta('property', 'og:url', canonical);
     upsertMeta('property', 'og:site_name', siteTitle);
     upsertMeta('property', 'og:locale', 'fa_IR');
-    upsertMeta('property', 'og:image', ogImage);
+    upsertMeta('property', 'og:image', normalizedOgImage);
 
     // Twitter Cards
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', fullTitle);
     upsertMeta('name', 'twitter:description', description);
-    upsertMeta('name', 'twitter:image', ogImage);
+    upsertMeta('name', 'twitter:image', normalizedOgImage);
 
     // Canonical URL
     upsertCanonical(canonical);
@@ -137,8 +139,10 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
     branding.storeName,
     branding.brandName,
     branding.supportPhone,
+    branding.mobilePhone,
     branding.email,
     branding.address,
+    branding.workingHours,
     branding.logoUrl,
   ]);
 
