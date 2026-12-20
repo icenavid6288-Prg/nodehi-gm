@@ -54,11 +54,6 @@ class AuthController extends Controller
             'expiresIn' => 180,
         ];
 
-        // If debug mode or local testing, include the code for easy login
-        if (config('app.debug') || env('AUTH_OTP_DEV_MODE', false)) {
-            $data['devCode'] = $code;
-        }
-
         return response()->json($data);
     }
 
@@ -108,7 +103,7 @@ class AuthController extends Controller
         $user = User::firstOrCreate(
             ['phone' => $phone],
             [
-                'name' => 'کاربر نودهی',
+                'name' => '',
                 'role' => ($phone === '09120000000') ? 'ADMIN' : 'USER',
                 'phone_verified_at' => now(),
             ]

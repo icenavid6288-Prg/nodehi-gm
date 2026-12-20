@@ -23,7 +23,7 @@ class CheckoutController extends Controller
             'city' => 'required|string|max:50',
             'address' => 'required|string|max:500',
             'postal_code' => ['required', 'regex:/^[0-9]{10}$/'],
-            'payment_method' => 'required|string|in:zarinpal,mellat,card_to_card,cod',
+            'payment_method' => 'required|string|max:50',
             'coupon_code' => 'nullable|string|max:30',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|integer',
@@ -129,16 +129,7 @@ class CheckoutController extends Controller
                 $itemData['product']->increment('sales_count', $itemData['quantity']);
             }
 
-            // Determine payment redirect or completion
             $paymentUrl = null;
-            if ($validated['payment_method'] === 'zarinpal') {
-                $paymentUrl = route('api.payments.zarinpal.pay', ['order' => $order->order_number], false) ?? "/checkout/result?order={$order->order_number}&status=success";
-            } elseif ($validated['payment_method'] === 'snappay') {
-                $paymentUrl = "/checkout/result?order={$order->order_number}&status=success";
-            } else {
-                $paymentUrl = "/checkout/result?order={$order->order_number}&status=success";
-            }
-
             $order->update(['payment_redirect_url' => $paymentUrl]);
 
             return response()->json([

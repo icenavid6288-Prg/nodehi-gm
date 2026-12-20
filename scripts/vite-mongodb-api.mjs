@@ -149,20 +149,36 @@ function readJsonBody(req) {
 function sendJson(res, payload, status = 200) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Origin', 'https://noudalife.ir');
+  res.setHeader('Vary', 'Origin');
   res.end(JSON.stringify(payload));
 }
 
-function getAuthUser(req) {
+function getBearerToken(req) {
   const auth = req.headers['authorization'] || '';
   const m = /^Bearer\s+(.+)$/i.exec(String(auth));
-  if (!m) return null;
-  const token = m[1].trim();
+  return m ? m[1].trim() : null;
+}
+
+function getAuthUser(req) {
+  const token = getBearerToken(req);
+  if (!token) return null;
   const sessions = readCollection('auth_sessions');
   const session = sessions.find((s) => s.token === token);
   if (!session) return null;
+  if (!session.expires_at || Date.parse(session.expires_at) <= Date.now()) {
+    writeCollection('auth_sessions', sessions.filter((s) => s.token !== token));
+    return null;
+  }
   const users = readCollection('users');
   return users.find((u) => Number(u.id) === Number(session.user_id)) || null;
+}
+
+function normalizePhoneDigits(value) {
+  return String(value || '')
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[^0-9]/g, '');
 }
 
 function syncSitemapFiles(baseUrl = 'https://noudalife.ir') {
@@ -247,6 +263,10 @@ export function viteMongoDbApiPlugin() {
 
       if (method === 'OPTIONS') {
         res.statusCode = 204;
+        res.setHeader('Access-Control-Allow-Origin', 'https://noudalife.ir');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        res.setHeader('Vary', 'Origin');
         res.end();
         return;
       }
@@ -308,110 +328,8 @@ export function viteMongoDbApiPlugin() {
           });
         }
 
-        if (path === '/install') {
-          if (method === 'POST' && body.reseed) {
-            seedMongoCollections({ forceReset: true });
-          }
-
-          const products = readCollection('products');
-          const categories = readCollection('categories');
-          const brands = readCollection('brands');
-          const coupons = readCollection('coupons');
-          const orders = readCollection('orders');
-          const users = readCollection('users');
-          const settingsRows = readCollection('settings');
-          const settingsMap = {};
-          for (const r of settingsRows) {
-            settingsMap[r.key] = r.value;
-          }
-          const adminUser =
-            users.find((u) => u.role === 'SUPER_ADMIN' || u.role === 'ADMIN') || users[0] || null;
-
-          if (method === 'GET') {
-            return sendJson(res, {
-              ok: true,
-              installed: products.length > 0 && Boolean(adminUser),
-              databaseConfigured: true,
-              databaseEngine: 'MongoDB / NoSQL Document Store',
-              adminExists: Boolean(adminUser),
-              catalogSeeded: products.length > 0,
-              adminPhone: adminUser?.phone || '09120000000',
-              adminName: adminUser?.name || 'مدیر فروشگاه نودهی',
-              storeName: settingsMap.store_name || 'فروشگاه لوازم خانگی نودهی',
-              phone: settingsMap.phone || '021-91000000',
-              address: settingsMap.address || 'تهران، خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۱۲۳، طبقه سوم',
-              mongodbUri: settingsMap.mongodb_uri || 'mongodb://127.0.0.1:27017/nodehi_store',
-              catalogSize: products.length,
-              categoriesCount: categories.length,
-              brandsCount: brands.length,
-              couponsCount: coupons.length,
-              ordersCount: orders.length,
-              installerScript: '/install.php',
-            });
-          }
-
-          if (method === 'POST') {
-            const adminPhone = String(body.admin_phone || body.adminPhone || '09120000000').replace(
-              /[^0-9]/g,
-              ''
-            );
-            const adminName = String(body.admin_name || body.adminName || 'مدیر فروشگاه نودهی').trim();
-            const storeName = String(body.store_name || body.storeName || 'فروشگاه لوازم خانگی نودهی').trim();
-            const supportPhone = String(body.phone || '021-91000000').trim();
-            const address = String(body.address || '').trim();
-            const mongodbUri = String(body.mongodb_uri || '').trim();
-
-            if (!/^09\d{9}$/.test(adminPhone)) {
-              return sendJson(
-                res,
-                {
-                  ok: false,
-                  error: {
-                    code: 'invalid_phone',
-                    message: 'شماره موبایل مدیر کل باید ۱۱ رقم و با 09 شروع شود.',
-                  },
-                },
-                422
-              );
-            }
-
-            if (adminUser) {
-              updateOne(
-                'users',
-                (u) => Number(u.id) === Number(adminUser.id),
-                { name: adminName, phone: adminPhone, role: 'SUPER_ADMIN' },
-                true
-              );
-            } else {
-              insertOne('users', {
-                name: adminName,
-                phone: adminPhone,
-                email: 'admin@nodehi.ir',
-                role: 'SUPER_ADMIN',
-              });
-            }
-
-            const pairs = [
-              ['store_name', storeName, 'general', true],
-              ['phone', supportPhone, 'general', true],
-              ['mobile', adminPhone, 'general', true],
-              ['address', address, 'general', true],
-              ['mongodb_uri', mongodbUri, 'database', false],
-            ];
-            for (const [k, v, g, pub] of pairs) {
-              if (v !== '') {
-                updateOne('settings', (s) => s.key === k, { key: k, value: v, group: g, is_public: pub }, true);
-              }
-            }
-
-            return sendJson(res, {
-              ok: true,
-              installed: true,
-              adminPhone,
-              message:
-                'مشخصات فروشگاه و حساب مدیر کل با موفقیت در کالکشن‌های دیتابیس MongoDB / NoSQL ذخیره شد.',
-            });
-          }
+        if (path === '/install' || path.startsWith('/install/')) {
+          return sendJson(res, { ok: false, error: { code: 'not_found', message: 'مسیر یافت نشد.' } }, 404);
         }
 
         if (method === 'GET' && path === '/settings/public') {
@@ -467,9 +385,19 @@ export function viteMongoDbApiPlugin() {
         }
 
         if (method === 'GET' && path === '/payments/methods') {
-          const methods = readCollection('payment_gateways').filter(
-            (m) => m.is_active !== false && (m.code || m.name) !== 'snappay' && m.driver !== 'snappay'
-          );
+          const methods = readCollection('payment_gateways').filter((m) => {
+            const code = String(m.code || m.name || '').toLowerCase();
+            const driver = String(m.driver || '').toLowerCase();
+            const merchantId = String(m.merchant_id || '').trim();
+            return (
+              m.is_active === true &&
+              driver !== 'offline' &&
+              driver !== 'snappay' &&
+              code !== 'inquiry' &&
+              code !== 'snappay' &&
+              merchantId !== ''
+            );
+          });
           return sendJson(res, { ok: true, methods, gateways: methods });
         }
 
@@ -558,28 +486,49 @@ export function viteMongoDbApiPlugin() {
           const slug = resolveCanonicalProductSlug(decodeURIComponent(path.split('/')[2]));
           const prod = readCollection('products').find((p) => p.slug === slug);
           if (!prod) return sendJson(res, { ok: false, error: { message: 'محصول یافت نشد' } }, 404);
+          const authorName = String(body.author_name || '').trim();
+          const comment = String(body.comment || '').trim();
+          if (authorName.length < 2) {
+            return sendJson(res, { ok: false, error: { message: 'وارد کردن نام نویسنده دیدگاه الزامی است.' } }, 422);
+          }
+          if (comment.length < 5) {
+            return sendJson(res, { ok: false, error: { message: 'متن دیدگاه باید حداقل ۵ کاراکتر باشد.' } }, 422);
+          }
+          const user = getAuthUser(req);
+          const isVerifiedPurchase = user
+            ? readCollection('orders').some(
+                (o) =>
+                  o.payment_status === 'PAID' &&
+                  (Number(o.user_id) === Number(user.id) || o.phone === user.phone) &&
+                  Array.isArray(o.items) &&
+                  o.items.some((it) => Number(it.product_id) === Number(prod.id))
+              )
+            : false;
           const ratingNum = Math.max(1, Math.min(5, Number(body.rating || 5)));
           const review = insertOne('reviews', {
             product_id: prod.id,
-            author_name: String(body.author_name || 'کاربر نودهی').trim(),
+            user_id: user?.id || null,
+            author_name: authorName,
             rating: ratingNum,
             title: String(body.title || '').trim(),
-            comment: String(body.comment || '').trim(),
+            comment,
             status: 'APPROVED',
-            is_verified_purchase: true,
+            is_verified_purchase: isVerifiedPurchase,
           });
-          // Update product rating_cache and reviews_count_cache dynamically
-          const allReviews = readCollection('reviews').filter((r) => Number(r.product_id) === Number(prod.id));
+          // Recompute product rating_cache and reviews_count_cache from approved reviews only
+          const allReviews = readCollection('reviews').filter(
+            (r) => Number(r.product_id) === Number(prod.id) && r.status === 'APPROVED'
+          );
           const avgRating =
             allReviews.length > 0
-              ? Number((allReviews.reduce((s, r) => s + Number(r.rating || 5), 0) / allReviews.length).toFixed(1))
-              : 5.0;
+              ? Number((allReviews.reduce((s, r) => s + Number(r.rating || 0), 0) / allReviews.length).toFixed(1))
+              : null;
           updateOne(
             'products',
             (p) => Number(p.id) === Number(prod.id),
             {
               rating_cache: avgRating,
-              reviews_count_cache: (Number(prod.reviews_count_cache) || 0) + 1,
+              reviews_count_cache: allReviews.length,
             }
           );
           return sendJson(res, { ok: true, message: 'دیدگاه شما با موفقیت ثبت و منتشر شد.', review });
@@ -645,6 +594,69 @@ export function viteMongoDbApiPlugin() {
         }
 
         if (method === 'POST' && path === '/checkout') {
+          const user = getAuthUser(req);
+          if (!user) {
+            return sendJson(
+              res,
+              { ok: false, error: { code: 'unauthorized', message: 'برای ثبت سفارش ابتدا وارد حساب کاربری خود شوید.' } },
+              401
+            );
+          }
+
+          const activeGateways = readCollection('payment_gateways').filter((g) => {
+            const code = String(g.code || g.name || '').toLowerCase();
+            const driver = String(g.driver || '').toLowerCase();
+            const merchantId = String(g.merchant_id || '').trim();
+            return (
+              g.is_active === true &&
+              driver !== 'offline' &&
+              driver !== 'snappay' &&
+              code !== 'inquiry' &&
+              code !== 'snappay' &&
+              merchantId !== ''
+            );
+          });
+          if (activeGateways.length === 0) {
+            return sendJson(
+              res,
+              {
+                ok: false,
+                error: {
+                  code: 'no_active_gateway',
+                  message: 'در حال حاضر درگاه پرداخت آنلاین فعالی پیکربندی نشده است. لطفاً برای استعلام قیمت و ثبت سفارش به‌صورت تلفنی با فروشگاه تماس بگیرید.',
+                },
+              },
+              422
+            );
+          }
+
+          const requestedMethod = String(body.payment_method || '').trim().toLowerCase();
+          const validGateway = activeGateways.find(
+            (g) => String(g.code || g.name || '').toLowerCase() === requestedMethod
+          );
+          if (!requestedMethod || !validGateway) {
+            return sendJson(
+              res,
+              { ok: false, error: { message: 'روش پرداخت انتخاب‌شده معتبر یا فعال نیست.' } },
+              422
+            );
+          }
+
+          const customerName = String(body.customer_name || '').trim();
+          const phone = normalizePhoneDigits(body.phone || '');
+          const province = String(body.province || '').trim();
+          const city = String(body.city || '').trim();
+          const address = String(body.address || '').trim();
+          if (customerName.length < 2) {
+            return sendJson(res, { ok: false, error: { message: 'نام و نام خانوادگی گیرنده الزامی است.' } }, 422);
+          }
+          if (!/^09\d{9}$/.test(phone)) {
+            return sendJson(res, { ok: false, error: { message: 'شماره موبایل معتبر ۱۱ رقمی الزامی است.' } }, 422);
+          }
+          if (!province || !city || address.length < 5) {
+            return sendJson(res, { ok: false, error: { message: 'استان، شهر و نشانی دقیق پستی الزامی هستند.' } }, 422);
+          }
+
           const items = Array.isArray(body.items) ? body.items : [];
           if (items.length === 0) {
             return sendJson(res, { ok: false, error: { message: 'سبد خرید خالی است.' } }, 422);
@@ -653,64 +665,101 @@ export function viteMongoDbApiPlugin() {
           const prodMap = new Map(catalogProducts.map((p) => [Number(p.id), p]));
 
           let subtotal = 0;
-          const orderItems = items.map((it) => {
+          const orderItems = [];
+          const stockUpdates = [];
+
+          for (const it of items) {
             const pid = Number(it.product_id || it.id || 0);
             const matchedProd = prodMap.get(pid);
-            const price = Number(it.price || matchedProd?.price || 0);
-            const quantity = Math.max(1, Number(it.quantity || 1));
-            const total = price * quantity;
-            subtotal += total;
-
-            // Decrement stock and increment sales_count dynamically
-            if (matchedProd) {
-              updateOne(
-                'products',
-                (p) => Number(p.id) === pid,
-                {
-                  stock: Math.max(0, Number(matchedProd.stock ?? 10) - quantity),
-                  sales_count: Number(matchedProd.sales_count || 0) + quantity,
-                }
+            if (!matchedProd || matchedProd.is_active === false) {
+              return sendJson(res, { ok: false, error: { message: 'یکی از کالاهای سبد خرید یافت نشد یا غیرفعال است.' } }, 422);
+            }
+            const quantity = Math.max(1, Math.floor(Number(it.quantity || 0)));
+            const currentStock = Number(matchedProd.stock ?? 0);
+            if (currentStock < quantity) {
+              return sendJson(
+                res,
+                { ok: false, error: { message: `موجودی کالای «${matchedProd.name}» کافی نیست.` } },
+                422
               );
             }
-
-            return {
-              product_id: pid || it.id,
-              product_name: it.name || matchedProd?.name || 'کالای نودهی',
-              product_slug: it.slug || matchedProd?.slug || '',
-              thumbnail: it.thumbnail || matchedProd?.thumbnail || '/icon.svg',
+            const price = Number(matchedProd.price || 0);
+            if (price <= 0) {
+              return sendJson(
+                res,
+                { ok: false, error: { message: `قیمت کالای «${matchedProd.name}» معتبر نیست.` } },
+                422
+              );
+            }
+            const lineTotal = price * quantity;
+            subtotal += lineTotal;
+            stockUpdates.push({
+              pid,
+              stock: currentStock - quantity,
+              sales_count: Number(matchedProd.sales_count || 0) + quantity,
+            });
+            orderItems.push({
+              product_id: pid,
+              product_name: matchedProd.name,
+              product_slug: matchedProd.slug || '',
+              thumbnail: matchedProd.thumbnail || '',
               price,
               quantity,
-              total,
+              total: lineTotal,
               color: it.color || null,
-            };
-          });
+            });
+          }
+
+          let discount = 0;
+          const couponCode = String(body.coupon_code || '').trim().toUpperCase();
+          if (couponCode) {
+            const coupon = readCollection('coupons').find((c) => c.code === couponCode && c.is_active);
+            if (coupon && (!coupon.min_order_amount || subtotal >= Number(coupon.min_order_amount))) {
+              discount =
+                coupon.type === 'PERCENT'
+                  ? Math.round((subtotal * Number(coupon.value || 0)) / 100)
+                  : Number(coupon.value || 0);
+              if (coupon.max_discount_amount) {
+                discount = Math.min(discount, Number(coupon.max_discount_amount));
+              }
+              discount = Math.min(discount, subtotal);
+            }
+          }
 
           const settingsRows = readCollection('settings');
-          const thresholdRow = settingsRows.find((r) => r.key === 'free_shipping_threshold');
-          const freeThreshold = Number(thresholdRow?.value || 0);
-          const shipping_cost = 0;
-          const discount = Number(body.discount || 0);
+          const smap = {};
+          for (const r of settingsRows) smap[r.key] = r.value;
+          const freeThreshold = Number(smap.free_shipping_threshold || 0);
+          const flatShipping = Number(smap.shipping_cost || 0);
+          const shipping_cost = freeThreshold > 0 && subtotal >= freeThreshold ? 0 : Math.max(0, flatShipping);
           const total = Math.max(0, subtotal - discount + shipping_cost);
-          const order_number = `ORD-1403-${Math.floor(10000 + Math.random() * 90000)}`;
-          const user = getAuthUser(req);
 
+          for (const su of stockUpdates) {
+            updateOne('products', (p) => Number(p.id) === su.pid, {
+              stock: su.stock,
+              sales_count: su.sales_count,
+            });
+          }
+          updateOne('users', (u) => Number(u.id) === Number(user.id), { name: customerName });
+
+          const order_number = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
           const order = insertOne('orders', {
             order_number,
-            user_id: user?.id || null,
-            customer_name: body.customer_name || 'مشتری نودهی',
-            phone: body.phone || '',
-            province: body.province || 'تهران',
-            city: body.city || 'تهران',
-            address: body.address || '',
-            postal_code: body.postal_code || '',
-            notes: body.notes || '',
+            user_id: user.id,
+            customer_name: customerName,
+            phone,
+            province,
+            city,
+            address,
+            postal_code: String(body.postal_code || '').trim(),
+            notes: String(body.notes || '').trim(),
             subtotal,
             discount,
             shipping_cost,
             total,
             status: 'PENDING',
-            payment_status: 'TO_BE_CONFIRMED',
-            payment_method: body.payment_method || 'inquiry',
+            payment_status: 'PENDING',
+            payment_method: requestedMethod,
             items: orderItems,
           });
           return sendJson(res, {
@@ -718,13 +767,22 @@ export function viteMongoDbApiPlugin() {
             order_number,
             total,
             order,
-            payment_url: `/track?order=${encodeURIComponent(order_number)}&phone=${encodeURIComponent(body.phone || '')}`,
+            payment_url: `/track?order=${encodeURIComponent(order_number)}&phone=${encodeURIComponent(phone)}`,
           });
         }
 
         if (method === 'POST' && path === '/orders/track') {
+          const orderNumber = String(body.order_number || '').trim();
+          const phone = normalizePhoneDigits(body.phone || '');
+          if (!orderNumber || !phone) {
+            return sendJson(
+              res,
+              { ok: false, error: { message: 'وارد کردن شماره سفارش و شماره موبایل ثبت‌شده الزامی است.' } },
+              422
+            );
+          }
           const order = readCollection('orders').find(
-            (o) => o.order_number === body.order_number && (!body.phone || o.phone === body.phone)
+            (o) => o.order_number === orderNumber && normalizePhoneDigits(o.phone) === phone
           );
           if (!order) {
             return sendJson(res, { ok: false, error: { message: 'سفارشی با این مشخصات یافت نشد.' } }, 404);
@@ -733,31 +791,73 @@ export function viteMongoDbApiPlugin() {
         }
 
         if (method === 'POST' && path === '/auth/otp/request') {
-          const phone = String(body.phone || '').replace(/[^0-9]/g, '');
+          const phone = normalizePhoneDigits(body.phone || '');
           if (!/^09\d{9}$/.test(phone)) {
             return sendJson(res, { ok: false, error: { message: 'شماره موبایل معتبر نیست.' } }, 422);
           }
+          // TEMPORARY BOOTSTRAP: Fixed OTP code '12345' is kept strictly server-side until a real SMS provider is wired.
+          // Must be replaced with a cryptographically random code and real SMS dispatch once SMS is configured.
+          const otpCode = '12345';
+          const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+          const otps = readCollection('otp_codes').map((o) =>
+            o.phone === phone && !o.used ? { ...o, used: true } : o
+          );
+          writeCollection('otp_codes', otps);
+          insertOne('otp_codes', {
+            phone,
+            code: otpCode,
+            attempts: 0,
+            used: false,
+            expires_at: expiresAt,
+          });
           return sendJson(res, {
             ok: true,
-            devCode: '12345',
-            message: 'کد تأیید ارسال شد (کد آزمایشی: 12345)',
+            expires_in: 300,
+            message: 'درخواست کد تأیید ثبت شد.',
           });
         }
 
         if (method === 'POST' && path === '/auth/otp/verify') {
-          const phone = String(body.phone || '').replace(/[^0-9]/g, '');
-          let user = readCollection('users').find((u) => u.phone === phone);
+          const phone = normalizePhoneDigits(body.phone || '');
+          const code = normalizePhoneDigits(body.code || '');
+          if (!/^09\d{9}$/.test(phone) || code.length !== 5) {
+            return sendJson(res, { ok: false, error: { message: 'شماره موبایل یا کد تأیید نامعتبر است.' } }, 422);
+          }
+          const otps = readCollection('otp_codes');
+          const candidates = otps.filter((o) => o.phone === phone && !o.used);
+          const latest = candidates[candidates.length - 1];
+          if (!latest) {
+            return sendJson(res, { ok: false, error: { message: 'کد تأیید فعالی یافت نشد. مجدداً درخواست دهید.' } }, 422);
+          }
+          if (!latest.expires_at || Date.parse(latest.expires_at) <= Date.now()) {
+            updateOne('otp_codes', (o) => Number(o.id) === Number(latest.id), { used: true });
+            return sendJson(res, { ok: false, error: { message: 'کد تأیید منقضی شده است. مجدداً درخواست دهید.' } }, 422);
+          }
+          const nextAttempts = Number(latest.attempts || 0) + 1;
+          if (nextAttempts > 5) {
+            updateOne('otp_codes', (o) => Number(o.id) === Number(latest.id), { used: true });
+            return sendJson(res, { ok: false, error: { message: 'تعداد تلاش‌های مجاز به پایان رسید. مجدداً کد بگیرید.' } }, 429);
+          }
+          if (String(latest.code) !== code) {
+            updateOne('otp_codes', (o) => Number(o.id) === Number(latest.id), { attempts: nextAttempts });
+            return sendJson(res, { ok: false, error: { message: 'کد تأیید واردشده اشتباه است.' } }, 422);
+          }
+          updateOne('otp_codes', (o) => Number(o.id) === Number(latest.id), { used: true, attempts: nextAttempts });
+
+          let user = readCollection('users').find((u) => normalizePhoneDigits(u.phone) === phone);
           if (!user) {
             const role = phone === '09120000000' ? 'SUPER_ADMIN' : 'USER';
             user = insertOne('users', {
-              name: role === 'SUPER_ADMIN' ? 'مدیر فروشگاه نودهی' : 'کاربر نودهی',
+              name: role === 'SUPER_ADMIN' ? 'مدیر فروشگاه نودهی' : '',
               phone,
               role,
             });
           }
-          const token = `tok_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-          insertOne('auth_sessions', { user_id: user.id, token });
-          return sendJson(res, { ok: true, token, user });
+          const token = `tok_${Date.now()}_${Math.random().toString(36).slice(2)}_${Math.random().toString(36).slice(2)}`;
+          const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+          insertOne('auth_sessions', { user_id: user.id, token, expires_at: expiresAt });
+          const needsProfile = String(user.name || '').trim() === '';
+          return sendJson(res, { ok: true, token, user, needsProfile });
         }
 
         if (method === 'GET' && path === '/auth/session') {
@@ -766,44 +866,80 @@ export function viteMongoDbApiPlugin() {
         }
 
         if (method === 'POST' && path === '/auth/logout') {
+          const token = getBearerToken(req);
+          if (token) {
+            const sessions = readCollection('auth_sessions');
+            writeCollection('auth_sessions', sessions.filter((s) => s.token !== token));
+          }
           return sendJson(res, { ok: true });
+        }
+
+        if (method === 'POST' && path === '/account/profile') {
+          const user = getAuthUser(req);
+          if (!user) {
+            return sendJson(res, { ok: false, error: { code: 'unauthorized', message: 'احراز هویت الزامی است.' } }, 401);
+          }
+          const name = String(body.name || '').trim();
+          if (name.length < 2) {
+            return sendJson(res, { ok: false, error: { message: 'وارد کردن نام و نام خانوادگی (حداقل ۲ کاراکتر) الزامی است.' } }, 422);
+          }
+          const updated = updateOne('users', (u) => Number(u.id) === Number(user.id), { name });
+          return sendJson(res, { ok: true, user: updated, message: 'نام و مشخصات حساب کاربری ذخیره شد.' });
         }
 
         if (path === '/account/addresses') {
           const user = getAuthUser(req);
+          if (!user) {
+            return sendJson(res, { ok: false, error: { code: 'unauthorized', message: 'احراز هویت الزامی است.' } }, 401);
+          }
           if (method === 'GET') {
-            const addresses = user
-              ? readCollection('addresses').filter((a) => Number(a.user_id) === Number(user.id))
-              : readCollection('addresses');
+            const addresses = readCollection('addresses').filter((a) => Number(a.user_id) === Number(user.id));
             return sendJson(res, { ok: true, addresses });
           }
           if (method === 'POST') {
+            const province = String(body.province || '').trim();
+            const city = String(body.city || '').trim();
+            const addressText = String(body.address || '').trim();
+            if (!province || !city || addressText.length < 5) {
+              return sendJson(res, { ok: false, error: { message: 'استان، شهر و نشانی دقیق پستی الزامی هستند.' } }, 422);
+            }
             const address = insertOne('addresses', {
-              user_id: user?.id || 1,
-              title: body.title || 'منزل',
-              recipient_name: body.recipient_name || user?.name || 'کاربر',
-              phone: body.phone || user?.phone || '',
-              province: body.province || 'تهران',
-              city: body.city || 'تهران',
-              address: body.address || '',
-              postal_code: body.postal_code || '',
+              user_id: user.id,
+              title: String(body.title || 'منزل').trim(),
+              recipient_name: String(body.recipient_name || user.name || '').trim(),
+              phone: normalizePhoneDigits(body.phone || user.phone || ''),
+              province,
+              city,
+              address: addressText,
+              postal_code: String(body.postal_code || '').trim(),
             });
             return sendJson(res, { ok: true, address });
           }
         }
 
         if (method === 'DELETE' && path.startsWith('/account/addresses/')) {
+          const user = getAuthUser(req);
+          if (!user) {
+            return sendJson(res, { ok: false, error: { code: 'unauthorized', message: 'احراز هویت الزامی است.' } }, 401);
+          }
           const id = Number(path.split('/').pop());
-          const nextList = readCollection('addresses').filter((a) => Number(a.id) !== id);
-          writeCollection('addresses', nextList);
+          const all = readCollection('addresses');
+          const target = all.find((a) => Number(a.id) === id);
+          if (!target || Number(target.user_id) !== Number(user.id)) {
+            return sendJson(res, { ok: false, error: { message: 'آدرس یافت نشد.' } }, 404);
+          }
+          writeCollection('addresses', all.filter((a) => Number(a.id) !== id));
           return sendJson(res, { ok: true });
         }
 
         if (method === 'GET' && path === '/account/orders') {
           const user = getAuthUser(req);
-          const orders = user
-            ? readCollection('orders').filter((o) => o.phone === user.phone)
-            : readCollection('orders');
+          if (!user) {
+            return sendJson(res, { ok: false, error: { code: 'unauthorized', message: 'احراز هویت الزامی است.' } }, 401);
+          }
+          const orders = readCollection('orders').filter(
+            (o) => Number(o.user_id) === Number(user.id) || normalizePhoneDigits(o.phone) === normalizePhoneDigits(user.phone)
+          );
           return sendJson(res, { ok: true, orders: orders.reverse(), pagination: { total: orders.length } });
         }
 
@@ -854,15 +990,6 @@ export function viteMongoDbApiPlugin() {
           return sendJson(res, { ok: true, page });
         }
 
-        if (method === 'GET' && path === '/loyalty') {
-          return sendJson(res, {
-            ok: true,
-            tiers: readCollection('loyalty_tiers'),
-            installments: readCollection('loyalty_installments'),
-            steps: readCollection('loyalty_steps'),
-          });
-        }
-
         if (method === 'POST' && path === '/contact') {
           const name = String(body.name || '').trim();
           const phone = String(body.phone || '').replace(/[^0-9]/g, '');
@@ -902,7 +1029,14 @@ export function viteMongoDbApiPlugin() {
           return sendJson(res, { ok: true, message: 'درخواست اطلاع‌رسانی ثبت شد.', alert });
         }
 
-        // Admin Endpoints
+        // Admin Endpoints — gate ALL /admin and /admin/* routes with ADMIN/SUPER_ADMIN auth
+        if (path === '/admin' || path.startsWith('/admin/')) {
+          const adminUser = getAuthUser(req);
+          if (!adminUser || !['ADMIN', 'SUPER_ADMIN'].includes(String(adminUser.role || ''))) {
+            return sendJson(res, { ok: false, error: { code: 'unauthorized', message: 'Unauthorized' } }, 401);
+          }
+        }
+
         if (method === 'GET' && path === '/admin/dashboard') {
           const orders = readCollection('orders');
           const products = readCollection('products');
@@ -1204,21 +1338,7 @@ export function viteMongoDbApiPlugin() {
 
         // Admin Users & Role Management CRUD
         if (method === 'GET' && path === '/admin/users') {
-          let users = readCollection('users');
-          if (users.length <= 1) {
-            const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
-            const extraUsers = [
-              { name: 'سارا محمدی (مدیر فروش)', phone: '09121112233', email: 'sales@nodehi.ir', role: 'ADMIN', phone_verified_at: now },
-              { name: 'امیرحسین کریمی (پشتیبانی و لجستیک)', phone: '09123334455', email: 'support@nodehi.ir', role: 'SUPPORT', phone_verified_at: now },
-              { name: 'مریم احمدی (مشتری وفادار)', phone: '09351234567', email: 'maryam@example.com', role: 'USER', phone_verified_at: now },
-            ];
-            for (const eu of extraUsers) {
-              if (!users.some((u) => u.phone === eu.phone)) {
-                insertOne('users', eu);
-              }
-            }
-            users = readCollection('users');
-          }
+          const users = readCollection('users');
           const orders = readCollection('orders');
           const enrichedUsers = users.map((u) => ({
             ...u,
@@ -1288,7 +1408,7 @@ export function viteMongoDbApiPlugin() {
           }
           const normalized = gateways.map((g) => ({
             ...g,
-            code: g.code || g.name || 'zarinpal',
+            code: g.code || g.name || '',
           }));
           const settingsRows = readCollection('settings');
           const smap = {};
@@ -1297,14 +1417,14 @@ export function viteMongoDbApiPlugin() {
             ok: true,
             gateways: normalized,
             snappayConfig: {
-              base_url: smap.snappay_base_url || 'https://api.snapppay.ir',
-              client_id: smap.snappay_client_id || 'nodehi_snappay_client',
-              client_secret: smap.snappay_client_secret || 'snapp_sec_98a76b54c321',
-              username: smap.snappay_username || 'nodehi_merchant',
-              password: smap.snappay_password || '••••••••••••',
-              min_amount: Number(smap.snappay_min_amount || 1000000),
-              max_amount: Number(smap.snappay_max_amount || 100000000),
-              installments_count: Number(smap.snappay_installments_count || 4),
+              base_url: smap.snappay_base_url || '',
+              client_id: smap.snappay_client_id || '',
+              client_secret: '',
+              username: smap.snappay_username || '',
+              password: '',
+              min_amount: Number(smap.snappay_min_amount || 0),
+              max_amount: Number(smap.snappay_max_amount || 0),
+              installments_count: Number(smap.snappay_installments_count || 0),
               sandbox: smap.snappay_sandbox === 'true',
             },
           });
@@ -1323,37 +1443,17 @@ export function viteMongoDbApiPlugin() {
         }
 
         if (method === 'POST' && path === '/admin/integrations/snappay/test') {
-          const amountToman = Number(body.amount_toman || 40000000);
-          const amountRial = amountToman * 10;
-          const upfront = Math.floor(amountToman / 4);
-          const paymentToken = `SNP-TOK-${Date.now().toString(36).toUpperCase()}`;
-          return sendJson(res, {
-            ok: true,
-            message: 'اتصال OAuth2، استعلام واجد شرایط بودن (eligible) و صدور توکن اسنپ‌پی با موفقیت تست شد.',
-            trace: {
-              step1_oauth: {
-                endpoint: 'POST /api/online/v1/oauth/token',
-                grant_type: 'password',
-                scope: 'online-merchant',
-                status: '200 OK (Bearer JWT Issued)',
-              },
-              step2_eligibility: {
-                endpoint: `GET /api/online/offer/v1/eligible?amount=${amountRial}`,
-                eligible: true,
-                title_message: 'پرداخت در ۴ قسط بدون کارمزد با اسنپ‌پی',
-                description: `قسط اول در لحظه خرید (${upfront.toLocaleString('fa-IR')} تومان) و ۳ قسط ماهانه`,
-              },
-              step3_token: {
-                endpoint: 'POST /api/online/payment/v1/token',
-                paymentToken,
-                paymentPageUrl: `https://payment.snapppay.ir/checkout?token=${paymentToken}`,
-              },
-              step4_verify_settle: {
-                verifyEndpoint: 'POST /api/online/payment/v1/verify',
-                settleEndpoint: 'POST /api/online/payment/v1/settle',
+          return sendJson(
+            res,
+            {
+              ok: false,
+              error: {
+                code: 'not_configured',
+                message: 'سرویس اسنپ‌پی در حال حاضر به درگاه واقعی متصل نیست و تست اتصال در دسترس نمی‌باشد.',
               },
             },
-          });
+            501
+          );
         }
 
         // Admin SMS Gateway Settings & Test Dispatcher

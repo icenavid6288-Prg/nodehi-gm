@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { CheckCircle2, CreditCard, MapPin, ShieldCheck, ArrowRight } from 'lucide-react';
+import { CheckCircle2, CreditCard, MapPin, ShieldCheck, ArrowRight, PhoneCall } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
@@ -8,52 +8,63 @@ import { formatPrice } from '../lib/format';
 import { SeoHead } from '../components/SeoHead';
 
 export const Checkout: React.FC = () => {
-  const { cart, subtotal, shippingCost, discount, couponCode, total, clearCart } = useCart();
-  const { user } = useAuth();
+  const { cart, subtotal, discount, couponCode, total, clearCart } = useCart();
+  const { user, refreshSession } = useAuth();
   const navigate = useNavigate();
 
   const [customerName, setCustomerName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
-  const [province, setProvince] = useState('تهران');
-  const [city, setCity] = useState('تهران');
+  const [province, setProvince] = useState('');
+  const [city, setCity] = useState('');
   const [address, setAddress] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [notes, setNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('inquiry');
+  const [paymentMethod, setPaymentMethod] = useState('');
 
   const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
-  const [gateways, setGateways] = useState<any[]>([
-    {
-      code: 'inquiry',
-      title: 'هماهنگی و استعلام پرداخت پیش از ثبت نهایی',
-      description: 'روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود',
-    },
-  ]);
+  const [gateways, setGateways] = useState<any[]>([]);
+  const [gatewaysLoaded, setGatewaysLoaded] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<any | null>(null);
 
+  const hasActiveGateway = gateways.length > 0;
+
   useEffect(() => {
     api
       .getPaymentMethods()
       .then((res) => {
-        if (res.ok && Array.isArray(res.gateways) && res.gateways.length > 0) {
-          const normalized = res.gateways
-            .filter((g: any) => g.is_active !== false && !String(g.title || '').includes('اقساط'))
-            .map((g: any) => ({
-              code: g.code || 'inquiry',
-              title: g.title || 'هماهنگی و استعلام پرداخت پیش از ثبت نهایی',
-              description:
-                g.description || 'روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود',
-            }));
-          if (normalized.length > 0) {
-            setGateways(normalized);
-            setPaymentMethod(normalized[0].code);
-          }
-        }
+        const raw = Array.isArray(res.gateways) ? res.gateways : Array.isArray(res.methods) ? res.methods : [];
+        const active = raw
+          .filter((g: any) => {
+            const code = String(g.code || g.name || '').toLowerCase();
+            const driver = String(g.driver || '').toLowerCase();
+            const merchantId = String(g.merchant_id || '').trim();
+            return (
+              g.is_active === true &&
+              driver !== 'offline' &&
+              driver !== 'snappay' &&
+              code !== 'inquiry' &&
+              code !== 'snappay' &&
+              merchantId !== ''
+            );
+          })
+          .map((g: any) => ({
+            code: String(g.code || g.name || ''),
+            title: String(g.title || g.code || 'درگاه پرداخت آنلاین'),
+            description: String(g.description || 'پرداخت امن آنلاین با کارت‌های عضو شتاب'),
+          }));
+        setGateways(active);
+        setPaymentMethod(active.length > 0 ? active[0].code : '');
       })
-      .catch(() => {});
+      .catch(() => {
+        setGateways([]);
+        setPaymentMethod('');
+      })
+      .finally(() => {
+        setGatewaysLoaded(true);
+      });
 
     if (user) {
       setCustomerName((prev) => prev || user.name || '');
@@ -67,8 +78,8 @@ export const Checkout: React.FC = () => {
               const first = res.addresses[0];
               setCustomerName(first.recipient_name || user.name || '');
               setPhone(first.phone || user.phone || '');
-              setProvince(first.province || 'تهران');
-              setCity(first.city || 'تهران');
+              setProvince(first.province || '');
+              setCity(first.city || '');
               setAddress(first.address || '');
               setPostalCode(first.postal_code || '');
             }
@@ -101,9 +112,9 @@ export const Checkout: React.FC = () => {
           <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-10 h-10" />
           </div>
-          <h1 className="text-2xl font-black text-slate-900">سفارش شما با موفقیت ثبت اولیه شد!</h1>
+          <h1 className="text-2xl font-black text-slate-900">سفارش شما با وضعیت در انتظار پرداخت ثبت شد</h1>
           <p className="text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
-            روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود. همکاران ما برای تایید مشخصات کالا، وضعیت گارانتی و نهایی‌سازی روش پرداخت و شرایط ارسال با شما تماس خواهند گرفت.
+            پرداخت هنوز تأیید نشده است. تا پیش از دریافت تأییدیه رسمی درگاه پرداخت، سفارش شما در وضعیت در انتظار پرداخت باقی می‌ماند.
           </p>
           <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-2 text-xs">
             <div className="flex justify-between">
@@ -114,10 +125,10 @@ export const Checkout: React.FC = () => {
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">وضعیت پرداخت:</span>
-              <span className="font-bold text-amber-700">در انتظار استعلام و تایید</span>
+              <span className="font-bold text-amber-700">در انتظار پرداخت</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">مبلغ کل کالاها:</span>
+              <span className="text-slate-500">مبلغ کل سفارش:</span>
               <span className="font-bold text-slate-800 tabular-nums">
                 {formatPrice(completedOrder.total || total)} تومان
               </span>
@@ -145,27 +156,29 @@ export const Checkout: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      setError('برای ثبت سفارش ابتدا وارد حساب کاربری خود شوید.');
+      return;
+    }
+    if (!hasActiveGateway || !paymentMethod) {
+      setError('در حال حاضر درگاه پرداخت آنلاین فعالی پیکربندی نشده است؛ لطفاً برای استعلام و خرید به‌صورت تلفنی تماس بگیرید.');
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
       const payload = {
-        customer_name: customerName,
-        phone,
-        province,
-        city,
-        address,
-        postal_code: postalCode,
+        customer_name: customerName.trim(),
+        phone: phone.trim(),
+        province: province.trim(),
+        city: city.trim(),
+        address: address.trim(),
+        postal_code: postalCode.trim(),
         payment_method: paymentMethod,
         coupon_code: couponCode || undefined,
-        discount,
-        notes,
+        notes: notes.trim(),
         items: cart.map((item) => ({
           product_id: Number(item.id),
-          id: Number(item.id),
-          name: item.name,
-          slug: item.slug,
-          price: Number(item.price),
-          thumbnail: item.thumbnail,
           quantity: item.quantity,
           color: item.color,
         })),
@@ -174,6 +187,9 @@ export const Checkout: React.FC = () => {
       if (res.ok) {
         setCompletedOrder(res);
         clearCart();
+        void refreshSession();
+      } else {
+        setError(res.error?.message || 'خطا در ثبت سفارش');
       }
     } catch (err: any) {
       setError(err.message || 'خطا در ثبت سفارش');
@@ -202,6 +218,20 @@ export const Checkout: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-6">
+          {!user && (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-bold text-amber-900">
+                برای ثبت سفارش، ابتدا وارد حساب کاربری خود شوید.
+              </p>
+              <Link
+                to="/login"
+                className="bg-primary text-white text-xs font-bold px-4 py-2 rounded-xl"
+              >
+                ورود / ثبت‌نام
+              </Link>
+            </div>
+          )}
+
           {/* Shipping Info */}
           <div className="bg-white rounded-3xl border border-slate-200/80 p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
@@ -219,8 +249,8 @@ export const Checkout: React.FC = () => {
                       onClick={() => {
                         setCustomerName(addr.recipient_name || customerName);
                         setPhone(addr.phone || phone);
-                        setProvince(addr.province || 'تهران');
-                        setCity(addr.city || 'تهران');
+                        setProvince(addr.province || '');
+                        setCity(addr.city || '');
                         setAddress(addr.address || '');
                         setPostalCode(addr.postal_code || '');
                       }}
@@ -322,22 +352,51 @@ export const Checkout: React.FC = () => {
           </div>
 
           {/* Payment Method */}
-          {/* Payment Method */}
           <div className="bg-white rounded-3xl border border-slate-200/80 p-6 space-y-4">
             <h2 className="font-black text-base text-slate-800 flex items-center gap-2 pb-3 border-b border-slate-100">
               <CreditCard className="w-5 h-5 text-secondary" />
               <span>روش پرداخت</span>
             </h2>
 
-            <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
-                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>روش پرداخت هنوز نهایی نشده است و پیش از ثبت نهایی سفارش تأیید می‌شود</span>
+            {!gatewaysLoaded ? (
+              <p className="text-xs text-slate-500">در حال بررسی درگاه‌های پرداخت فعال...</p>
+            ) : !hasActiveGateway ? (
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
+                  <PhoneCall className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>درگاه پرداخت آنلاین در حال حاضر فعال نیست — ثبت سفارش فقط از طریق استعلام تلفنی</span>
+                </div>
+                <p className="text-xs text-amber-800 leading-relaxed">
+                  در حال حاضر هیچ درگاه پرداخت آنلاین معتبری پیکربندی نشده است و امکان تکمیل خرید یا پرداخت اینترنتی وجود ندارد. برای استعلام قیمت، موجودی و هماهنگی تلفنی با فروشگاه تماس بگیرید.
+                </p>
               </div>
-              <p className="text-xs text-amber-800 leading-relaxed">
-                پس از ثبت اولیه سفارش، جهت تایید مشخصات کالا، قیمت روز و نهایی‌سازی شیوه پرداخت و شرایط ارسال، با شماره تماس شما هماهنگی انجام خواهد شد.
-              </p>
-            </div>
+            ) : (
+              <div className="space-y-3">
+                {gateways.map((gw) => (
+                  <label
+                    key={gw.code}
+                    className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-colors ${
+                      paymentMethod === gw.code
+                        ? 'border-primary bg-primary/5'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value={gw.code}
+                      checked={paymentMethod === gw.code}
+                      onChange={() => setPaymentMethod(gw.code)}
+                      className="mt-1"
+                    />
+                    <div className="space-y-0.5">
+                      <div className="text-sm font-bold text-slate-900">{gw.title}</div>
+                      <div className="text-xs text-slate-500">{gw.description}</div>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -374,7 +433,7 @@ export const Checkout: React.FC = () => {
               )}
               <div className="flex justify-between text-slate-600">
                 <span>هزینه ارسال</span>
-                <span className="font-bold text-xs text-slate-700">اعلام پیش از نهایی‌سازی</span>
+                <span className="font-bold text-xs text-slate-700">محاسبه در سرور</span>
               </div>
               <div className="flex justify-between text-sm font-black text-slate-900 pt-3 border-t border-slate-100">
                 <span>مبلغ کالاها</span>
@@ -390,15 +449,23 @@ export const Checkout: React.FC = () => {
 
             <button
               type="submit"
-              disabled={submitting}
-              className="w-full bg-accent hover:bg-accent-dark text-white font-black py-3.5 rounded-xl text-sm shadow-md transition-all"
+              disabled={submitting || !gatewaysLoaded || !hasActiveGateway || !user}
+              className="w-full bg-accent hover:bg-accent-dark disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-black py-3.5 rounded-xl text-sm shadow-md transition-all"
             >
-              {submitting ? 'در حال ثبت اولیه سفارش...' : 'ثبت اولیه سفارش و هماهنگی'}
+              {!gatewaysLoaded
+                ? 'در حال بررسی درگاه پرداخت...'
+                : !hasActiveGateway
+                ? 'ثبت سفارش آنلاین غیرفعال است (استعلام تلفنی)'
+                : !user
+                ? 'ابتدا وارد حساب کاربری شوید'
+                : submitting
+                ? 'در حال ثبت سفارش...'
+                : 'ثبت سفارش (در انتظار پرداخت)'}
             </button>
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 pt-1">
               <ShieldCheck className="w-4 h-4 text-secondary" />
-              <span>ثبت اولیه بدون کسر وجه بانکی انجام می‌شود</span>
+              <span>سفارش تنها پس از تأیید درگاه پرداخت وضعیت پرداخت‌شده می‌گیرد</span>
             </div>
           </div>
         </div>

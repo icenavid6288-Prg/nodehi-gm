@@ -15,7 +15,10 @@ export const Track: React.FC = () => {
 
   const handleTrack = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!orderNumber.trim()) return;
+    if (!orderNumber.trim() || !phone.trim()) {
+      setError('وارد کردن شماره سفارش و شماره موبایل ثبت‌شده الزامی است.');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -30,7 +33,7 @@ export const Track: React.FC = () => {
   };
 
   useEffect(() => {
-    if (searchParams.get('order')) {
+    if (searchParams.get('order') && searchParams.get('phone')) {
       handleTrack();
     }
   }, []);
@@ -71,8 +74,9 @@ export const Track: React.FC = () => {
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="شماره موبایل (اختیاری)"
+            placeholder="شماره موبایل ثبت‌شده *"
             className="sm:col-span-4 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs tabular-nums"
+            required
           />
           <button
             type="submit"

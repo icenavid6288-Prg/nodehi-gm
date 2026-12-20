@@ -902,6 +902,10 @@ class Kernel
             }
 
             if ($method === 'GET' && $path === '/admin/products') {
+        $user = $this->getAuthenticatedUser();
+        if (!$user || !in_array($user['role'] ?? '', ['ADMIN', 'SUPER_ADMIN'], true)) {
+            $this->json(['ok' => false, 'error' => ['message' => 'لطفاً وارد حساب شوید']], 401);
+        }
                 $products = $this->enrichProducts($this->store->readCollection('products'));
                 $this->json(['ok' => true, 'products' => $products]);
             }

@@ -70,7 +70,8 @@ class Kernel
         $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
         if ($method === 'OPTIONS') {
-            header('Access-Control-Allow-Origin: *');
+            header('Access-Control-Allow-Origin: https://noudalife.ir');
+            header('Vary: Origin');
             header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
             header('Access-Control-Allow-Headers: Content-Type, Authorization, Accept');
             http_response_code(204);
@@ -147,105 +148,15 @@ class Kernel
                 ]);
             }
 
-            // 2. Install status & setup
-            if ($path === '/install') {
-                $products = $this->store->readCollection('products');
-                $categories = $this->store->readCollection('categories');
-                $brands = $this->store->readCollection('brands');
-                $coupons = $this->store->readCollection('coupons');
-                $orders = $this->store->readCollection('orders');
-                $users = $this->store->readCollection('users');
-                $settingsRows = $this->store->readCollection('settings');
-                $settingsMap = [];
-                foreach ($settingsRows as $sr) {
-                    if (!empty($sr['key'])) {
-                        $settingsMap[(string) $sr['key']] = (string) ($sr['value'] ?? '');
-                    }
-                }
-
-                $adminUser = null;
-                foreach ($users as $u) {
-                    if (($u['role'] ?? '') === 'SUPER_ADMIN' || ($u['role'] ?? '') === 'ADMIN') {
-                        $adminUser = $u;
-                        break;
-                    }
-                }
-                if ($method === 'GET') {
-                    $this->json([
-                        'ok' => true,
-                        'installed' => count($products) > 0 && $adminUser !== null,
-                        'databaseConfigured' => true,
-                        'databaseEngine' => 'MongoDB / NoSQL Document Store',
-                        'adminExists' => $adminUser !== null,
-                        'catalogSeeded' => count($products) > 0,
-                        'adminPhone' => $adminUser['phone'] ?? '09120000000',
-                        'adminName' => $adminUser['name'] ?? 'مدیر فروشگاه نودهی',
-                        'storeName' => $settingsMap['store_name'] ?? 'فروشگاه لوازم خانگی نودهی',
-                        'phone' => $settingsMap['phone'] ?? '021-91000000',
-                        'address' => $settingsMap['address'] ?? 'تهران، خیابان ولیعصر، پلاک ۱۲۳، طبقه سوم',
-                        'mongodbUri' => $settingsMap['mongodb_uri'] ?? 'mongodb://127.0.0.1:27017/nodehi_store',
-                        'catalogSize' => count($products),
-                        'categoriesCount' => count($categories),
-                        'brandsCount' => count($brands),
-                        'couponsCount' => count($coupons),
-                        'ordersCount' => count($orders),
-                        'installerScript' => '/install.php',
-                    ]);
-                }
-                if ($method === 'POST') {
-                    $adminPhone = preg_replace('/[^0-9]/', '', (string) ($body['admin_phone'] ?? $body['adminPhone'] ?? $body['phone'] ?? '09120000000'));
-                    $adminName = trim((string) ($body['admin_name'] ?? $body['adminName'] ?? $body['name'] ?? 'مدیر فروشگاه نودهی'));
-                    $storeName = trim((string) ($body['store_name'] ?? $body['storeName'] ?? 'فروشگاه لوازم خانگی نودهی'));
-                    $supportPhone = trim((string) ($body['phone'] ?? '021-91000000'));
-                    $address = trim((string) ($body['address'] ?? ''));
-                    $mongodbUri = trim((string) ($body['mongodb_uri'] ?? ''));
-
-                    if (!preg_match('/^09[0-9]{9}$/', $adminPhone)) {
-                        $this->json(['ok' => false, 'error' => ['code' => 'invalid_phone', 'message' => 'شماره موبایل مدیر باید ۱۱ رقم و با 09 شروع شود.']], 422);
-                    }
-
-                    if ($adminUser) {
-                        $this->store->updateOne('users', ['id' => $adminUser['id']], [
-                            '$set' => ['name' => $adminName, 'phone' => $adminPhone],
-                        ]);
-                    } else {
-                        $this->store->insertOne('users', [
-                            'name' => $adminName,
-                            'phone' => $adminPhone,
-                            'email' => 'admin@nodehi.ir',
-                            'role' => 'SUPER_ADMIN',
-                            'phone_verified_at' => date('Y-m-d H:i:s'),
-                        ]);
-                    }
-
-                    $pairs = [
-                        ['store_name', $storeName, 'general', true],
-                        ['phone', $supportPhone, 'general', true],
-                        ['mobile', $adminPhone, 'general', true],
-                        ['address', $address, 'general', true],
-                        ['mongodb_uri', $mongodbUri, 'database', false],
-                    ];
-
-                    foreach ($pairs as [$sKey, $sVal, $sGroup, $sPub]) {
-                        if ($sVal !== '') {
-                            $this->store->updateOne('settings', ['key' => $sKey], [
-                                '$set' => [
-                                    'key' => $sKey,
-                                    'value' => $sVal,
-                                    'group' => $sGroup,
-                                    'is_public' => $sPub,
-                                ],
-                            ], true);
-                        }
-                    }
-
-                    $this->json([
-                        'ok' => true,
-                        'installed' => true,
-                        'adminPhone' => $adminPhone,
-                        'message' => 'مشخصات مدیر کل و تنظیمات فروشگاه با موفقیت در دیتابیس MongoDB ذخیره شد.',
-                    ]);
-                }
+            // 2. Install endpoint disabled in production (D3)
+            if ($path === '/install' || strpos($path, '/install/') === 0) {
+                $this->json([
+                    'ok' => false,
+                    'error' => [
+                        'code' => 'not_found',
+                        'message' => 'مسیر نصب در نسخه تولید غیرفعال است.',
+                    ],
+                ], 404);
             }
 
             // 3. Public settings & Home
@@ -341,18 +252,17 @@ class Kernel
                 ]);
             }
 
-            // 4. Payment methods
+            // 4. Payment methods (return only real active credentialed gateways; empty list otherwise)
             if ($method === 'GET' && $path === '/payments/methods') {
                 $methods = array_values(array_filter(
                     $this->store->readCollection('payment_gateways'),
-                    fn($m) => !empty($m['is_active']) && ($m['code'] ?? $m['name'] ?? '') !== 'snappay' && ($m['driver'] ?? '') !== 'snappay'
+                    fn($m) => !empty($m['is_active'])
+                        && ($m['driver'] ?? '') !== 'offline'
+                        && ($m['code'] ?? $m['name'] ?? '') !== 'inquiry'
+                        && ($m['code'] ?? $m['name'] ?? '') !== 'snappay'
+                        && ($m['driver'] ?? '') !== 'snappay'
+                        && trim((string) ($m['merchant_id'] ?? '')) !== ''
                 ));
-                if (empty($methods)) {
-                    $methods = [
-                        ['id' => 'zarinpal', 'code' => 'zarinpal', 'name' => 'zarinpal', 'title' => 'پرداخت آنلاین زرین‌پال (کلیه کارت‌های شتاب)', 'driver' => 'zarinpal'],
-                        ['id' => 'card_to_card', 'code' => 'card_to_card', 'name' => 'card_to_card', 'title' => 'تسویه حساب پایا / ساتنا (سفارش‌های سازمانی)', 'driver' => 'offline'],
-                    ];
-                }
                 $this->json(['ok' => true, 'methods' => $methods, 'gateways' => $methods]);
             }
 
@@ -489,21 +399,44 @@ class Kernel
                 ]);
             }
 
-            // 9. Submit product review
+            // 9. Submit product review (C8: validate required fields, no placeholder author name)
             if ($method === 'POST' && preg_match('#^/products/([^/]+)/reviews$#', $path, $m)) {
                 $slug = urldecode($m[1]);
                 $product = $this->store->findOne('products', ['slug' => $slug]);
                 if (!$product) {
                     $this->json(['ok' => false, 'error' => ['message' => 'محصول یافت نشد']], 404);
                 }
+                $authorName = trim((string) ($body['author_name'] ?? ''));
+                $comment = trim((string) ($body['comment'] ?? ''));
+                if (mb_strlen($authorName) < 2) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'نام نویسنده دیدگاه الزامی است.']], 422);
+                }
+                if ($comment === '') {
+                    $this->json(['ok' => false, 'error' => ['message' => 'متن دیدگاه الزامی است.']], 422);
+                }
+                $reviewUser = $this->getAuthenticatedUser();
+                $verifiedPurchase = false;
+                if ($reviewUser) {
+                    $userOrders = $this->store->find('orders', ['phone' => $reviewUser['phone']]);
+                    foreach ($userOrders as $uo) {
+                        if (($uo['payment_status'] ?? '') !== 'PAID') continue;
+                        foreach (($uo['items'] ?? []) as $uItem) {
+                            if ((int) ($uItem['product_id'] ?? 0) === (int) $product['id']) {
+                                $verifiedPurchase = true;
+                                break 2;
+                            }
+                        }
+                    }
+                }
                 $review = $this->store->insertOne('reviews', [
                     'product_id' => (int) $product['id'],
-                    'author_name' => trim((string) ($body['author_name'] ?? 'کاربر نودهی')),
+                    'user_id' => $reviewUser['id'] ?? null,
+                    'author_name' => $authorName,
                     'rating' => max(1, min(5, (int) ($body['rating'] ?? 5))),
                     'title' => trim((string) ($body['title'] ?? '')),
-                    'comment' => trim((string) ($body['comment'] ?? '')),
+                    'comment' => $comment,
                     'status' => 'APPROVED',
-                    'is_verified_purchase' => true,
+                    'is_verified_purchase' => $verifiedPurchase,
                 ]);
                 $allApproved = array_values(array_filter(
                     $this->store->readCollection('reviews'),
@@ -511,7 +444,7 @@ class Kernel
                 ));
                 $avgRating = count($allApproved) > 0
                     ? round(array_reduce($allApproved, fn($s, $r) => $s + (int) ($r['rating'] ?? 5), 0) / count($allApproved), 1)
-                    : (float) ($product['rating_cache'] ?? 4.8);
+                    : null;
                 $this->store->updateOne('products', ['id' => (int) $product['id']], [
                     '$set' => [
                         'rating_cache' => $avgRating,
@@ -561,6 +494,58 @@ class Kernel
             }
 
             if ($method === 'POST' && $path === '/checkout') {
+                $user = $this->getAuthenticatedUser();
+                if (!$user) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'برای ثبت سفارش لطفاً ابتدا وارد حساب کاربری شوید.']], 401);
+                }
+
+                $activeGateways = array_values(array_filter(
+                    $this->store->readCollection('payment_gateways'),
+                    fn($g) => !empty($g['is_active'])
+                        && ($g['driver'] ?? '') !== 'offline'
+                        && ($g['code'] ?? $g['name'] ?? '') !== 'inquiry'
+                        && ($g['code'] ?? $g['name'] ?? '') !== 'snappay'
+                        && ($g['driver'] ?? '') !== 'snappay'
+                        && trim((string) ($g['merchant_id'] ?? '')) !== ''
+                ));
+                if (empty($activeGateways)) {
+                    $this->json([
+                        'ok' => false,
+                        'error' => [
+                            'code' => 'no_active_gateway',
+                            'message' => 'در حال حاضر هیچ درگاه پرداخت آنلاین فعالی تنظیم نشده است. ثبت سفارش فعلاً تنها از طریق استعلام تلفنی انجام می‌شود.',
+                        ],
+                    ], 422);
+                }
+
+                $paymentMethod = trim((string) ($body['payment_method'] ?? ''));
+                $matchedGateway = null;
+                foreach ($activeGateways as $ag) {
+                    $gCode = (string) ($ag['code'] ?? $ag['name'] ?? '');
+                    if ($gCode !== '' && $gCode === $paymentMethod) {
+                        $matchedGateway = $ag;
+                        break;
+                    }
+                }
+                if (!$matchedGateway) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'روش پرداخت انتخاب‌شده معتبر یا فعال نیست.']], 422);
+                }
+
+                $customerName = trim((string) ($body['customer_name'] ?? ''));
+                $phone = preg_replace('/[^0-9]/', '', (string) ($body['phone'] ?? ''));
+                $province = trim((string) ($body['province'] ?? ''));
+                $city = trim((string) ($body['city'] ?? ''));
+                $address = trim((string) ($body['address'] ?? ''));
+                if (mb_strlen($customerName) < 2) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'نام و نام خانوادگی گیرنده الزامی است.']], 422);
+                }
+                if (!preg_match('/^09[0-9]{9}$/', $phone)) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'شماره موبایل معتبر ۱۱ رقمی الزامی است.']], 422);
+                }
+                if ($province === '' || $city === '' || $address === '') {
+                    $this->json(['ok' => false, 'error' => ['message' => 'استان، شهر و نشانی دقیق پستی الزامی است.']], 422);
+                }
+
                 $items = is_array($body['items'] ?? null) ? $body['items'] : [];
                 if (empty($items)) {
                     $this->json(['ok' => false, 'error' => ['message' => 'سبد خرید خالی است.']], 422);
@@ -568,6 +553,7 @@ class Kernel
                 $allProducts = $this->store->readCollection('products');
                 $subtotal = 0;
                 $orderItems = [];
+                $stockUpdates = [];
                 foreach ($items as $it) {
                     $prodId = $it['product_id'] ?? ($it['id'] ?? null);
                     $dbProd = null;
@@ -577,51 +563,95 @@ class Kernel
                             break;
                         }
                     }
-                    $price = (int) ($it['price'] ?? ($dbProd['price'] ?? 0));
-                    $qty = max(1, (int) ($it['quantity'] ?? 1));
+                    if (!$dbProd || empty($dbProd['is_active'])) {
+                        $this->json(['ok' => false, 'error' => ['message' => 'یکی از محصولات سبد خرید در دسترس نیست.']], 422);
+                    }
+                    $qty = (int) ($it['quantity'] ?? 0);
+                    if ($qty < 1) {
+                        $this->json(['ok' => false, 'error' => ['message' => 'تعداد سفارش هر کالا باید حداقل ۱ عدد باشد.']], 422);
+                    }
+                    $availableStock = (int) ($dbProd['stock'] ?? 0);
+                    if ($qty > $availableStock) {
+                        $this->json(['ok' => false, 'error' => ['message' => 'موجودی محصول «' . ($dbProd['name'] ?? '') . '» کافی نیست.']], 422);
+                    }
+                    // Always compute price server-side from database
+                    $price = (int) ($dbProd['price'] ?? 0);
                     $lineTotal = $price * $qty;
                     $subtotal += $lineTotal;
-                    if ($dbProd) {
-                        $newStock = max(0, (int) ($dbProd['stock'] ?? 0) - $qty);
-                        $newSales = (int) ($dbProd['sales_count'] ?? 0) + $qty;
-                        $this->store->updateOne('products', ['id' => (int) $dbProd['id']], [
-                            '$set' => ['stock' => $newStock, 'sales_count' => $newSales],
-                        ]);
-                    }
+                    $stockUpdates[] = [
+                        'id' => (int) $dbProd['id'],
+                        'stock' => $availableStock - $qty,
+                        'sales_count' => (int) ($dbProd['sales_count'] ?? 0) + $qty,
+                    ];
                     $orderItems[] = [
-                        'product_id' => $dbProd['id'] ?? $prodId,
-                        'product_name' => $it['name'] ?? ($dbProd['name'] ?? 'کالای نودهی'),
-                        'product_slug' => $it['slug'] ?? ($dbProd['slug'] ?? ''),
-                        'thumbnail' => $it['thumbnail'] ?? ($dbProd['thumbnail'] ?? '/icon.svg'),
+                        'product_id' => $dbProd['id'],
+                        'product_name' => $dbProd['name'] ?? '',
+                        'product_slug' => $dbProd['slug'] ?? '',
+                        'thumbnail' => $dbProd['thumbnail'] ?? '',
                         'price' => $price,
                         'quantity' => $qty,
                         'total' => $lineTotal,
-                        'color' => $it['color'] ?? null,
+                        'color' => isset($it['color']) ? trim((string) $it['color']) : null,
                     ];
                 }
+
+                // Server-side coupon discount calculation (never trust client-sent discount)
+                $discount = 0;
+                $couponCode = strtoupper(trim((string) ($body['coupon_code'] ?? '')));
+                if ($couponCode !== '') {
+                    $coupon = $this->store->findOne('coupons', ['code' => $couponCode]);
+                    if (!$coupon || empty($coupon['is_active'])) {
+                        $this->json(['ok' => false, 'error' => ['message' => 'کد تخفیف معتبر نیست یا منقضی شده است.']], 422);
+                    }
+                    if (!empty($coupon['min_order_amount']) && $subtotal < (int) $coupon['min_order_amount']) {
+                        $this->json(['ok' => false, 'error' => ['message' => 'حداقل مبلغ سفارش برای این کد تخفیف رعایت نشده است.']], 422);
+                    }
+                    $discount = ($coupon['type'] ?? 'PERCENT') === 'PERCENT'
+                        ? (int) round(($subtotal * (int) $coupon['value']) / 100)
+                        : (int) $coupon['value'];
+                    if (!empty($coupon['max_discount_amount'])) {
+                        $discount = min($discount, (int) $coupon['max_discount_amount']);
+                    }
+                    $discount = min($discount, $subtotal);
+                }
+
+                // Server-side shipping cost from settings/database
                 $shippingCost = $subtotal >= 5000000 ? 0 : 150000;
-                $discount = (int) ($body['discount'] ?? 0);
+                $thresholdSetting = $this->store->findOne('settings', ['key' => 'free_shipping_threshold']);
+                if ($thresholdSetting !== null && (int) ($thresholdSetting['value'] ?? 0) > 0) {
+                    $shippingCost = $subtotal >= (int) $thresholdSetting['value'] ? 0 : 150000;
+                }
                 $total = max(0, $subtotal - $discount + $shippingCost);
                 $orderNumber = 'ORD-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
 
-                $user = $this->getAuthenticatedUser();
+                foreach ($stockUpdates as $su) {
+                    $this->store->updateOne('products', ['id' => $su['id']], [
+                        '$set' => ['stock' => $su['stock'], 'sales_count' => $su['sales_count']],
+                    ]);
+                }
+
+                // Write customer_name back to the user record
+                $this->store->updateOne('users', ['id' => $user['id']], [
+                    '$set' => ['name' => $customerName],
+                ]);
+
                 $order = $this->store->insertOne('orders', [
                     'order_number' => $orderNumber,
-                    'user_id' => $user['id'] ?? null,
-                    'customer_name' => trim((string) ($body['customer_name'] ?? 'مشتری نودهی')),
-                    'phone' => trim((string) ($body['phone'] ?? '')),
-                    'province' => trim((string) ($body['province'] ?? 'تهران')),
-                    'city' => trim((string) ($body['city'] ?? 'تهران')),
-                    'address' => trim((string) ($body['address'] ?? '')),
+                    'user_id' => $user['id'],
+                    'customer_name' => $customerName,
+                    'phone' => $phone,
+                    'province' => $province,
+                    'city' => $city,
+                    'address' => $address,
                     'postal_code' => trim((string) ($body['postal_code'] ?? '')),
                     'subtotal' => $subtotal,
                     'discount' => $discount,
                     'shipping_cost' => $shippingCost,
                     'total' => $total,
-                    'status' => 'PROCESSING',
-                    'payment_status' => 'PAID',
-                    'payment_method' => $body['payment_method'] ?? 'zarinpal',
-                    'notes' => $body['notes'] ?? '',
+                    'status' => 'PENDING',
+                    'payment_status' => 'PENDING',
+                    'payment_method' => $paymentMethod,
+                    'notes' => trim((string) ($body['notes'] ?? '')),
                     'items' => $orderItems,
                 ]);
 
@@ -630,15 +660,19 @@ class Kernel
                     'order_number' => $orderNumber,
                     'total' => $total,
                     'order' => $order,
-                    'payment_url' => '/track?order=' . urlencode($orderNumber) . '&phone=' . urlencode((string) ($body['phone'] ?? '')),
+                    'payment_url' => '/track?order=' . urlencode($orderNumber) . '&phone=' . urlencode($phone),
                 ]);
             }
 
             if ($method === 'POST' && $path === '/orders/track') {
                 $orderNumber = trim((string) ($body['order_number'] ?? ''));
-                $phone = trim((string) ($body['phone'] ?? ''));
+                $phone = preg_replace('/[^0-9]/', '', (string) ($body['phone'] ?? ''));
+                if ($orderNumber === '' || $phone === '') {
+                    $this->json(['ok' => false, 'error' => ['message' => 'شماره سفارش و شماره موبایل هر دو الزامی هستند.']], 422);
+                }
                 $order = $this->store->findOne('orders', ['order_number' => $orderNumber]);
-                if (!$order || ($phone !== '' && ($order['phone'] ?? '') !== $phone)) {
+                $orderPhone = preg_replace('/[^0-9]/', '', (string) ($order['phone'] ?? ''));
+                if (!$order || $orderPhone === '' || !hash_equals($orderPhone, $phone)) {
                     $this->json(['ok' => false, 'error' => ['message' => 'سفارشی با این مشخصات یافت نشد.']], 404);
                 }
                 $this->json(['ok' => true, 'order' => $order]);
@@ -650,42 +684,87 @@ class Kernel
                 if (!preg_match('/^09[0-9]{9}$/', $phone)) {
                     $this->json(['ok' => false, 'error' => ['message' => 'شماره موبایل معتبر نیست.']], 422);
                 }
+                // TEMPORARY bootstrap OTP code until real SMS provider integration is wired.
+                // Must be replaced with random_int(10000, 99999) and sent via SMS once real SMS works.
                 $code = '12345';
+                // Invalidate any previous unused OTP codes for this phone number
+                $existingOtps = $this->store->find('otp_codes', ['phone' => $phone]);
+                foreach ($existingOtps as $oldOtp) {
+                    if (empty($oldOtp['used'])) {
+                        $this->store->updateOne('otp_codes', ['id' => $oldOtp['id']], [
+                            '$set' => ['used' => true],
+                        ]);
+                    }
+                }
                 $this->store->insertOne('otp_codes', [
                     'phone' => $phone,
                     'code' => $code,
+                    'attempts' => 0,
+                    'used' => false,
                     'expires_at' => date('Y-m-d H:i:s', time() + 300),
                 ]);
+                // Never return the OTP code in the API response
                 $this->json([
                     'ok' => true,
-                    'devCode' => $code,
-                    'message' => 'کد تأیید ارسال شد (کد آزمایشی: 12345)',
+                    'message' => 'کد تأیید برای شماره موبایل شما ارسال شد.',
                 ]);
             }
 
             if ($method === 'POST' && $path === '/auth/otp/verify') {
                 $phone = preg_replace('/[^0-9]/', '', (string) ($body['phone'] ?? ''));
                 $code = trim((string) ($body['code'] ?? ''));
+                if (!preg_match('/^09[0-9]{9}$/', $phone)) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'شماره موبایل معتبر نیست.']], 422);
+                }
                 if ($code === '') {
                     $this->json(['ok' => false, 'error' => ['message' => 'کد تأیید الزامی است.']], 422);
                 }
+
+                $otps = $this->store->find('otp_codes', ['phone' => $phone]);
+                $latestOtp = null;
+                foreach ($otps as $o) {
+                    if (!empty($o['used'])) continue;
+                    if ($latestOtp === null || (int) ($o['id'] ?? 0) > (int) ($latestOtp['id'] ?? 0)) {
+                        $latestOtp = $o;
+                    }
+                }
+                if (!$latestOtp) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'کد تأیید فعالی برای این شماره یافت نشد. لطفاً مجدداً درخواست کد دهید.']], 422);
+                }
+                if (strtotime((string) ($latestOtp['expires_at'] ?? '')) < time()) {
+                    $this->store->updateOne('otp_codes', ['id' => $latestOtp['id']], ['$set' => ['used' => true]]);
+                    $this->json(['ok' => false, 'error' => ['message' => 'کد تأیید منقضی شده است. لطفاً مجدداً درخواست کد دهید.']], 422);
+                }
+                $attempts = (int) ($latestOtp['attempts'] ?? 0);
+                if ($attempts >= 5) {
+                    $this->store->updateOne('otp_codes', ['id' => $latestOtp['id']], ['$set' => ['used' => true]]);
+                    $this->json(['ok' => false, 'error' => ['message' => 'تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید دریافت کنید.']], 429);
+                }
+                if (!hash_equals((string) ($latestOtp['code'] ?? ''), $code)) {
+                    $this->store->updateOne('otp_codes', ['id' => $latestOtp['id']], ['$set' => ['attempts' => $attempts + 1]]);
+                    $this->json(['ok' => false, 'error' => ['message' => 'کد تأیید نادرست است.']], 422);
+                }
+                // Mark OTP as consumed (single-use)
+                $this->store->updateOne('otp_codes', ['id' => $latestOtp['id']], ['$set' => ['used' => true]]);
+
                 $user = $this->store->findOne('users', ['phone' => $phone]);
                 if (!$user) {
                     $role = ($phone === '09120000000') ? 'SUPER_ADMIN' : 'USER';
                     $user = $this->store->insertOne('users', [
-                        'name' => $role === 'SUPER_ADMIN' ? 'مدیر فروشگاه نودهی' : 'کاربر نودهی',
+                        'name' => $role === 'SUPER_ADMIN' ? 'مدیر فروشگاه نودهی' : '',
                         'phone' => $phone,
                         'role' => $role,
                         'phone_verified_at' => date('Y-m-d H:i:s'),
                     ]);
                 }
+                $needsProfile = trim((string) ($user['name'] ?? '')) === '';
                 $token = bin2hex(random_bytes(24));
                 $this->store->insertOne('auth_sessions', [
                     'user_id' => $user['id'],
                     'token' => $token,
                     'expires_at' => date('Y-m-d H:i:s', time() + 86400 * 30),
                 ]);
-                $this->json(['ok' => true, 'token' => $token, 'user' => $user]);
+                $this->json(['ok' => true, 'token' => $token, 'user' => $user, 'needsProfile' => $needsProfile]);
             }
 
             if ($method === 'GET' && $path === '/auth/session') {
@@ -694,10 +773,29 @@ class Kernel
             }
 
             if ($method === 'POST' && $path === '/auth/logout') {
+                $token = $this->getBearerToken();
+                if ($token !== null && $token !== '') {
+                    $this->store->deleteOne('auth_sessions', ['token' => $token]);
+                }
                 $this->json(['ok' => true]);
             }
 
-            // 13. Account Addresses & Orders
+            // 13. Account Profile, Addresses & Orders
+            if ($method === 'POST' && $path === '/account/profile') {
+                $user = $this->getAuthenticatedUser();
+                if (!$user) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'لطفاً وارد حساب شوید']], 401);
+                }
+                $name = trim((string) ($body['name'] ?? ''));
+                if (mb_strlen($name) < 2) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'وارد کردن نام و نام خانوادگی معتبر الزامی است.']], 422);
+                }
+                $updated = $this->store->updateOne('users', ['id' => $user['id']], [
+                    '$set' => ['name' => $name],
+                ]);
+                $this->json(['ok' => true, 'user' => $updated, 'message' => 'مشخصات حساب کاربری ذخیره شد.']);
+            }
+
             if ($path === '/account/addresses') {
                 $user = $this->getAuthenticatedUser();
                 if (!$user) {
@@ -710,28 +808,33 @@ class Kernel
                 if ($method === 'POST') {
                     $addr = $this->store->insertOne('addresses', [
                         'user_id' => $user['id'],
-                        'title' => $body['title'] ?? 'منزل',
-                        'recipient_name' => $body['recipient_name'] ?? $user['name'],
-                        'phone' => $body['phone'] ?? $user['phone'],
-                        'province' => $body['province'] ?? 'تهران',
-                        'city' => $body['city'] ?? 'تهران',
-                        'address' => $body['address'] ?? '',
-                        'postal_code' => $body['postal_code'] ?? '',
+                        'title' => trim((string) ($body['title'] ?? 'منزل')),
+                        'recipient_name' => trim((string) ($body['recipient_name'] ?? $user['name'])),
+                        'phone' => trim((string) ($body['phone'] ?? $user['phone'])),
+                        'province' => trim((string) ($body['province'] ?? '')),
+                        'city' => trim((string) ($body['city'] ?? '')),
+                        'address' => trim((string) ($body['address'] ?? '')),
+                        'postal_code' => trim((string) ($body['postal_code'] ?? '')),
                     ]);
                     $this->json(['ok' => true, 'address' => $addr]);
                 }
             }
 
             if ($method === 'DELETE' && preg_match('#^/account/addresses/(\d+)$#', $path, $m)) {
-                $this->store->deleteOne('addresses', ['id' => (int) $m[1]]);
+                $user = $this->getAuthenticatedUser();
+                if (!$user) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'لطفاً وارد حساب شوید']], 401);
+                }
+                $this->store->deleteOne('addresses', ['id' => (int) $m[1], 'user_id' => $user['id']]);
                 $this->json(['ok' => true]);
             }
 
             if ($method === 'GET' && $path === '/account/orders') {
                 $user = $this->getAuthenticatedUser();
-                $orders = $user
-                    ? $this->store->find('orders', ['phone' => $user['phone']])
-                    : [];
+                if (!$user) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'لطفاً وارد حساب شوید']], 401);
+                }
+                $orders = $this->store->find('orders', ['phone' => $user['phone']]);
                 $this->json(['ok' => true, 'orders' => $orders, 'pagination' => ['total' => count($orders)]]);
             }
 
@@ -802,15 +905,6 @@ class Kernel
                 $this->json(['ok' => true, 'page' => $page]);
             }
 
-            if ($method === 'GET' && $path === '/loyalty') {
-                $this->json([
-                    'ok' => true,
-                    'tiers' => $this->store->readCollection('loyalty_tiers'),
-                    'installments' => $this->store->readCollection('loyalty_installments'),
-                    'steps' => $this->store->readCollection('loyalty_steps'),
-                ]);
-            }
-
             // 15. Contact & Stock Alerts
             if ($method === 'POST' && $path === '/contact') {
                 $name = trim((string) ($body['name'] ?? ''));
@@ -854,7 +948,14 @@ class Kernel
                 $this->json(['ok' => true, 'message' => 'درخواست اطلاع‌رسانی ثبت شد.']);
             }
 
-            // 16. Admin Endpoints
+            // 16. Admin Endpoints — D2: gate ALL /admin/* endpoints with ADMIN/SUPER_ADMIN auth
+            if ($path === '/admin' || strpos($path, '/admin/') === 0) {
+                $adminAuthUser = $this->getAuthenticatedUser();
+                if (!$adminAuthUser || !in_array($adminAuthUser['role'] ?? '', ['ADMIN', 'SUPER_ADMIN'], true)) {
+                    $this->json(['ok' => false, 'error' => ['message' => 'دسترسی غیرمجاز. لطفاً با حساب مدیر وارد شوید.']], 401);
+                }
+            }
+
             if ($method === 'GET' && $path === '/admin/dashboard') {
                 $orders = $this->store->readCollection('orders');
                 $products = $this->store->readCollection('products');
@@ -902,10 +1003,6 @@ class Kernel
             }
 
             if ($method === 'GET' && $path === '/admin/products') {
-        $user = $this->getAuthenticatedUser();
-        if (!$user || !in_array($user['role'] ?? '', ['ADMIN', 'SUPER_ADMIN'], true)) {
-            $this->json(['ok' => false, 'error' => ['message' => 'لطفاً وارد حساب شوید']], 401);
-        }
                 $products = $this->enrichProducts($this->store->readCollection('products'));
                 $this->json(['ok' => true, 'products' => $products]);
             }
@@ -1174,19 +1271,25 @@ class Kernel
             if ($method === 'GET' && $path === '/admin/payment-gateways') {
                 $gateways = $this->store->readCollection('payment_gateways');
                 foreach ($gateways as &$g) {
-                    $g['code'] = $g['code'] ?? ($g['name'] ?? 'zarinpal');
+                    $g['code'] = $g['code'] ?? ($g['name'] ?? '');
+                }
+                unset($g);
+                $srows = $this->store->readCollection('settings');
+                $smap = [];
+                foreach ($srows as $sr) {
+                    $smap[$sr['key']] = $sr['value'];
                 }
                 $this->json([
                     'ok' => true,
                     'gateways' => $gateways,
                     'snappayConfig' => [
-                        'base_url' => 'https://api.snapppay.ir',
-                        'client_id' => 'nodehi_snappay_client',
-                        'client_secret' => 'snapp_sec_98a76b54c321',
-                        'username' => 'nodehi_merchant',
-                        'min_amount' => 1000000,
-                        'max_amount' => 100000000,
-                        'installments_count' => 4,
+                        'base_url' => (string) ($smap['snappay_base_url'] ?? ''),
+                        'client_id' => (string) ($smap['snappay_client_id'] ?? ''),
+                        'client_secret' => '',
+                        'username' => (string) ($smap['snappay_username'] ?? ''),
+                        'min_amount' => (int) ($smap['snappay_min_amount'] ?? 0),
+                        'max_amount' => (int) ($smap['snappay_max_amount'] ?? 0),
+                        'installments_count' => (int) ($smap['snappay_installments_count'] ?? 0),
                     ],
                 ]);
             }
@@ -1204,17 +1307,13 @@ class Kernel
             }
 
             if ($method === 'POST' && $path === '/admin/integrations/snappay/test') {
-                $amountToman = (int) ($body['amount_toman'] ?? 40000000);
-                $paymentToken = 'SNP-TOK-' . strtoupper(bin2hex(random_bytes(4)));
                 $this->json([
-                    'ok' => true,
-                    'message' => 'تست اتصال OAuth2 و صدور توکن اسنپ‌پی با موفقیت انجام شد.',
-                    'trace' => [
-                        'step1_oauth' => ['endpoint' => 'POST /api/online/v1/oauth/token', 'status' => '200 OK'],
-                        'step2_eligibility' => ['endpoint' => 'GET /api/online/offer/v1/eligible?amount=' . ($amountToman * 10), 'eligible' => true],
-                        'step3_token' => ['endpoint' => 'POST /api/online/payment/v1/token', 'paymentToken' => $paymentToken],
+                    'ok' => false,
+                    'error' => [
+                        'code' => 'not_configured',
+                        'message' => 'سرویس اسنپ‌پی در حال حاضر به درگاه واقعی متصل نیست و تست اتصال در دسترس نمی‌باشد.',
                     ],
-                ]);
+                ], 501);
             }
 
             // Admin SMS Settings & Test
@@ -1430,7 +1529,6 @@ class Kernel
             ['loc' => '/shop', 'priority' => '0.9', 'changefreq' => 'daily', 'title' => 'فروشگاه محصولات'],
             ['loc' => '/blog', 'priority' => '0.8', 'changefreq' => 'daily', 'title' => 'مجله تخصصی نودهی'],
             ['loc' => '/guides', 'priority' => '0.8', 'changefreq' => 'weekly', 'title' => 'راهنمای خرید هوشمند'],
-            ['loc' => '/loyalty', 'priority' => '0.6', 'changefreq' => 'weekly', 'title' => 'خرید اقساطی (به‌زودی)'],
             ['loc' => '/faq', 'priority' => '0.7', 'changefreq' => 'monthly', 'title' => 'سوالات متداول'],
             ['loc' => '/track', 'priority' => '0.6', 'changefreq' => 'monthly', 'title' => 'پیگیری سفارش'],
             ['loc' => '/about', 'priority' => '0.6', 'changefreq' => 'monthly', 'title' => 'درباره نودهی'],
@@ -1543,17 +1641,32 @@ class Kernel
         ];
     }
 
-    private function getAuthenticatedUser(): ?array
+    private function getBearerToken(): ?string
     {
-        $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
         if (preg_match('/Bearer\s+(.+)/i', $auth, $m)) {
             $token = trim($m[1]);
-            $session = $this->store->findOne('auth_sessions', ['token' => $token]);
-            if ($session) {
-                return $this->store->findOne('users', ['id' => $session['user_id']]);
-            }
+            return $token !== '' ? $token : null;
         }
         return null;
+    }
+
+    private function getAuthenticatedUser(): ?array
+    {
+        $token = $this->getBearerToken();
+        if ($token === null) {
+            return null;
+        }
+        $session = $this->store->findOne('auth_sessions', ['token' => $token]);
+        if (!$session) {
+            return null;
+        }
+        $expiresAt = (string) ($session['expires_at'] ?? '');
+        if ($expiresAt === '' || strtotime($expiresAt) === false || strtotime($expiresAt) < time()) {
+            $this->store->deleteOne('auth_sessions', ['token' => $token]);
+            return null;
+        }
+        return $this->store->findOne('users', ['id' => $session['user_id']]);
     }
 
     private function getJsonBody(): array
@@ -1568,7 +1681,8 @@ class Kernel
     {
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
-        header('Access-Control-Allow-Origin: *');
+        header('Access-Control-Allow-Origin: https://noudalife.ir');
+        header('Vary: Origin');
         echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }

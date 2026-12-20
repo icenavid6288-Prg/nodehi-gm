@@ -19,7 +19,6 @@ import { Blog } from './pages/Blog';
 import { BlogPost } from './pages/BlogPost';
 import { Guides } from './pages/Guides';
 import { Faq } from './pages/Faq';
-import { Loyalty } from './pages/Loyalty';
 import { About } from './pages/About';
 import { Contact } from './pages/Contact';
 import { Legal } from './pages/Legal';
@@ -126,8 +125,6 @@ export const App: React.FC = () => {
                   <Route path="/blog/:slug" element={<BlogPost />} />
                   <Route path="/guides" element={<Guides />} />
                   <Route path="/faq" element={<Faq />} />
-                  <Route path="/loyalty" element={<Loyalty />} />
-                  <Route path="/installment" element={<Navigate to="/loyalty" replace />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/legal" element={<Navigate to="/legal/terms" replace />} />

@@ -136,12 +136,12 @@ export const api = {
 
   // Auth (OTP)
   requestOtp: (phone: string) =>
-    apiFetch<{ ok: boolean; devCode?: string; message: string; error?: any }>('/auth/otp/request', {
+    apiFetch<{ ok: boolean; expires_in?: number; message: string; error?: any }>('/auth/otp/request', {
       method: 'POST',
       body: JSON.stringify({ phone }),
     }),
   verifyOtp: (phone: string, code: string) =>
-    apiFetch<{ ok: boolean; token: string; user: any; error?: any }>('/auth/otp/verify', {
+    apiFetch<{ ok: boolean; token: string; user: any; needsProfile?: boolean; error?: any }>('/auth/otp/verify', {
       method: 'POST',
       body: JSON.stringify({ phone, code }),
     }),
@@ -152,6 +152,11 @@ export const api = {
     }),
 
   // Account
+  updateProfile: (payload: { name: string }) =>
+    apiFetch<{ ok: boolean; user: any; message?: string; error?: any }>('/account/profile', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   getAddresses: () => apiFetch<{ ok: boolean; addresses: any[] }>('/account/addresses'),
   storeAddress: (payload: any) =>
     apiFetch<{ ok: boolean; address: any }>('/account/addresses', {
@@ -186,7 +191,6 @@ export const api = {
     apiFetch<{ ok: boolean; article: any; relatedArticles: any[]; relatedProducts: any[] }>(`/articles/${slug}`),
   getFaqs: () => apiFetch<{ ok: boolean; categories: any[] }>('/faqs'),
   getLegal: (slug: string) => apiFetch<{ ok: boolean; page: any }>(`/legal/${slug}`),
-  getLoyalty: () => apiFetch<{ ok: boolean; tiers: any[]; installments: any[]; steps: any[] }>('/loyalty'),
 
   // Engagement
   submitContact: (payload: { name: string; phone: string; email?: string; subject: string; message: string }) =>

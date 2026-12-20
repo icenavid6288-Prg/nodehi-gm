@@ -179,14 +179,7 @@ class StoreSeeder extends Seeder
             );
         }
 
-        // 6. Payment Gateways
-        $gateways = [
-            ['name' => 'zarinpal', 'title' => 'پرداخت آنلاین زرین‌پال (کلیه کارت‌های شتاب)', 'driver' => 'zarinpal', 'order' => 1],
-            ['name' => 'card_to_card', 'title' => 'تسویه حساب پایا / ساتنا (سفارش‌های سازمانی)', 'driver' => 'offline', 'order' => 2],
-        ];
-        foreach ($gateways as $gw) {
-            PaymentGateway::updateOrCreate(['name' => $gw['name']], $gw + ['is_active' => true]);
-        }
+        // 6. Payment Gateways — do not seed active uncredentialed gateways
 
         // 7. Settings
         Setting::set('store_name', 'فروشگاه لوازم خانگی نودهی', 'general', true);

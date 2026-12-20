@@ -514,7 +514,6 @@ export function buildSitemapPayload(products = [], categories = [], articles = [
     { loc: '/shop', priority: '0.9', changefreq: 'daily', title: 'فروشگاه محصولات' },
     { loc: '/blog', priority: '0.8', changefreq: 'daily', title: 'مجله تخصصی نودهی' },
     { loc: '/guides', priority: '0.8', changefreq: 'weekly', title: 'راهنمای خرید هوشمند' },
-    { loc: '/loyalty', priority: '0.5', changefreq: 'monthly', title: 'خرید اقساطی (به‌زودی)' },
     { loc: '/faq', priority: '0.7', changefreq: 'monthly', title: 'سوالات متداول' },
     { loc: '/track', priority: '0.6', changefreq: 'monthly', title: 'پیگیری سفارش' },
     { loc: '/about', priority: '0.6', changefreq: 'monthly', title: 'درباره نودهی' },
@@ -726,7 +725,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
   writeCol('faq_categories', [
     { _id: makeObjectId(821), id: 1, name: 'اصالت کالا، گارانتی و نصب', slug: 'warranty', icon: 'shield-check', order: 1 },
     { _id: makeObjectId(822), id: 2, name: 'ارسال، تحویل و پیگیری سفارش', slug: 'shipping', icon: 'truck', order: 2 },
-    { _id: makeObjectId(823), id: 3, name: 'روش‌های پرداخت و خرید اقساطی', slug: 'payment-methods', icon: 'credit-card', order: 3 },
+    { _id: makeObjectId(823), id: 3, name: 'روش‌های پرداخت', slug: 'payment-methods', icon: 'credit-card', order: 3 },
     { _id: makeObjectId(824), id: 4, name: 'پیگیری مغایرت، گارانتی و انتخاب محصول', slug: 'returns', icon: 'rotate-ccw', order: 4 },
   ]);
 
@@ -786,15 +785,6 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       order: 3,
     },
     {
-      _id: makeObjectId(835),
-      id: 301,
-      category_id: 3,
-      question: 'امکان خرید اقساطی وجود دارد؟',
-      answer:
-        'در حال حاضر خرید اقساطی در فروشگاه فعال نیست و تمامی سفارش‌ها به‌صورت پرداخت نقدی و آنلاین با کارت‌های بانکی عضو شبکه شتاب ثبت می‌شوند. امکان خرید اقساطی تنها پس از اتصال رسمی فروشگاه به سرویس‌های اسنپ‌پی یا دیجی‌پی فعال خواهد شد و پس از راه‌اندازی در صفحه «خرید اقساطی (به‌زودی)» اطلاع‌رسانی می‌گردد.',
-      order: 1,
-    },
-    {
       _id: makeObjectId(836),
       id: 302,
       category_id: 3,
@@ -849,7 +839,6 @@ export function seedMongoCollections({ forceReset = false } = {}) {
           body: 'در حال حاضر تسویه‌حساب سفارش‌ها تنها به‌صورت نقدی و آنلاین از طریق درگاه پرداخت اینترنتی امن عضو شبکه شتاب انجام می‌شود.',
           bullets: [
             'پرداخت آنلاین سفارش با کلیه کارت‌های بانکی عضو شبکه شتاب از طریق درگاه‌های امن متصل به شاپرک انجام می‌گیرد.',
-            'امکان خرید اقساطی در حال حاضر فعال نیست و صرفاً در صورت اتصال رسمی فروشگاه به سرویس‌های اسنپ‌پی یا دیجی‌پی در آینده راه‌اندازی و اطلاع‌رسانی خواهد شد.',
           ],
         },
         {
@@ -1014,39 +1003,6 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       created_at: now,
       updated_at: now,
     },
-    {
-      _id: makeObjectId(2),
-      id: 2,
-      name: 'سارا محمدی (مدیر فروش)',
-      phone: '09121112233',
-      email: 'sales@nodehi.ir',
-      role: 'ADMIN',
-      phone_verified_at: now,
-      created_at: now,
-      updated_at: now,
-    },
-    {
-      _id: makeObjectId(3),
-      id: 3,
-      name: 'امیرحسین کریمی (پشتیبانی و لجستیک)',
-      phone: '09123334455',
-      email: 'support@nodehi.ir',
-      role: 'SUPPORT',
-      phone_verified_at: now,
-      created_at: now,
-      updated_at: now,
-    },
-    {
-      _id: makeObjectId(4),
-      id: 4,
-      name: 'مریم احمدی (مشتری وفادار)',
-      phone: '09351234567',
-      email: 'maryam@example.com',
-      role: 'USER',
-      phone_verified_at: now,
-      created_at: now,
-      updated_at: now,
-    },
   ]);
 
   // 2. Categories Collection
@@ -1091,8 +1047,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
   });
   writeCol('brands', brands);
 
-  // 4. Products & Reviews Collections
-  const reviews = [];
+  // 4. Products Collection
   const products = EMBEDDED_PRODUCTS.map((p, idx) => {
     const id = idx + 1;
     const catId = catMap.get(p.category) || 1;
@@ -1110,22 +1065,6 @@ export function seedMongoCollections({ forceReset = false } = {}) {
     const thumb = normalizePublicMediaPath(p.thumbnail || '');
     const imagesList = thumb ? [thumb] : [];
     const warrantyMonths = attrs.warrantyMonths || 24;
-
-    reviews.push({
-      _id: makeObjectId(3000 + id),
-      id,
-      product_id: id,
-      user_id: null,
-      author_name: 'مریم احمدی',
-      rating: 5,
-      title: 'کیفیت ساخت عالی و اصالت کالا',
-      comment:
-        'محصول کاملاً اصل با برچسب اصالت و گارانتی رسمی تحویل شد. ارسال و بسته‌بندی نودهی عالی بود.',
-      status: 'APPROVED',
-      is_verified_purchase: true,
-      created_at: now,
-      updated_at: now,
-    });
 
     return {
       _id: makeObjectId(1000 + id),
@@ -1161,14 +1100,14 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       is_active: true,
       views_count: 40 + idx * 7,
       sales_count: 12 + (idx % 9) * 3,
-      rating_cache: p.rating || 4.8,
-      reviews_count_cache: p.reviewCount || 12,
+      rating_cache: null,
+      reviews_count_cache: 0,
       created_at: now,
       updated_at: now,
     };
   });
   writeCol('products', products);
-  writeCol('reviews', reviews);
+  writeCol('reviews', []);
 
   // 5. Coupons Collection
   const rawCoupons = [
@@ -1197,42 +1136,7 @@ export function seedMongoCollections({ forceReset = false } = {}) {
   );
 
   // 6. Orders Collection
-  writeCol('orders', [
-    {
-      _id: makeObjectId(501),
-      id: 1,
-      order_number: 'ORD-14030715-DEMO1',
-      user_id: 1,
-      customer_name: 'علی رضایی',
-      phone: '09120000000',
-      province: 'تهران',
-      city: 'تهران',
-      address: 'خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۴۲',
-      postal_code: '1968765432',
-      subtotal: 89000000,
-      discount: 0,
-      shipping_cost: 0,
-      total: 89000000,
-      status: 'PROCESSING',
-      payment_status: 'PAID',
-      payment_method: 'zarinpal',
-      tracking_code: 'POST-140398120',
-      items: [
-        {
-          product_id: 1,
-          product_name: 'یخچال ساید بای ساید ۳۰ فوت سامسونگ مدل RS68',
-          product_slug: 'samsung-side-by-side-rs68-30ft',
-          thumbnail: '/images/studio/kitchen-fridge.jpg',
-          price: 89000000,
-          quantity: 1,
-          total: 89000000,
-          color: 'استیل دودی',
-        },
-      ],
-      created_at: now,
-      updated_at: now,
-    },
-  ]);
+  writeCol('orders', []);
 
   // 7. Settings Collection
   const defaultHeroSlides = [
@@ -1342,8 +1246,8 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       id: 2,
       code: 'snappay',
       name: 'snappay',
-      title: 'اسنپ‌پی (به‌زودی)',
-      description: 'امکان خرید اقساطی پس از اتصال رسمی به اسنپ‌پی یا دیجی‌پی فعال خواهد شد',
+      title: 'اسنپ‌پی (غیرفعال)',
+      description: 'این سرویس در حال حاضر پیکربندی و فعال نشده است',
       driver: 'snappay',
       merchant_id: '',
       is_active: false,
@@ -1361,18 +1265,6 @@ export function seedMongoCollections({ forceReset = false } = {}) {
       pattern_code: 'nodehi-otp-verify',
       type: 'OTP',
       message: 'کد تایید ورود به فروشگاه لوازم خانگی نودهی: 12345',
-      status: 'DELIVERED',
-      endpoint: 'https://api.kavenegar.com/v1/API_KEY/verify/lookup.json',
-      created_at: now,
-    },
-    {
-      _id: makeObjectId(752),
-      id: 2,
-      provider: 'kavenegar',
-      receptor: '09351234567',
-      pattern_code: 'nodehi-order-placed',
-      type: 'ORDER_PLACED',
-      message: 'مشتری گرامی، سفارش شما با کد ORD-14030715-DEMO1 ثبت شد و در حال آماده‌سازی است.',
       status: 'DELIVERED',
       endpoint: 'https://api.kavenegar.com/v1/API_KEY/verify/lookup.json',
       created_at: now,

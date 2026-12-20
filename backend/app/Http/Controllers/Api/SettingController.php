@@ -40,15 +40,11 @@ class SettingController extends Controller
         $gateways = PaymentGateway::where('is_active', true)
             ->where('name', '!=', 'snappay')
             ->where('driver', '!=', 'snappay')
+            ->where('driver', '!=', 'offline')
+            ->whereNotNull('merchant_id')
+            ->where('merchant_id', '!=', '')
             ->orderBy('order')
             ->get(['id', 'name', 'title', 'driver']);
-
-        if ($gateways->isEmpty()) {
-            $gateways = [
-                ['id' => 'zarinpal', 'name' => 'zarinpal', 'title' => 'پرداخت آنلاین زرین‌پال (کلیه کارت‌های شتاب)', 'driver' => 'zarinpal'],
-                ['id' => 'mellat', 'name' => 'mellat', 'title' => 'درگاه مستقیم بانک ملت (بهپرداخت ملت)', 'driver' => 'mellat'],
-            ];
-        }
 
         return response()->json([
             'ok' => true,

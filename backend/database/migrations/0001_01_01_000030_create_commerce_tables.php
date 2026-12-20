@@ -40,7 +40,7 @@ return new class extends Migration
             $table->foreignId('coupon_id')->nullable()->constrained()->nullOnDelete();
             $table->string('status', 30)->default('PENDING'); // PENDING, PROCESSING, SHIPPED, DELIVERED, CANCELLED
             $table->string('payment_status', 30)->default('PENDING'); // PENDING, PAID, FAILED, REFUNDED
-            $table->string('payment_method', 30)->default('zarinpal');
+            $table->string('payment_method', 30)->default('');
             $table->string('tracking_code', 100)->nullable();
             $table->string('payment_ref_id', 100)->nullable();
             $table->text('payment_redirect_url')->nullable();

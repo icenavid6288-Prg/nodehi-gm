@@ -21,7 +21,6 @@ import {
   KeyRound,
   Phone,
   Settings,
-  Sparkles,
   FileText,
   Megaphone,
   Layers,
@@ -71,8 +70,6 @@ type AdminTab =
 type SettingsSection = 'all' | 'identity' | 'colors' | 'banners' | 'content' | 'contact_seo';
 
 export const Admin: React.FC = () => {
-  // Dev-only admin shortcuts (one-click quick login + on-screen dev code) are disabled in production builds.
-  const ENABLE_DEV_ADMIN_LOGIN = false;
   const branding = useBranding();
   const { user, isAdmin, loading: authLoading, setSession } = useAuth();
 
@@ -80,7 +77,6 @@ export const Admin: React.FC = () => {
   const [authStep, setAuthStep] = useState<'phone' | 'otp'>('phone');
   const [adminPhone, setAdminPhone] = useState('');
   const [adminOtp, setAdminOtp] = useState('');
-  const [adminDevCode, setAdminDevCode] = useState<string | null>(null);
   const [adminAuthError, setAdminAuthError] = useState<string | null>(null);
   const [adminAuthSubmitting, setAdminAuthSubmitting] = useState(false);
 
@@ -102,14 +98,14 @@ export const Admin: React.FC = () => {
   const [sitemapData, setSitemapData] = useState<any>(null);
   const [paymentGateways, setPaymentGateways] = useState<any[]>([]);
   const [snappayConfig, setSnappayConfig] = useState<any>({
-    base_url: 'https://api.snapppay.ir',
-    client_id: 'nodehi_snappay_client',
-    client_secret: 'snapp_sec_98a76b54c321',
-    username: 'nodehi_merchant',
-    password: '••••••••••••',
-    min_amount: 1000000,
-    max_amount: 100000000,
-    installments_count: 4,
+    base_url: '',
+    client_id: '',
+    client_secret: '',
+    username: '',
+    password: '',
+    min_amount: 0,
+    max_amount: 0,
+    installments_count: 0,
     sandbox: false,
   });
   const [smsConfig, setSmsConfig] = useState<any>({
@@ -329,9 +325,6 @@ export const Admin: React.FC = () => {
       const res = await api.requestOtp(adminPhone.trim());
       if (res.ok) {
         setAuthStep('otp');
-        if (res.devCode) {
-          setAdminDevCode(String(res.devCode));
-        }
       }
     } catch (err: any) {
       setAdminAuthError(err.message || 'خطا در ارسال کد تأیید مدیریت');
@@ -355,22 +348,6 @@ export const Admin: React.FC = () => {
       }
     } catch (err: any) {
       setAdminAuthError(err.message || 'کد تأیید نامعتبر است');
-    } finally {
-      setAdminAuthSubmitting(false);
-    }
-  };
-
-  const handleQuickAdminLogin = async () => {
-    setAdminAuthSubmitting(true);
-    setAdminAuthError(null);
-    try {
-      await api.requestOtp('09120000000');
-      const res = await api.verifyOtp('09120000000', '12345');
-      if (res.ok) {
-        setSession(res.token, res.user);
-      }
-    } catch (err: any) {
-      setAdminAuthError(err.message || 'خطا در ورود سریع مدیر');
     } finally {
       setAdminAuthSubmitting(false);
     }
@@ -701,27 +678,9 @@ export const Admin: React.FC = () => {
               >
                 {adminAuthSubmitting ? 'در حال بررسی...' : 'ارسال کد امنیتی مدیر'}
               </button>
-
-              {ENABLE_DEV_ADMIN_LOGIN && (
-<button
-  type="button"
-  disabled={adminAuthSubmitting}
-  onClick={handleQuickAdminLogin}
-  className="w-full bg-secondary/10 hover:bg-secondary/20 text-primary border border-secondary/30 font-bold py-3 rounded-xl text-xs transition-colors"
->
-  <Sparkles className="w-4 h-4 text-secondary" />
-  <span>ورود سریع به پنل مدیریت (حساب مدیر کل)</span>
-</button>
-)}
             </form>
           ) : (
             <form onSubmit={handleVerifyAdminOtp} className="space-y-4">
-              {ENABLE_DEV_ADMIN_LOGIN && adminDevCode && (
-                <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs p-3 rounded-xl text-center">
-                  کد یک‌بارمصرف محیط توسعه: <strong className="font-mono text-sm">{adminDevCode}</strong>
-                </div>
-              )}
-
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">کد تأیید ۵ رقمی</label>
                 <div className="relative">

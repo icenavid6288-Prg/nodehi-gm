@@ -164,7 +164,7 @@ export const Home: React.FC = () => {
           >
             <div className="flex items-center gap-2 min-w-0">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>نسخه کاتالوگ محلی فروشگاه نمایش داده شده است.</span>
+              <span>کاتالوگ آفلاین نمایش داده شده است (ارتباط با سرور برقرار نیست؛ قیمت و موجودی را تلفنی استعلام کنید).</span>
             </div>
             <button
               type="button"

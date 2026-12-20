@@ -1,11 +1,16 @@
 /**
- * Local fallback catalog derived strictly from existing seeded store data (no invented products or prices).
- * Guarantees that direct load / refresh on /shop, /, /product/:slug, /blog, and /loyalty
- * never render a blank white page when the API is slow, unreachable, or unavailable.
+ * OFFLINE CATALOG ONLY (کاتالوگ آفلاین):
+ * Read-only local snapshot used strictly when the API server is unreachable or offline.
+ * Data here may be stale — prices, stock, and availability MUST be confirmed via phone or live API.
+ * All ratings/review counts are nulled/zeroed to avoid presenting unverified review data.
  */
 
 import { STUDIO_MEDIA } from './siteConfig';
 import { resolveCanonicalProductSlug } from './productSlugs';
+
+export const IS_OFFLINE_CATALOG = true;
+export const OFFLINE_CATALOG_NOTICE =
+  'کاتالوگ آفلاین نمایش داده شده است — ارتباط با سرور برقرار نیست و موجودی/قیمت نیازمند استعلام است.';
 
 export const FALLBACK_CATEGORIES = [
   {
@@ -122,8 +127,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.9,
-    reviews_count_cache: 28,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 2,
@@ -152,8 +157,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.8,
-    reviews_count_cache: 19,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 3,
@@ -182,8 +187,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.7,
-    reviews_count_cache: 34,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 4,
@@ -212,8 +217,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 5.0,
-    reviews_count_cache: 42,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 5,
@@ -242,8 +247,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.8,
-    reviews_count_cache: 31,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 6,
@@ -272,8 +277,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.7,
-    reviews_count_cache: 22,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 7,
@@ -302,8 +307,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 5.0,
-    reviews_count_cache: 39,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 8,
@@ -332,8 +337,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.8,
-    reviews_count_cache: 26,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 9,
@@ -362,8 +367,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.9,
-    reviews_count_cache: 45,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 10,
@@ -392,8 +397,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.7,
-    reviews_count_cache: 52,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 11,
@@ -422,8 +427,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.9,
-    reviews_count_cache: 18,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 12,
@@ -452,8 +457,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.8,
-    reviews_count_cache: 23,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 13,
@@ -482,8 +487,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.9,
-    reviews_count_cache: 78,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 14,
@@ -512,8 +517,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.9,
-    reviews_count_cache: 64,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 15,
@@ -542,8 +547,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.9,
-    reviews_count_cache: 91,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
   {
     id: 16,
@@ -572,8 +577,8 @@ const RAW_FALLBACK_PRODUCTS = [
     is_ready_to_ship: true,
     is_active: true,
     sales_count: 0,
-    rating_cache: 4.8,
-    reviews_count_cache: 84,
+    rating_cache: null,
+    reviews_count_cache: 0,
   },
 ];
 

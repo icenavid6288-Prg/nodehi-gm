@@ -1295,11 +1295,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   </Link>
                 </li>
                 <li>
-                  <Link to="/loyalty" className="hover:text-white transition-colors">
-                    خرید اقساطی (به‌زودی)
-                  </Link>
-                </li>
-                <li>
                   <Link to="/track" className="hover:text-white transition-colors">
                     پیگیری وضعیت سفارش
                   </Link>

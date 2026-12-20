@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->default('کاربر نودهی');
+            $table->string('name')->default('');
             $table->string('phone', 20)->unique();
             $table->string('email', 100)->nullable()->unique();
             $table->string('role', 30)->default('USER');

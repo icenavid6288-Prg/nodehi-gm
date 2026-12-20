@@ -188,5 +188,15 @@
     "is_public": true,
     "created_at": "2026-12-11 15:28:59",
     "updated_at": "2026-12-11 15:28:59"
+  },
+  {
+    "_id": "6b281721f8efb38aec000014",
+    "id": 20,
+    "key": "sitemap_last_generated",
+    "value": "2026-12-20 17:57:53",
+    "group": "seo",
+    "is_public": true,
+    "created_at": "2026-12-20 17:57:53",
+    "updated_at": "2026-12-20 17:57:53"
   }
 ]

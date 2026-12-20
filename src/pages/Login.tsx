@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Phone, ShieldCheck, KeyRound } from 'lucide-react';
-import { api } from '../lib/api';
+import { Phone, ShieldCheck, KeyRound, User } from 'lucide-react';
+import { api, setAuthToken } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { SeoHead } from '../components/SeoHead';
 
 export const Login: React.FC = () => {
-  const [step, setStep] = useState<'phone' | 'otp'>('phone');
+  const [step, setStep] = useState<'phone' | 'otp' | 'profile'>('phone');
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
-  const [devCode, setDevCode] = useState<string | null>(null);
+  const [fullName, setFullName] = useState('');
+  const [pendingToken, setPendingToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,11 +24,8 @@ export const Login: React.FC = () => {
     try {
       const res = await api.requestOtp(phone);
       if (res.ok) {
+        setCode('');
         setStep('otp');
-        if (res.devCode) {
-          setDevCode(String(res.devCode));
-          setCode(String(res.devCode));
-        }
       }
     } catch (err: any) {
       setError(err.message || 'خطا در ارسال کد تأیید');
@@ -43,11 +41,43 @@ export const Login: React.FC = () => {
     try {
       const res = await api.verifyOtp(phone, code);
       if (res.ok) {
+        const needsProfile = Boolean(res.needsProfile) || !String(res.user?.name || '').trim();
+        if (needsProfile) {
+          setAuthToken(res.token);
+          setPendingToken(res.token);
+          setFullName(String(res.user?.name || '').trim());
+          setStep('profile');
+          return;
+        }
         setSession(res.token, res.user);
         navigate('/account');
       }
     } catch (err: any) {
       setError(err.message || 'کد تأیید نامعتبر است');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCompleteProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = fullName.trim();
+    if (trimmed.length < 2) {
+      setError('وارد کردن نام و نام خانوادگی (حداقل ۲ کاراکتر) الزامی است.');
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.updateProfile({ name: trimmed });
+      if (res.ok && res.user && pendingToken) {
+        setSession(pendingToken, res.user);
+        navigate('/account');
+      } else {
+        setError(res.error?.message || 'خطا در ذخیره نام کاربری');
+      }
+    } catch (err: any) {
+      setError(err.message || 'خطا در ذخیره اطلاعات حساب');
     } finally {
       setLoading(false);
     }
@@ -64,17 +94,21 @@ export const Login: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200/80 p-8 shadow-lg space-y-6">
         <div className="text-center">
           <div className="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center mx-auto mb-4 shadow-md">
-            <KeyRound className="w-7 h-7" />
+            {step === 'profile' ? <User className="w-7 h-7" /> : <KeyRound className="w-7 h-7" />}
           </div>
-          <h1 className="text-xl font-black text-slate-900">ورود | ثبت‌نام در نودهی</h1>
+          <h1 className="text-xl font-black text-slate-900">
+            {step === 'profile' ? 'تکمیل مشخصات حساب' : 'ورود | ثبت‌نام در نودهی'}
+          </h1>
           <p className="text-xs text-slate-500 mt-1">
             {step === 'phone'
               ? 'برای ورود یا عضویت، شماره موبایل خود را وارد کنید'
-              : `کد ۵ رقمی ارسال‌شده به شماره ${phone} را وارد کنید`}
+              : step === 'otp'
+              ? `کد ۵ رقمی ارسال‌شده به شماره ${phone} را وارد کنید`
+              : 'برای تکمیل ثبت‌نام، نام و نام خانوادگی خود را وارد کنید'}
           </p>
         </div>
 
-        {step === 'phone' ? (
+        {step === 'phone' && (
           <form onSubmit={handleRequestOtp} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">شماره موبایل</label>
@@ -106,14 +140,10 @@ export const Login: React.FC = () => {
               {loading ? 'در حال ارسال کد...' : 'دریافت کد تأیید'}
             </button>
           </form>
-        ) : (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
-            {devCode && (
-              <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs p-3 rounded-xl text-center">
-                کد آزمایشی محیط توسعه: <strong className="font-mono text-sm">{devCode}</strong>
-              </div>
-            )}
+        )}
 
+        {step === 'otp' && (
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">کد تأیید ۵ رقمی</label>
               <input
@@ -121,6 +151,8 @@ export const Login: React.FC = () => {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 maxLength={5}
+                inputMode="numeric"
+                autoComplete="one-time-code"
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-center text-lg font-mono tracking-widest tabular-nums"
                 dir="ltr"
                 required
@@ -138,15 +170,53 @@ export const Login: React.FC = () => {
               disabled={loading}
               className="w-full bg-secondary hover:bg-secondary-dark text-white font-bold py-3.5 rounded-xl text-sm transition-colors"
             >
-              {loading ? 'در حال بررسی...' : 'تأیید و ورود به حساب'}
+              {loading ? 'در حال بررسی...' : 'تأیید و ادامه'}
             </button>
 
             <button
               type="button"
-              onClick={() => setStep('phone')}
+              onClick={() => {
+                setError(null);
+                setCode('');
+                setStep('phone');
+              }}
               className="w-full text-xs text-slate-500 hover:text-primary font-bold py-1"
             >
               ویرایش شماره موبایل
+            </button>
+          </form>
+        )}
+
+        {step === 'profile' && (
+          <form onSubmit={handleCompleteProfile} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                نام و نام خانوادگی *
+              </label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="مثال: علی رضایی"
+                minLength={2}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm"
+                required
+                autoFocus
+              />
+            </div>
+
+            {error && (
+              <div className="bg-rose-50 text-rose-600 text-xs font-bold p-3 rounded-xl">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading || fullName.trim().length < 2}
+              className="w-full bg-secondary hover:bg-secondary-dark disabled:opacity-50 text-white font-bold py-3.5 rounded-xl text-sm transition-colors"
+            >
+              {loading ? 'در حال ذخیره...' : 'تکمیل ثبت‌نام و ورود'}
             </button>
           </form>
         )}

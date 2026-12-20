@@ -119,7 +119,6 @@ export function buildDynamicSitemapXml(options: SitemapBuildOptions): {
     { loc: '/shop', changefreq: 'daily', priority: '0.9', title: 'فروشگاه محصولات' },
     { loc: '/blog', changefreq: 'daily', priority: '0.8', title: 'مقالات بررسی مشخصات' },
     { loc: '/guides', changefreq: 'weekly', priority: '0.8', title: 'راهنمای بررسی مشخصات' },
-    { loc: '/loyalty', changefreq: 'monthly', priority: '0.5', title: 'خرید اقساطی (به‌زودی)' },
     { loc: '/faq', changefreq: 'monthly', priority: '0.7', title: 'سوالات متداول' },
     { loc: '/track', changefreq: 'monthly', priority: '0.6', title: 'پیگیری سفارش' },
     { loc: '/about', changefreq: 'monthly', priority: '0.6', title: 'درباره نودهی' },
